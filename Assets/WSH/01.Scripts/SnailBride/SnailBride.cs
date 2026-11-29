@@ -1,22 +1,44 @@
 using UnityEngine;
+using WSH._01.Scripts.SO;
 
 namespace WSH._01.Scripts.SnailBride
 {
     public class SnailBride : MonoBehaviour
     {
+        [SerializeField] private SnailBrideListSO _skillList;
+        
+        [SerializeField] private SniailBrideSkill _skills;
         [SerializeField] private bool _secondPage;
+
+        [SerializeField] private int _isLiveBachelorCount;
+
+        private void Awake()
+        {
+            _isLiveBachelorCount = transform.GetChild(0).childCount;
+        }
 
         private void Update()
         {
             if (!_secondPage)
                 return;
-            
-            
         }
 
-        void ChangePage()
+        public void DieCount()
+        {
+            _isLiveBachelorCount--;
+            
+            if(_isLiveBachelorCount <= 0)
+                AllDieBachelor();
+        }
+        
+        void AllDieBachelor()
         {
             _secondPage = true;
+        }
+
+        void SkillDataSet(int value)
+        {
+            
         }
     }
 }
