@@ -54,23 +54,20 @@ namespace WSH._01.Scripts.BootsLotusBoss
             dontTouch = GetComponentInChildren<BLDontTouch>();
         }
 
-        void InitializeDataSet(int value)
+        public void InitializeDataSet(int value)
         {
             lotusGrudge.GetBossStat(List.onePageList[0]);
             waterPillar.GetBossStat(List.onePageList[1]);
             pondHand.GetBossStat(List.onePageList[2]);
             dontTouch.GetBossStat(List.onePageList[3]);
 
-            foreach (var item in List.twoPageList)
-            {
-                if (item == null)
-                    return;
-            }
+            if (value != 1)
+                return;
             
-            // lotusGrudge.GetBossStat(List.twoPageList[0]);
-            // waterPillar.GetBossStat(List.twoPageList[1]);
-            // pondHand.GetBossStat(List.twoPageList[2]);
-            // dontTouch.GetBossStat(List.twoPageList[3]);
+            lotusGrudge.GetBossStat(List.twoPageList[0]);
+            waterPillar.GetBossStat(List.twoPageList[1]);
+            pondHand.GetBossStat(List.twoPageList[2]);
+            dontTouch.GetBossStat(List.twoPageList[3]);
         }
 
         public void SkillWork()
