@@ -7,20 +7,13 @@ namespace WSH._01.Scripts.SnailBride
     {
         public override void GetDamage(float damage)
         {
-            _currentHp = GetDamage(damage, true);
-            
-            // OnDamaged?.Invoke(); -- 이거 보류점
-            // if(_currentHp <= 0)
-            // {
-            //     _currentHp = 0;
-            //     OnDeath?.Invoke();
-            // }
-            // OnHpChanged?.Invoke(_currentHp);
+            base.GetDamage(GetDamage(damage, true));
         }
 
         float GetDamage(float damage, bool secondPage)
         {
             _currentHp -= damage;
+            
             if (secondPage)
                 return _currentHp = Mathf.Clamp(_currentHp, 2501, MaxHp);
             return _currentHp = Mathf.Clamp(_currentHp, 0, MaxHp);

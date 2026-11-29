@@ -8,9 +8,10 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Update()
         {
-            
             if (!_secondPage)
                 return;
+            
+            
         }
 
         void ChangePage()
