@@ -1,5 +1,3 @@
-using System;
-using Tyu.Scripts.Boss.RedbeanMouse;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 
@@ -27,7 +25,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
             if (value <= MaxHp / 2 && !_secondPage)
             {
                 _secondPage = true;
-                transform.parent.GetComponentInChildren<BootsLotusAttack>().InitializeDataSet(1);
+                transform.parent.GetComponentInChildren<BootsLotusAttack>().InitializeDataSet(true);
             }
             else if (value <= 0)
             {

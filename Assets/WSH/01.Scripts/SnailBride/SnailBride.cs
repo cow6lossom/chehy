@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WSH._01.Scripts.SO;
 
@@ -9,12 +10,25 @@ namespace WSH._01.Scripts.SnailBride
         
         [SerializeField] private SniailBrideSkill _skills;
         [SerializeField] private bool _secondPage;
+        
+        [Header("Bachelor")]
+        
 
         [SerializeField] private int _isLiveBachelorCount;
 
         private void Awake()
         {
             _isLiveBachelorCount = transform.GetChild(0).childCount;
+        }
+
+        private void OnEnable()
+        {
+            
+        }
+
+        private void OnDisable()
+        {
+            
         }
 
         private void Update()
@@ -36,7 +50,22 @@ namespace WSH._01.Scripts.SnailBride
             _secondPage = true;
         }
 
-        void SkillDataSet(int value)
+        void SkillDataSet(bool value)
+        {
+            
+            
+            if (!value)
+                return;
+            
+            
+        }
+
+        void DisableTarget()
+        {
+            
+        }
+
+        void EnableTarget()
         {
             
         }
