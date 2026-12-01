@@ -34,7 +34,7 @@ public class BLDontTouch : MonoBehaviour
     {
         Debug.Log(3);
         yield return new WaitForSeconds(_noticeTime);
-        transform.parent.GetComponentInChildren<BootsLotusMovement>().DontTouchMove();
+        transform.root.GetComponentInChildren<BootsLotusMovement>().DontTouchMove();
         StartCoroutine(Counter());
         yield return new WaitForSeconds(_protectTime);
         yield return new WaitForSeconds(_enterTime);

@@ -13,7 +13,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
         public BLPondHand pondHand { get; private set; }
         public BLDontTouch dontTouch { get; private set; }
 
-        [Header("BossStatSO")] public BLBossListSO[] List;
+        [Header("BossStatSO")] public BLBossListSO List;
 
         [Header("Number")]
         [SerializeField] private int _currentOrder;
@@ -43,7 +43,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
         void Initialize()
         {
             InitializeCompo();
-            InitializeDataSet(0);
+            InitializeDataSet(false);
         }
         
         void InitializeCompo()
@@ -54,12 +54,20 @@ namespace WSH._01.Scripts.BootsLotusBoss
             dontTouch = GetComponentInChildren<BLDontTouch>();
         }
 
-        void InitializeDataSet(int value)
+        public void InitializeDataSet(bool secondPage)
         {
-            lotusGrudge.GetBossStat(List[value].list[0]);
-            waterPillar.GetBossStat(List[value].list[1]);
-            pondHand.GetBossStat(List[value].list[2]);
-            dontTouch.GetBossStat(List[value].list[3]);
+            lotusGrudge.GetBossStat(List.onePageList[0]);
+            waterPillar.GetBossStat(List.onePageList[1]);
+            pondHand.GetBossStat(List.onePageList[2]);
+            dontTouch.GetBossStat(List.onePageList[3]);
+
+            if (!secondPage)
+                return;
+            
+            lotusGrudge.GetBossStat(List.twoPageList[0]);
+            waterPillar.GetBossStat(List.twoPageList[1]);
+            pondHand.GetBossStat(List.twoPageList[2]);
+            dontTouch.GetBossStat(List.twoPageList[3]);
         }
 
         public void SkillWork()
