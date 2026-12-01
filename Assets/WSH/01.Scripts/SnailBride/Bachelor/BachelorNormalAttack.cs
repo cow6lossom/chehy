@@ -1,76 +1,81 @@
-using System;
 using System.Collections;
 using Tyu.Scripts.Modules;
 using UnityEngine;
-using WSH._01.Scripts.SnailBride;
-using WSH._01.Scripts.SnailBride.Bachelor;
 using WSH._01.Scripts.SO;
 
-public class BachelorNormalAttack : MonoBehaviour
+namespace WSH._01.Scripts.SnailBride.Bachelor
 {
-    [SerializeField] private BachelorMovement _movement;
-    [SerializeField] private Transform _attackTrm;
+    public class BachelorNormalAttack : MonoBehaviour
+    {
+        [SerializeField] private BachelorMovement _movement;
+        [SerializeField] private Transform _attackTrm;
     
-    [SerializeField] private float _damage;
-    [SerializeField] private float _range;
-    [SerializeField] private float _readyTime;
-    [SerializeField] private float _recoveryTime;
+        [SerializeField] private float _damage;
+        [SerializeField] private float _range;
+        [SerializeField] private float _readyTime;
+        [SerializeField] private float _recoveryTime;
 
-    [SerializeField] private LayerMask _whatIsPlayer;
+        [SerializeField] private LayerMask _whatIsPlayer;
 
-    private void Awake()
-    {
-        _movement = GetComponent<BachelorMovement>();
-    }
-
-    public IEnumerator AttackLogic()
-    {
-        _movement.StopMove();
-        yield return new WaitForSeconds(_readyTime);
-    }
-
-    public void Attack()
-    {
-        Collider2D target = Physics2D.OverlapBox(_attackTrm.position, new Vector2(_range, _range),0,_whatIsPlayer);
-
-        if (target.TryGetComponent<HealthModule>(out HealthModule health))
+        private void Awake()
         {
-            health.GetDamage(_damage);
+            _movement = GetComponent<BachelorMovement>();
         }
 
-        StartCoroutine(RecoveryLogic());
-    }
+        public void StartAttack()
+        {
+            StartCoroutine(AttackLogic());
+        }
+        
+        IEnumerator AttackLogic()
+        {
+            _movement.StopMove();
+            yield return new WaitForSeconds(_readyTime);
+        }
 
-    IEnumerator RecoveryLogic()
-    {
-        yield return new WaitForSeconds(_recoveryTime);
-        _movement.StartMove();
-    }
+        public void Attack()
+        {
+            Collider2D target = Physics2D.OverlapBox(_attackTrm.position, new Vector2(_range, _range),0,_whatIsPlayer);
+
+            if (target.TryGetComponent<HealthModule>(out HealthModule health))
+            {
+                health.GetDamage(_damage);
+            }
+
+            StartCoroutine(RecoveryLogic());
+        }
+
+        IEnumerator RecoveryLogic()
+        {
+            yield return new WaitForSeconds(_recoveryTime);
+            _movement.StartMove();
+        }
     
-    void StopLogic()
-    {
-        StopCoroutine(AttackLogic());
-        StopCoroutine(RecoveryLogic());
-    }
+        public void StopLogic()
+        {
+            StopCoroutine(AttackLogic());
+            StopCoroutine(RecoveryLogic());
+        }
 
-    public void Dead()
-    {
-        StopLogic();
-        _movement.StopMove();
-    }
+        public void Dead()
+        {
+            StopLogic();
+            _movement.StopMove();
+        }
     
-    public void GetStat(SnailBrideStatSO stat)
-    {
-        _damage = stat.Damage;
-        _range = stat.Range;
-        _readyTime = stat.ReadyTime;
-        _recoveryTime = stat.RecoveryTime;
-    }
+        public void GetStat(SnailBrideStatSO stat)
+        {
+            _damage = stat.Damage;
+            _range = stat.Range;
+            _readyTime = stat.ReadyTime;
+            _recoveryTime = stat.RecoveryTime;
+        }
 
 
-    private void OnDrawGizmos()
-    {
-        Gizmos.color = Color.red;
-        Gizmos.DrawCube(_attackTrm.position, new Vector2(_range, _range));
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawCube(_attackTrm.position, new Vector2(_range, _range));
+        }
     }
 }

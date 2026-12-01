@@ -5,6 +5,7 @@ namespace WSH._01.Scripts.SnailBride
 {
     public class SniailBrideSkill : MonoBehaviour
     {
+        //[SerializeField] private 
         [SerializeField] private SnailBrideHandActive _handActive;
 
         [SerializeField] private float _damage;
