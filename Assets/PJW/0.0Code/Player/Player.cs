@@ -37,6 +37,13 @@ public class Player : MonoBehaviour, IDamageable
         InputCompo.OnMoved += MoveCompo.SetMoveDir;
 
         InputCompo.OnAttacked += AttackCompo.Attack;
+
+        //대시 관련 구독
+        InputCompo.Dashed += SkillCompp.Dash;
+
+        InputCompo.Dashed += MoveCompo.SetMoveDir;
+
+        //대시
     }
 
     public void GetDamage(float damage)
