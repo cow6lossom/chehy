@@ -49,6 +49,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
         {
             Vector2 dir = (_playerTrm.position - _myself.position).normalized;
             float playerAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            _radiusRange = GetDistance();
 
             _myself.rotation = Quaternion.Euler(0f, 0f, playerAngle);
         }
@@ -76,9 +77,17 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
     public IEnumerator NoticeTime()
     {
-        Debug.Log(0);
+        int random = Random.Range(0, 2);
+
+        if (random == 0)
+            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_myself, new Vector3(-8, -5, 0));
+        else
+            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_myself, new Vector3(8, -5, 0));
+        
         _targeting = true;
-        yield return new WaitForSeconds(_noticeTime);
+        yield return new WaitForSeconds(_noticeTime-1);
+        _targeting = false;
+        yield return new WaitForSeconds(1.4f);
         Attack();
     }
 
@@ -94,8 +103,11 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
             StartCoroutine(transform.parent.GetComponent<BootsLotusAttack>().dontTouch.NoticeTime());
         }
         else
+        {
             StartCoroutine(transform.parent.GetComponent<BootsLotusAttack>().NextSkill());
-        
+            transform.root.GetComponentInChildren<BootsLotusMovement>().BossEnter(_myself);
+        }
+
         _targeting = false;
     }
 
@@ -125,7 +137,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
         float startAngle = forwardAngle - _angleRange / 2f; // 부채꼴이 시작하는 각도
 
-        for (int i = 0; i <= _segments; i++) // 
+        for (int i = 0; i <= _segments; i++)
         {
             float currentAngle = startAngle + (_angleRange / _segments) * i; // 현재 각도를 초기 각도와 i만큼 더함
 
@@ -142,5 +154,10 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
             previousPoint = currentPoint; // 이전 점 좌표를 현재 좌표로 채우기
         }
+    }
+
+    float GetDistance()
+    {
+        return Vector2.Distance(_myself.position, _playerTrm.position);
     }
 }
