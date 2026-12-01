@@ -38,7 +38,7 @@ public class CurrencyWallet : MonoBehaviour //보유하고 있는 엽전과 엽�
         return true;
     }
 
-    private void LoseHalfCoins()
+    public void LoseHalfCoins()
     {
         if (CurrentCoins <= 0)
             return;

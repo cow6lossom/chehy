@@ -1,0 +1,98 @@
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class BossCardUI : MonoBehaviour
+{
+    [Header("Data")]
+    [SerializeField] private BossUIDataSO bossUIData;
+    [SerializeField] private Stage stage;
+
+    [Header("UI")]
+    [SerializeField] private Button bossCard;
+    [SerializeField] private Image bossImage;
+    [SerializeField] private TextMeshProUGUI bossName;
+    [SerializeField] private TextMeshProUGUI bossDescription;
+    [SerializeField] private GameObject bossDefeatedImage; 
+    [SerializeField] private GameObject selectedHighlight;
+
+    private bool isDefeated;
+    private bool isSelected;
+
+    public Stage Stage => stage;
+    public BossUIDataSO BossUIData => bossUIData;
+
+    public event Action<BossCardUI> OnSelected;
+
+    private void Awake()
+    {
+        if (bossCard != null)
+            bossCard.onClick.AddListener(HandleOnSelect);
+
+        Init();
+        RefreshVisualState();
+    }
+
+    private void OnEnable()
+    {
+        RefreshVisualState();
+    }
+
+    private void OnDestroy()
+    {
+        if (bossCard != null)
+            bossCard.onClick.RemoveListener(HandleOnSelect);
+    }
+
+    public void Init()
+    {
+        if (bossUIData == null)
+        {
+            Debug.LogError("BossUIDataSO가 연결되지 않았습니다.", this);
+            return;
+        }
+
+        if (bossName != null)
+            bossName.SetText(bossUIData.BossName);
+
+        if (bossDescription != null)
+            bossDescription.SetText(bossUIData.BossDescription);
+
+        if (bossImage != null)
+            bossImage.sprite = bossUIData.BossPortrait;
+    }
+
+    private void HandleOnSelect()
+    {
+        if (isDefeated || bossUIData == null)
+            return;
+
+        OnSelected?.Invoke(this);
+    }
+
+    public void SetSelected(bool selected)
+    {
+        isSelected = selected;
+        RefreshVisualState();
+    }
+
+    public void SetDefeated(bool defeated)
+    {
+        isDefeated = defeated;
+
+        if (isDefeated)
+            isSelected = false;
+
+        RefreshVisualState();
+    }
+
+    private void RefreshVisualState()
+    {
+        if (selectedHighlight != null)
+            selectedHighlight.SetActive(isSelected);
+
+        if (bossDefeatedImage != null)
+            bossDefeatedImage.SetActive(isDefeated);
+    }
+}

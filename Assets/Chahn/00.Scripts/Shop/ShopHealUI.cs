@@ -57,7 +57,7 @@ public class ShopHealUI : MonoBehaviour
     private void CloseConfirmPanel()
     {
         healConfirmPanel.SetActive(false); 
-        selectHealButton.interactable = true;
+        selectHealButton.interactable = !shopController.HasHealedThisVisit;
     }
 
 }

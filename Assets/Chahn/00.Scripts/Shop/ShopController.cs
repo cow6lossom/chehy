@@ -21,7 +21,7 @@ public class ShopController : MonoBehaviour
 
     [SerializeField] private MonoBehaviour healthProvider;
     private IHealthHavable playerHealth;
-    private bool hasHealedThisVisit; //체력회복은 상점 들어오고 나서 딱 한번만 가능하기 때문에 추가함
+    public bool HasHealedThisVisit { get; private set; } //체력회복은 상점 들어오고 나서 딱 한번만 가능하기 때문에 추가함
 
     private void Awake()
     {
@@ -320,19 +320,19 @@ public class ShopController : MonoBehaviour
     public void BeginShopVisit()
     {
         _currentOffers.Clear();
-        hasHealedThisVisit = false;
+        HasHealedThisVisit = false;
     }
 
     public void EndShopVisit()
     {
         _currentOffers.Clear();
-        hasHealedThisVisit = false;
+        HasHealedThisVisit = false;
     }
 
     private bool CanHealPlayer()
     {
         if (playerHealth == null || currencyWallet == null || shopConfig == null) return false;
-        if (hasHealedThisVisit) return false;
+        if (HasHealedThisVisit) return false;
 
         float currentHp = playerHealth.GetCurrentHp();
         float maxHp = playerHealth.GetMaxHp();
@@ -362,7 +362,7 @@ public class ShopController : MonoBehaviour
         float healAmount = maxHp * healRatio;
         
         playerHealth.HealHp(healAmount);
-        hasHealedThisVisit = true;
+        HasHealedThisVisit = true;
         
         return true;
     }
