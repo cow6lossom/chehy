@@ -5,16 +5,18 @@ namespace WSH._01.Scripts.SnailBride
 {
     public class SnailBrideHealth :  HealthModule, IHealthHavable
     {
+        [SerializeField] private bool _secondPage;
+        
         public override void GetDamage(float damage)
         {
-            base.GetDamage(GetDamage(damage, true));
+            base.GetDamage(ClampGetDamage(damage));
         }
 
-        float GetDamage(float damage, bool secondPage)
+        float ClampGetDamage(float damage)
         {
             _currentHp -= damage;
             
-            if (secondPage)
+            if (!_secondPage) // 2페이지가 아닐 때
                 return _currentHp = Mathf.Clamp(_currentHp, 2501, MaxHp);
             return _currentHp = Mathf.Clamp(_currentHp, 0, MaxHp);
         }

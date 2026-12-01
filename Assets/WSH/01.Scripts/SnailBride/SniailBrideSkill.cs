@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using WSH._01.Scripts.SnailBride.Skills;
 
@@ -8,7 +7,14 @@ namespace WSH._01.Scripts.SnailBride
     {
         [SerializeField] private SnailBrideHandActive _handActive;
 
+        [SerializeField] private float _damage;
+
         private void Awake()
+        {
+            
+        }
+
+        public void GetStat()
         {
             
         }

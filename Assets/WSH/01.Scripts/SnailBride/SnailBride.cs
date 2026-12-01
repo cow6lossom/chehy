@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using WSH._01.Scripts.SO;
 
@@ -9,6 +8,9 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private SnailBrideListSO _skillList;
         
         [SerializeField] private SniailBrideSkill _skills;
+        [SerializeField] private SnailBrideMovement _movement;
+        [SerializeField] private SnailBrideHealth _health;
+        
         [SerializeField] private bool _secondPage;
         
         [Header("Bachelor")]
@@ -23,18 +25,12 @@ namespace WSH._01.Scripts.SnailBride
 
         private void OnEnable()
         {
-            
+            EnableTarget();
         }
 
         private void OnDisable()
         {
-            
-        }
-
-        private void Update()
-        {
-            if (!_secondPage)
-                return;
+            DisableTarget();
         }
 
         public void DieCount()
@@ -48,16 +44,6 @@ namespace WSH._01.Scripts.SnailBride
         void AllDieBachelor()
         {
             _secondPage = true;
-        }
-
-        void SkillDataSet(bool value)
-        {
-            
-            
-            if (!value)
-                return;
-            
-            
         }
 
         void DisableTarget()
