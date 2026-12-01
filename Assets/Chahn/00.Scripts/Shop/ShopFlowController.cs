@@ -1,3 +1,4 @@
+using System;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 
@@ -16,13 +17,19 @@ namespace Chahn._00.Scripts.Shop
         [SerializeField] private Input playerInput;
         [SerializeField] private InteractModule interactModule;
 
-      
-
+        [SerializeField] private Stage stage;
+        
         private void Awake()
         {
             HideShop(false);
+            stage.GameWinHandler += HandleBossDefeated;
         }
-        
+
+        private void OnDestroy()
+        {
+            stage.GameWinHandler -= HandleBossDefeated;
+        }
+
         private void OnEnable()
         {
 
@@ -37,7 +44,6 @@ namespace Chahn._00.Scripts.Shop
                 playerInput.OnlnteractPressed -= interactModule.TryInteract;
         }
         
-        [ContextMenu("Test/Reveal Shop")]
         public void HandleBossDefeated() //보스 사망 연출과 보상 처리가 끝난 순간 hopFlowController.HandleBossDefeated()를 호출
         {
             if (shopWorldObject == null || shopInteractable == null)

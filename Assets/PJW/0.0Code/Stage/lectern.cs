@@ -1,8 +1,9 @@
+using System;
 using TMPro;
-using UnityEditor.ShaderKeywordFilter;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
+
 
 public class lectern : MonoBehaviour
 {
@@ -11,23 +12,37 @@ public class lectern : MonoBehaviour
     [SerializeField] private LayerMask isPlayer;
 
     [SerializeField] private TextMeshPro text;
-
-    public bool IsGameOver { get; set; }
-
+    
     public bool isinteraction { get; set; }
 
     [SerializeField] private GameObject uiparent;
+    [SerializeField] private Stage stage;
+    [SerializeField] private BossProgressSO bossProgress;
+    private event Action onGameClear;
+    
+    private bool canInteract;
 
     private void Awake()
     {
         text.fontSize = 0;
         IsInteraction(false);
-        uiparent.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        if (stage != null)
+            stage.GameWinHandler += HandleStageCleared;
+    }
+
+    private void OnDisable()
+    {
+        if (stage != null)
+            stage.GameWinHandler -= HandleStageCleared;
     }
 
     private void Update()
     {
-        if(RangePlayer())
+        if(canInteract && RangePlayer())
         {
             ShowTheSelectStage();
         }
@@ -46,9 +61,22 @@ public class lectern : MonoBehaviour
     public void ShowTheSelectStage()
     {
         text.fontSize = 4;
+
+        if (Keyboard.current == null)
+            return;
+
         isinteraction = Keyboard.current.fKey.wasPressedThisFrame;
         if (isinteraction)
         {
+            if (bossProgress == null)
+                return;
+            
+            if (bossProgress.AreAllBossesDefeated)
+            {
+                onGameClear?.Invoke();
+                return;
+            }
+            
             IsInteraction(true);
         }
     }
@@ -58,17 +86,15 @@ public class lectern : MonoBehaviour
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, detectRange); 
     }
-
-    public void StageSelect(int stageNumber)
-    {
-        if(isinteraction)
-        {
-            Debug.Log(stageNumber);
-        }
-    }
-
+    
+    
     public void IsInteraction(bool value)
     {
         uiparent.SetActive(value);
+    }
+
+    private void HandleStageCleared()
+    {
+        canInteract = true;
     }
 }

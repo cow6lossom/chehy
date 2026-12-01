@@ -17,4 +17,5 @@ public class GameSession : MonoSingleton<GameSession>
 
         DontDestroyOnLoad(gameObject);
     }
+    
 }

@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "BossUIDataSO", menuName = "SO/BossUIDataSO")]
@@ -6,6 +5,7 @@ using UnityEngine;
 public class BossUIDataSO : ScriptableObject
 {
     [field: SerializeField] public string BossName { get; private set; }
+    [field: SerializeField, Min(0)] public int BossId { get; private set; }
     [field: SerializeField] public string BossDescription { get; private set; }
     [field: SerializeField] public Sprite BossPortrait { get; private set; }
 }

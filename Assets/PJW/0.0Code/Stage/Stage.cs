@@ -1,26 +1,33 @@
-using System;
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 public class Stage : MonoBehaviour
 {
     [SerializeField] private int stageNum;
 
-    public bool IsGameOver { get; set; }
+    [SerializeField] private BossUIDataSO currentBoss;
+    [SerializeField] private BossProgressSO bossProgress;
+    
+    public bool IsCleared { get; private set; }
+    
 
     public delegate void isGameOverHandler();
 
     public event isGameOverHandler GameWinHandler;
-
-    private void OnEnable()
-    {
-        GameWinHandler += OpenBook;
-    }
-
+    
     public void Execute()
     {
-        GameWinHandler.Invoke();
+        if (IsCleared) return;
+
+        if (currentBoss == null || bossProgress == null)
+        {
+            return;
+        }
+        
+        IsCleared = true;
+        
+        bossProgress.MarkBossDefeated(currentBoss.BossId);
+        GameWinHandler?.Invoke();
     }
 
     public void OpenBook()
@@ -37,4 +44,5 @@ public class Stage : MonoBehaviour
     {
         SceneManager.LoadScene(stageNum);
     }
+    
 }

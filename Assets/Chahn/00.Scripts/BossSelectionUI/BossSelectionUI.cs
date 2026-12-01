@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 public class BossSelectionUI : MonoBehaviour
 {
+    [SerializeField] private BossProgressSO bossProgress;
     [SerializeField] private GameObject[] pages;
     [SerializeField] private BossCardUI[] bossCards;
     
@@ -19,6 +20,7 @@ public class BossSelectionUI : MonoBehaviour
         currentPage = 0;
         
         ClearSelection();
+        RefreshBossCards();
         ShowPage();
     }
 
@@ -101,6 +103,25 @@ public class BossSelectionUI : MonoBehaviour
         foreach (var card in bossCards)
         {
             card.SetSelected(false);
+        }
+    }
+
+    private void RefreshBossCards()
+    {
+        if (bossProgress == null)
+        {
+            return;
+        }
+        
+        foreach (BossCardUI card in bossCards)
+        {
+            if (card == null || card.BossUIData == null)
+                continue;
+
+            bool isDefeated =
+                bossProgress.IsBossDefeated(card.BossUIData.BossId);
+
+            card.SetDefeated(isDefeated);
         }
     }
     
