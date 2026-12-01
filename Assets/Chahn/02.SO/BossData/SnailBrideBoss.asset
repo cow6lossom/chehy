@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e705a7f223069a24291783705069d62d, type: 3}
   m_Name: SnailBrideBoss
   m_EditorClassIdentifier: Assembly-CSharp::BossUIDataSO
-  <BossId>k__BackingField: 2
   <BossName>k__BackingField: "\uC6B0\uB801\uAC01\uC2DC"
+  <BossId>k__BackingField: 2
   <BossDescription>k__BackingField: "\uC6B0\uB801\uAC01\uC2DC\uC774\uB2E4"
   <BossPortrait>k__BackingField: {fileID: 21300000, guid: 6fd0b649401ca5b419a5ebf5df170c0f, type: 3}
-  <SceneIndex>k__BackingField: 2
+  <SceneId>k__BackingField: 2

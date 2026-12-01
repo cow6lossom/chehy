@@ -7,7 +7,7 @@ public sealed class BossCardUI : MonoBehaviour
 {
     [Header("Data")]
     [SerializeField] private BossUIDataSO bossUIData;
-    [SerializeField] private Stage stage;
+    
 
     [Header("UI")]
     [SerializeField] private Button bossCard;
@@ -19,8 +19,7 @@ public sealed class BossCardUI : MonoBehaviour
 
     private bool isDefeated;
     private bool isSelected;
-
-    public Stage Stage => stage;
+    
     public BossUIDataSO BossUIData => bossUIData;
 
     public event Action<BossCardUI> OnSelected;

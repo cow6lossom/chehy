@@ -3,7 +3,6 @@ using UnityEngine.SceneManagement;
 
 public class Stage : MonoBehaviour
 {
-    [SerializeField] private int stageNum;
 
     [SerializeField] private BossUIDataSO currentBoss;
     [SerializeField] private BossProgressSO bossProgress;
@@ -40,7 +39,7 @@ public class Stage : MonoBehaviour
         //애니매이션?
     }
 
-    public void ChangeStage()
+    public void ChangeStage(int stageNum)
     {
         SceneManager.LoadScene(stageNum);
     }

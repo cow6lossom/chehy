@@ -4,6 +4,7 @@ using UnityEngine.UI;
 
 public class BossSelectionUI : MonoBehaviour
 {
+    [SerializeField] private Stage stage;
     [SerializeField] private BossProgressSO bossProgress;
     [SerializeField] private GameObject[] pages;
     [SerializeField] private BossCardUI[] bossCards;
@@ -128,6 +129,6 @@ public class BossSelectionUI : MonoBehaviour
     
     private void LoadBossScene()
     { 
-        currentSelectedCard.Stage.ChangeStage();
+        stage.ChangeStage(currentSelectedCard.BossUIData.SceneId);
     }
 }
