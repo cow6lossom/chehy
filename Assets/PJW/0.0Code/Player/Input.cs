@@ -20,8 +20,8 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     public event Action OnAttacked;
 
 
-    //Dashed Event <Vector2>
-    public event Action<Vector2> Dashed;
+    //Dashed Event <None>
+    public event Action Dashed;
 
 
     //OnSkillUsed Event <None>
@@ -55,7 +55,6 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
         }
     }
 
-    //
     public void OnMove(InputAction.CallbackContext context)
     {
             Dir = context.ReadValue<Vector2>();
@@ -83,8 +82,7 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     {
        if(context.performed)
         {
-            MouseDir = Mouse.current.position.ReadValue();
-            Dashed?.Invoke(MouseDir);
+            Dashed?.Invoke();
         }
     }
 
@@ -108,7 +106,7 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     {
         if(context.performed)
         {
-            OnItemUsed?.Invoke();
+            OnItemThrow?.Invoke();
         }
     }
 

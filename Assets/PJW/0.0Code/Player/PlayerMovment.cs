@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ public class PlayerMovment : MovementModule
     public override void Init()
     {
         base.Init();
-        Speed = 10;
+        Speed = 1;
     }
 
     public override void SetMoveDir(Vector2 dir)
