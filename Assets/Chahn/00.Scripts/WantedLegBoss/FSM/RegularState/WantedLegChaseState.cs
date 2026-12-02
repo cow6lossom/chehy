@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class WantedLegController : MonoBehaviour
+public class WantedLegChaseState : MonoBehaviour
 {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
