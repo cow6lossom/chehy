@@ -12,14 +12,14 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
-        [SerializeField] private float _readyTime;
-        [SerializeField] private float _recoveryTime;
+        [field:SerializeField] public float _readyTime { get; private set; }
+        [field:SerializeField] public float _recoveryTime { get; private set; }
 
         [SerializeField] private LayerMask _whatIsPlayer;
 
         private void Awake()
         {
-            _movement = GetComponent<BachelorMovement>();
+            _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
         }
 
         public void StartAttack()
@@ -71,9 +71,11 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _recoveryTime = stat.RecoveryTime;
         }
 
-
         private void OnDrawGizmos()
         {
+            if (_attackTrm == null)
+                return;
+            
             Gizmos.color = Color.red;
             Gizmos.DrawCube(_attackTrm.position, new Vector2(_range, _range));
         }

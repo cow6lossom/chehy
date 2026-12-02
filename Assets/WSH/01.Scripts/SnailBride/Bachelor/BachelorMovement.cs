@@ -11,9 +11,9 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             Speed = speed;
         }
 
-        public IEnumerator Rush(float time)
+        public void Rush(Vector2 dir, float speed)
         {
-            yield return new WaitForSeconds(time);
+            RbCompo.linearVelocity = dir * speed;
         }
     }
 }

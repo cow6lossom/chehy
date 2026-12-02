@@ -1,3 +1,4 @@
+    using System;
     using Tyu.Scripts.Modules;
     using UnityEngine;
 
@@ -8,7 +9,12 @@
         [SerializeField] private SnailBride _snailBride;
         
         [SerializeField] private bool _isDead;
-        
+
+        private void Awake()
+        {
+            _snailBride = transform.parent.parent.GetComponentInParent<SnailBride>();
+        }
+
         public void Initialize(float hp)
         {
             MaxHp = hp;
