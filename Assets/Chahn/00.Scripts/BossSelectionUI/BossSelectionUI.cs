@@ -128,7 +128,12 @@ public class BossSelectionUI : MonoBehaviour
     
     
     private void LoadBossScene()
-    { 
+    {
+        if (currentSelectedCard == null)
+        {
+            Debug.LogError("Nothing selected");
+            return;
+        }
         stage.ChangeStage(currentSelectedCard.BossUIData.SceneId);
     }
 }
