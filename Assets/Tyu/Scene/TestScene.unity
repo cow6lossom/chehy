@@ -372,11 +372,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2697161713841292405, guid: 2ce06dbc55f6b5149906588bbeca37ad, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 6.55
+      value: 3.21
       objectReference: {fileID: 0}
     - target: {fileID: 2697161713841292405, guid: 2ce06dbc55f6b5149906588bbeca37ad, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.74
+      value: -0.29
       objectReference: {fileID: 0}
     - target: {fileID: 2697161713841292405, guid: 2ce06dbc55f6b5149906588bbeca37ad, type: 3}
       propertyPath: m_LocalPosition.z
@@ -611,6 +611,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ad940b3aaa372c1468a52017d731d907, type: 2}
   attackMoves: []
   lotusMaker: {fileID: 391545725}
+  shopFlowController: {fileID: 0}
+  stage: {fileID: 0}
   player: {fileID: 805835455}
 --- !u!50 &1269241961
 Rigidbody2D:

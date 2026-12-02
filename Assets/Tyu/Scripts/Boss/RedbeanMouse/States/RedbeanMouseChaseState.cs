@@ -29,6 +29,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public override void UpdateState()
         {
+            
             base.UpdateState();
             if (!_owner._isSecPhase)
             {

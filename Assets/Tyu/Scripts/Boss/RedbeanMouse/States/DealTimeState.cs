@@ -43,16 +43,18 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             if (_startTime + _dealTime < Time.time)
             {
-                _renderMd.ChangeAnimBool(_currentHash, false);
                 _isDealTime = false;
+                _renderMd.ChangeAnimBool(_currentHash, false);
             }
         }
 
         public override void AnimationEndCallback()
         {
             base.AnimationEndCallback();
-            if(!_isDealTime)
+            if (!_isDealTime)
+            {
                 stateMachine.ChangeState(StateEnum.Idle);
+            }
         }
     }
 }

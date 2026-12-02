@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Chahn._00.Scripts.Shop;
 using Key._00.Scripts.Skill;
 using Tyu.Scripts.Boss.FSM;
 using Tyu.Scripts.SO;
@@ -14,6 +15,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private List<AttackSettingSO> secAttacks;
         [SerializeField] private List<AttackMoveSO> attackMoves;
         [SerializeField] private RedBeanLotusMaker lotusMaker;
+        [SerializeField] private ShopFlowController shopFlowController;
+        [SerializeField] private Stage stage;
+        
+        
         
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
@@ -42,23 +47,33 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 this, renderMd, firAttacks));
             _behaviourStateMachine.AddState(StateEnum.Lotus1, new RedbeanMouseLotusOne(_behaviourStateMachine,  "Lotus1", renderMd, this, firAttacks, lotusMaker));
             _behaviourStateMachine.AddState(StateEnum.Lotus2, new RedBeanMouseLotusTwo(_behaviourStateMachine,  "Lotus2", renderMd, this, firAttacks, lotusMaker));
-
+            
             var dealTime = new DealTimeState(_behaviourStateMachine, renderMd, moveMd, dealTimeList);
 
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);
             _behaviourStateMachine.Initialize(StateEnum.Idle);
             Debug.Log(3);
             renderMd.Initialize(this, transform);
+            healthMd.OnDeath += DeathEvent;
+        }
+
+        private void DeathEvent()
+        {
+            GameSession.Instance.CurrencyWallet.Add(3);
+            shopFlowController.HandleBossDefeated();
+            stage.Execute();
         }
 
         private void OnDestroy()
         {
             healthMd.OnSecondPhase -= SecondPhase;
+            healthMd.OnDeath -= DeathEvent;
         }
 
         private void SecondPhase()
         {
-            _behaviourStateMachine.ChangeState(StateEnum.Phase2);
+            _isSecPhase = true;
+            moveMd.Speed = bossStat.SecSpeed;
         }
         public void EndTrigger()
         {

@@ -20,7 +20,7 @@ MonoBehaviour:
   <HaveRandomPatterns>k__BackingField: 0
   <RandomPatterns>k__BackingField: []
   <Damage>k__BackingField: 4
-  <CoolTime>k__BackingField: 5
+  <CoolTime>k__BackingField: 3
   <DealTime>k__BackingField: 1.3
   <maxDetect>k__BackingField: 2.17
   <minDetect>k__BackingField: 0

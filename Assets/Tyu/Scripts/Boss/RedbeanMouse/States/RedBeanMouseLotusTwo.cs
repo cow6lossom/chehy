@@ -21,8 +21,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _owner = owner;
             stateMachine = _stateMachine as BossStateMachine; 
             GetDatas.GetAttackData(attacks, AttackEnum.Lotus, ref _data);
-            GetDatas.GetAttackData(_data.RandomPatterns, AttackEnum.Lotus1, ref _data);
-            _owner.CoolTimeChecker.AddCoolTimer(AttackEnum.Lotus, _data);
+            GetDatas.GetAttackData(_data.RandomPatterns, AttackEnum.Lotus2, ref _data);
+            _owner.CoolTimeChecker.AddCoolTimer(AttackEnum.Lotus2, _data);
         }
         
         public override void AnimationCallback()
@@ -41,7 +41,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         private void EndAttack()
         {
-            
+            _usingFlower.OnAttackEnd -= EndAttack;
         }
         
         
