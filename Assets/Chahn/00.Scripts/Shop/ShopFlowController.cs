@@ -23,11 +23,13 @@ namespace Chahn._00.Scripts.Shop
         {
             HideShop(false);
             stage.GameWinHandler += HandleBossDefeated;
+            stage.OnNextStage += HandleNextRoomEntered;
         }
 
         private void OnDestroy()
         {
             stage.GameWinHandler -= HandleBossDefeated;
+            stage.OnNextStage -= HandleNextRoomEntered;
         }
 
         private void OnEnable()

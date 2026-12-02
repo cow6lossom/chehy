@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -13,7 +14,7 @@ public class Stage : MonoBehaviour
     public delegate void isGameOverHandler();
 
     public event isGameOverHandler GameWinHandler;
-    
+    public event Action OnNextStage;
     public void Execute()
     {
         if (IsCleared) return;
@@ -41,6 +42,7 @@ public class Stage : MonoBehaviour
 
     public void ChangeStage(int stageNum)
     {
+        OnNextStage?.Invoke();
         SceneManager.LoadScene(stageNum);
     }
     
