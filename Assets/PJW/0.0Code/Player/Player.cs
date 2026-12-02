@@ -29,6 +29,8 @@ public class Player : MonoBehaviour, IDamageable
         AttackCompo = GetComponentInChildren<PlayerAttack>();
 
         SkillCompp = GetComponentInChildren<PlayerSkill>();
+
+        SkillCompp.Init(MoveCompo, AttackCompo);
     }
 
 
@@ -41,9 +43,20 @@ public class Player : MonoBehaviour, IDamageable
         //대시 관련 구독
         InputCompo.Dashed += SkillCompp.Dash;
 
-        InputCompo.Dashed += MoveCompo.SetMoveDir;
+        //스킬 관련 구독
+        InputCompo.OnSkillUsed += SkillCompp.Skill;
 
-        //대시
+        //상호작용 관련 구독
+        InputCompo.OnlnteractPressed += SkillCompp.InteractPressed;
+
+        //주머니에 넣기 구독
+        InputCompo.OnBagToggled += SkillCompp.BagToggled;
+
+        //아이템 사용하기 구독
+        InputCompo.OnItemUsed += SkillCompp.ItemUsed;
+
+        //아이템 버리기 구독
+        InputCompo.OnItemThrow += SkillCompp.ItemThrow;
     }
 
     public void GetDamage(float damage)
