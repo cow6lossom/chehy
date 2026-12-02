@@ -8,7 +8,7 @@ namespace WSH._01.Scripts.SO
         [field:SerializeField] public float Health { get; private set; }
         [field:SerializeField] public float MaxHealth { get; private set; }
 
-        public SnailBrideStatSO[] oneList;
-        public SnailBrideStatSO[] twoList;
+        public SnailBrideStatSO[] SnailBrideList { get; private set; }
+        public SnailBrideStatSO[] BachelorList { get; private set; }
     }
 }

@@ -7,9 +7,10 @@ namespace WSH._01.Scripts.SnailBride
     {
         [SerializeField] private SnailBrideListSO _skillList;
         
-        [SerializeField] private SniailBrideSkill _skills;
+        [SerializeField] private SnailBrideSkill _skills;
         [SerializeField] private SnailBrideMovement _movement;
         [SerializeField] private SnailBrideHealth _health;
+        [SerializeField] private SnailBrideAnimation _animation;
         
         [SerializeField] private bool _secondPage;
         
@@ -21,6 +22,24 @@ namespace WSH._01.Scripts.SnailBride
         private void Awake()
         {
             _isLiveBachelorCount = transform.GetChild(0).childCount;
+
+            _skills = GetComponentInChildren<SnailBrideSkill>();
+            _movement = GetComponentInChildren<SnailBrideMovement>();
+            _health = GetComponentInChildren<SnailBrideHealth>();
+            _animation = GetComponent<SnailBrideAnimation>();
+            
+            _skills.SetValue(_skillList);
+        }
+
+        private void Update()
+        {
+            if (_secondPage)
+                return;
+            
+            if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
+            {
+                AllDieBachelor();
+            }
         }
 
         private void OnEnable()
@@ -36,14 +55,12 @@ namespace WSH._01.Scripts.SnailBride
         public void DieCount()
         {
             _isLiveBachelorCount--;
-            
-            if(_isLiveBachelorCount <= 0)
-                AllDieBachelor();
         }
         
         void AllDieBachelor()
         {
-            _secondPage = true;
+            if(_health._currentHp <= 2501)
+                _secondPage = true;
         }
 
         void DisableTarget()
