@@ -1,16 +1,24 @@
+using System.Collections.Generic;
+using Tyu.Scripts.Boss.FSM;
+using Tyu.Scripts.Boss.RedbeanMouse;
+using Tyu.Scripts.Modules;
+using Tyu.Scripts.SO;
 using UnityEngine;
 
-public class WantedLegIdleState : MonoBehaviour
+public class WantedLegIdleState : MovementState
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private WantedLegController _owner;
+    
+    public WantedLegIdleState(AbstractStateMachine _stateMachine, string anim, RenderModule _renderMd
+        ,WantedLegController owner)
+     : base(_stateMachine, anim,_renderMd)
     {
-        
+        _owner = owner;
     }
+    
 
-    // Update is called once per frame
-    void Update()
+    public override void UpdateState()
     {
-        
+        base.UpdateState();
     }
 }

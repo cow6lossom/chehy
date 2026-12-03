@@ -51,16 +51,16 @@ public class Player : HealthModule, IDamageable
         InputCompo.OnSkillUsed += SkillCompp.Skill;
 
         //상호작용 관련 구독
-        InputCompo.OnlnteractPressed += SkillCompp.InteractPressed;
+        //InputCompo.OnlnteractPressed += SkillCompp.InteractPressed;
 
         //주머니에 넣기 구독
-        InputCompo.OnBagToggled += SkillCompp.BagToggled;
+        //InputCompo.OnBagToggled += SkillCompp.BagToggled;
 
         //아이템 사용하기 구독
-        InputCompo.OnItemUsed += SkillCompp.ItemUsed;
+        //InputCompo.OnItemUsed += SkillCompp.ItemUsed;
 
         //아이템 버리기 구독
-        InputCompo.OnItemThrow += SkillCompp.ItemThrow;
+        //InputCompo.OnItemThrow += SkillCompp.ItemThrow;
     }
 
     private void Update()
