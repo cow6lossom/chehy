@@ -579,6 +579,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3135116057806203993, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: maxBuffer
+      value: 10
+      objectReference: {fileID: 0}
     - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
       propertyPath: m_LocalScale.x
       value: 5

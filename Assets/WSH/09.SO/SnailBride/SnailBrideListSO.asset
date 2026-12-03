@@ -17,8 +17,8 @@ MonoBehaviour:
   <Speed>k__BackingField: 0
   <SnailBrideList>k__BackingField:
   - {fileID: 11400000, guid: 46c65cf17d29a4242a6f569bfbd7ffd6, type: 2}
-  - {fileID: 11400000, guid: 89260fa990614ca45bc3fa0203c577ed, type: 2}
-  - {fileID: 11400000, guid: cb84e753fae5ff44992fc969f61c068a, type: 2}
-  <BachelorList>k__BackingField:
   - {fileID: 11400000, guid: 940f21799478bcf4780669c1d822b03a, type: 2}
   - {fileID: 11400000, guid: 0777d26e648682444bae5e67b2cf8940, type: 2}
+  <BachelorList>k__BackingField:
+  - {fileID: 11400000, guid: 46c65cf17d29a4242a6f569bfbd7ffd6, type: 2}
+  - {fileID: 11400000, guid: 89260fa990614ca45bc3fa0203c577ed, type: 2}
