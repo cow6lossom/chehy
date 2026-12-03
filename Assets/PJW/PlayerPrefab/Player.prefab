@@ -111,7 +111,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f820629ab2155c49bf97761352f4a57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  <MaxHp>k__BackingField: 0
+  <MaxHp>k__BackingField: 500
   <_currentHp>k__BackingField: 0
   health: 100
   animator: {fileID: 0}
@@ -252,6 +252,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f7a8b20aee6b81d4ca34b13de55fd08e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovment
+  speed: 5
 --- !u!1 &7397961755656102303
 GameObject:
   m_ObjectHideFlags: 0
@@ -298,7 +299,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 44f12934b052dd2448e3ffb791bf45b1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
-  maxBuffer: 0
+  maxBuffer: 10
   target:
     useTriggers: 0
     useLayerMask: 0
@@ -313,7 +314,7 @@ MonoBehaviour:
     maxDepth: 0
     minNormalAngle: 0
     maxNormalAngle: 0
-  isPlayer: 0
+  isPlayer: 1
   _attackSettingSO: {fileID: 11400000, guid: cd7d557e9b037de4eb04848c235d2115, type: 2}
 --- !u!114 &3135116057806203993
 MonoBehaviour:
@@ -402,5 +403,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3a0370cccb3b9845a706417867c2594, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
-  dashSpeed: 8
-  skillDataList: {fileID: 11400000, guid: 9f005aa5297e22e428e3ac96c40954c8, type: 2}
