@@ -6,8 +6,9 @@ using UnityEngine.UI;
 using UnityEngine.InputSystem;
 using Tyu.Modules;
 using Tyu.Scripts.SO;
+using Tyu.Scripts.Modules;
 
-public class Player : MonoBehaviour, IDamageable
+public class Player : HealthModule, IDamageable
 {
     [SerializeField] private float health = 100f;
 
@@ -19,9 +20,12 @@ public class Player : MonoBehaviour, IDamageable
 
     public PlayerSkill SkillCompp { get; private set; }
 
+    public Animator animator;
 
     private void Awake()
     {
+        animator = GetComponent<Animator>();
+
         InputCompo = GetComponentInChildren<Input>();
 
         MoveCompo = GetComponentInChildren<PlayerMovment>();
@@ -59,7 +63,12 @@ public class Player : MonoBehaviour, IDamageable
         InputCompo.OnItemThrow += SkillCompp.ItemThrow;
     }
 
-    public void GetDamage(float damage)
+    private void Update()
+    {
+        SetMoveAnimation(InputCompo.Dir,InputCompo.LastDir);
+    }
+
+    public override void GetDamage(float damage)
     {
         health -= damage;
         if (health <= 0)
@@ -67,6 +76,18 @@ public class Player : MonoBehaviour, IDamageable
             health = 0;
             Destroy(gameObject);
         }
+    }
+
+    public void SetMoveAnimation(Vector2 direction,Vector2 lasdirection)
+    {
+        bool isMoving = direction.sqrMagnitude > 0.01f;
+
+        animator.SetBool("IsMoving", isMoving);
+
+        if (!isMoving) return;
+
+        animator.SetFloat("MoveX", lasdirection.x);
+        animator.SetFloat("MoveY", lasdirection.y);
     }
 
     private void OnDestroy()

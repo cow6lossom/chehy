@@ -373,6 +373,7 @@ GameObject:
   - component: {fileID: 1219112438}
   - component: {fileID: 1219112437}
   - component: {fileID: 1219112440}
+  - component: {fileID: 1219112441}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -392,6 +393,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f820629ab2155c49bf97761352f4a57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
+  <MaxHp>k__BackingField: 0
+  <_currentHp>k__BackingField: 0
   health: 100
 --- !u!212 &1219112438
 SpriteRenderer:
@@ -499,6 +502,28 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!95 &1219112441
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1219112436}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: be65f63afaeb82144b7e38a132e5c627, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1378486315
 GameObject:
   m_ObjectHideFlags: 0
@@ -573,6 +598,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
   dashSpeed: 8
+  skillDataList: {fileID: 11400000, guid: 9f005aa5297e22e428e3ac96c40954c8, type: 2}
 --- !u!4 &1872307508
 Transform:
   m_ObjectHideFlags: 0
