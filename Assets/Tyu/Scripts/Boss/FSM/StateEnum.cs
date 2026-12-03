@@ -15,5 +15,14 @@ namespace Tyu.Scripts.Boss.FSM
         Lotus1,
         Lotus2,
         #endregion
+        
+        #region WantedLeg
+        Intro,
+        Charge,
+        Curse,
+        ArmSwing, 
+        Roar,
+        Crying
+        #endregion
     }
 }

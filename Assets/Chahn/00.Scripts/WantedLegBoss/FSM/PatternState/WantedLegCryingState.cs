@@ -5,19 +5,10 @@ using UnityEngine;
 
 public class WantedLegCryingState : HavingAnimeState
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public WantedLegCryingState(AbstractStateMachine _stateMachine, string anim, RenderModule renderMd) : base(_stateMachine, anim, renderMd)
+    public WantedLegCryingState(AbstractStateMachine _stateMachine, string anim, RenderModule renderMd,  WantedLegController owner) : base(_stateMachine, anim, renderMd)
     {
+       
     }
 
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+   
 }
