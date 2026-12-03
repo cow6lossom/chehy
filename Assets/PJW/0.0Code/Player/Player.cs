@@ -66,6 +66,7 @@ public class Player : HealthModule, IDamageable
     private void Update()
     {
         SetMoveAnimation(InputCompo.Dir,InputCompo.LastDir);
+        AttackCompo.transform.rotation = Quaternion.Euler(0, 0, InputCompo.mouseAngle);
     }
 
     public override void GetDamage(float damage)
@@ -95,5 +96,7 @@ public class Player : HealthModule, IDamageable
         InputCompo.OnMoved -= MoveCompo.SetMoveDir;
 
         InputCompo.OnAttacked -= AttackCompo.Attack;
+
+        PlayerDeadCountManger.instance.Count();
     }
 }
