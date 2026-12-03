@@ -91,10 +91,13 @@ public class Player : HealthModule, IDamageable
         animator.SetFloat("MoveY", lasdirection.y);
     }
 
-    private void OnDestroy()
+
+    private void OnDisable()
     {
         InputCompo.OnMoved -= MoveCompo.SetMoveDir;
 
         InputCompo.OnAttacked -= AttackCompo.Attack;
+
+        //PlayerDeadCountManger.instance.Count();
     }
 }

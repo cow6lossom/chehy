@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 855cbfd7c943808409dccece63558e39, type: 3}
   m_Name: 1_BachelorNormalAttack
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SO.SnailBrideStatSO
+  <Damage>k__BackingField: 0
+  <Range>k__BackingField: 3
+  <ReadyTime>k__BackingField: 0.8
+  <RecoveryTime>k__BackingField: 1.3
+  <CoolTime>k__BackingField: 0

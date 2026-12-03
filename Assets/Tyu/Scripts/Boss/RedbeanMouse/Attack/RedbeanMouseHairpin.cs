@@ -45,7 +45,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             RemoveLine();
             transform.position = startPos;
-            transform.LookAt(dir+(Vector2)transform.position);
+            var angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            transform.eulerAngles = new Vector3(0, 0, angle);
             gameObject.SetActive(true);
             _isAttacked = false;
             dir.Normalize();

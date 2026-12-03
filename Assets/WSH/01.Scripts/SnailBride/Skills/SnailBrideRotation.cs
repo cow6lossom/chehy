@@ -14,8 +14,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
-        [SerializeField] private float _readyTime;
-        [SerializeField] private float _recoverlyTime;
+        public float readyTime;
+        public float recoverlyTime;
         [SerializeField] private float _rollSpeed;
 
         [SerializeField] private bool _attacking;
@@ -40,9 +40,9 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         IEnumerator RollLogic()
         {
-            yield return new WaitForSeconds(_readyTime);
+            yield return new WaitForSeconds(readyTime);
             _attacking = true;
-            yield return new WaitForSeconds(_recoverlyTime);
+            yield return new WaitForSeconds(recoverlyTime);
             _attacking = false;
         }
 
@@ -50,8 +50,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         {
             _damage = stat.Damage;
             _range = stat.Range;
-            _readyTime = stat.ReadyTime;
-            _recoverlyTime = stat.RecoveryTime;
+            readyTime = stat.ReadyTime;
+            recoverlyTime = stat.RecoveryTime;
         }
     }
 }

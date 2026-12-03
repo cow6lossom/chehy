@@ -20,10 +20,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private float _oneAttackCoolTime;
         [SerializeField] private float _oneCurrentAttackTime;
         
-        [Header("TwoSkill)")]
-        [SerializeField] private float _twoAttackCoolTime;
-        [SerializeField] private float _twoCurrentAttackTime;
-
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _isLive;
 
@@ -34,6 +30,9 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             
             _normalAttack = GetComponentInChildren<BachelorNormalAttack>();
             _withLive = GetComponentInChildren<BachelorWithLive>();
+            
+            SetValue();
+            _movement.Initialize(3);
         }
 
         private void OnEnable()
@@ -48,11 +47,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             
             if (_oneCurrentAttackTime + _oneAttackCoolTime < Time.time)
             {
-               StartCoroutine(OneSkill());
-            }
-            else if (_twoCurrentAttackTime + _twoAttackCoolTime < Time.time)
-            {
-                StartCoroutine(TwoSkill());
+                Debug.Log("평타");
+                StartCoroutine(OneSkill());
             }
         }
 
@@ -85,8 +81,10 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
         void SetValue()
         { 
-            _normalAttack.GetStat(_list.SnailBrideList[0]);
-            _withLive.GetStat(_list.SnailBrideList[1]);
+            _normalAttack.GetStat(_list.BachelorList[0]);
+            _withLive.GetStat(_list.BachelorList[1]);
+            
+            _oneAttackCoolTime = _list.BachelorList[0].CoolTime;
         }
     }
 }

@@ -42,12 +42,12 @@ namespace Tyu.Scripts.Boss
         {
             result = null;
             if (distance < data.minDetect || distance > data.maxDetect) return false;
-            var list = data.RandomPatterns;
+            var list = new List<AttackSettingSO>(data.RandomPatterns);
             for (int i = 0; i < list.Count; ++i)
             {
                 int idx = Random.Range(0, list.Count);
                 var target = list[idx];
-                if (_coolTimeChecker.CheckCoolTime(target.AttackType))
+                if (!_coolTimeChecker.CheckCoolTime(target.AttackType))
                 {
                     list.RemoveAt(idx);
                     continue;

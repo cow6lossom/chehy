@@ -11,12 +11,14 @@
         Lotus,
         Lotus1,
         Lotus2,
-        
+
         #region WantedLeg
         Charge,
         Curse,
         ArmSwing,
-        Roar
+        Roar,
         #endregion
+
+        FlowerHairpin,
     }
 }

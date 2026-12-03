@@ -13,6 +13,8 @@
         private void Awake()
         {
             _snailBride = transform.parent.parent.GetComponentInParent<SnailBride>();
+
+            MaxHp = 400;
         }
 
         public void Initialize(float hp)

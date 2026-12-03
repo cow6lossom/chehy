@@ -14,6 +14,8 @@ namespace Tyu.Scripts.Boss.FSM
         Stab,
         Lotus1,
         Lotus2,
+        FlowerHairpin,
+        HairpinShoot
         #endregion
         
         #region WantedLeg
