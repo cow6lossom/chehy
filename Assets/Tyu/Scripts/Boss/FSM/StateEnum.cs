@@ -15,7 +15,7 @@ namespace Tyu.Scripts.Boss.FSM
         Lotus1,
         Lotus2,
         FlowerHairpin,
-        HairpinShoot
+        HairpinShoot,
         #endregion
         
         #region WantedLeg
