@@ -1,4 +1,6 @@
+using Tyu.Scripts;
 using Tyu.Scripts.Modules;
+using Tyu.Scripts.SO;
 using UnityEngine;
 
 namespace WSH._01.Scripts.SnailBride
@@ -6,7 +8,7 @@ namespace WSH._01.Scripts.SnailBride
     public class SnailBrideHealth :  HealthModule, IHealthHavable
     {
         [SerializeField] private bool _secondPage;
-        
+
         public override void GetDamage(float damage)
         {
             base.GetDamage(ClampGetDamage(damage));
@@ -19,6 +21,12 @@ namespace WSH._01.Scripts.SnailBride
             if (!_secondPage) // 2페이지가 아닐 때
                 return _currentHp = Mathf.Clamp(_currentHp, 2501, MaxHp);
             return _currentHp = Mathf.Clamp(_currentHp, 0, MaxHp);
+        }
+
+        public void GetStat(float maxHp)
+        {
+            MaxHp = maxHp;
+            _currentHp = MaxHp;
         }
 
         public float GetCurrentHp()

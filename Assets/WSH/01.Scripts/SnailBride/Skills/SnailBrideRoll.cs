@@ -7,8 +7,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
     {
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
-        [SerializeField] private float _readyTime;
-        [SerializeField] private float _recoverlyTime;
+        public float readyTime;
+        public float recoverlyTime;
         
         
         
@@ -16,8 +16,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         {
             _damage = stat.Damage;
             _range = stat.Range;
-            _readyTime = stat.ReadyTime;
-            _recoverlyTime = stat.RecoveryTime;
+            readyTime = stat.ReadyTime;
+            recoverlyTime = stat.RecoveryTime;
         }
     }
 }

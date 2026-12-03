@@ -9,10 +9,12 @@ namespace Tyu.Scripts.Boss
     public class PatternCoolTimeChecker
     {
         public Dictionary<AttackEnum, PatternCoolTimer> dict;
+        public Dictionary<AttackEnum, bool> lockedDict;
 
         public PatternCoolTimeChecker()
         {
             dict = new();
+            lockedDict = new();
         }
         
         
@@ -20,12 +22,13 @@ namespace Tyu.Scripts.Boss
         {
             PatternCoolTimer timer = new(data);
             dict.Add(type, timer);
+            lockedDict.Add(type, false);
         }
         public bool CheckCoolTime(AttackEnum type)
         {
             try
             {
-                return dict[type].CheckCoolTime();
+                return !lockedDict[type] && dict[type].CheckCoolTime();
             }
             catch (KeyNotFoundException)
             {
@@ -35,6 +38,7 @@ namespace Tyu.Scripts.Boss
         }
         
         public void ResetLastAtk(AttackEnum type) => dict[type].SetLastAtk();
+        public void ChangeLockState(AttackEnum key, bool state) =>  lockedDict[key] = state;
         
     }
 
