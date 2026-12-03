@@ -7,7 +7,7 @@ public enum Skill
 }
 public class PlayerSkill : MonoBehaviour
 {
-    [field:SerializeField]public Skill currentskill {  get; private set; }
+    [field: SerializeField] public Skill currentskill { get; private set; }
     private int count = 0;
     private float dashSpeed = 10;
 
@@ -16,7 +16,7 @@ public class PlayerSkill : MonoBehaviour
     private PlayerAttack attackCompo;
 
     private bool isPlayingSkill = false;
-    public void Init(PlayerMovment moveCom,PlayerAttack attackCom)
+    public void Init(PlayerMovment moveCom, PlayerAttack attackCom)
     {
         moveCompo = moveCom;
         attackCompo = attackCom;
@@ -27,7 +27,7 @@ public class PlayerSkill : MonoBehaviour
     //오르쪽클릭
     {
         StartCoroutine(DashCooltime());
-        if(count < 2)
+        if (count < 2)
         {
             StartCoroutine(DashUse());
         }
@@ -36,6 +36,11 @@ public class PlayerSkill : MonoBehaviour
     public IEnumerator DashUse()
     {
         moveCompo.Speed = dashSpeed;
+        for (int i = 0; i < 10; i++)
+        {
+            moveCompo.Speed += 1;
+        }
+
         yield return new WaitForSeconds(2f);
         moveCompo.Speed = 5f;
         count++;
@@ -91,14 +96,23 @@ public class PlayerSkill : MonoBehaviour
 
     public void SkillOne()
     {
-
+        StartCoroutine(SkillOneCortine());
     }
 
     IEnumerator SkillOneCortine()
     {
         moveCompo.StopMove();
 
-        yield return new WaitForSeconds(0.2f);
+        attackCompo.Attack();
+
+        //적 피격확인
+        yield return new WaitForSeconds(5f);
+
+        //피격확인 =>
+        //UI변경
+
+
+        yield return new WaitForSeconds(2f);
     }
 
 
