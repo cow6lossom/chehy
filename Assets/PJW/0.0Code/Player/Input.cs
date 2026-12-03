@@ -10,7 +10,7 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
 
     public Vector2 LastDir { get; private set; }
 
-    public Vector2 MouseDir { get; private set; }
+    public float mouseAngle { get; private set; }
 
     private Controls contols;
 
@@ -55,6 +55,14 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
             contols.Player.SetCallbacks(this);
             contols.Enable();
         }
+    }
+
+    private void Update()
+    {
+        Vector2 screenMouse = Mouse.current.position.ReadValue();
+        Vector2 worldMouse = Camera.main.ScreenToWorldPoint(screenMouse);
+        Vector2 direction = worldMouse - (Vector2)transform.parent.position;
+        mouseAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
     }
 
     public void OnMove(InputAction.CallbackContext context)

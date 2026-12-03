@@ -396,6 +396,7 @@ MonoBehaviour:
   <MaxHp>k__BackingField: 0
   <_currentHp>k__BackingField: 0
   health: 100
+  animator: {fileID: 0}
 --- !u!212 &1219112438
 SpriteRenderer:
   serializedVersion: 3
