@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Net.NetworkInformation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public enum Skill
@@ -16,6 +17,11 @@ public class PlayerSkill : MonoBehaviour
     private PlayerAttack attackCompo;
 
     private bool isPlayingSkill = false;
+
+    private bool canUsed = false;
+
+    [SerializeField] private GameObject bullet;
+
     public void Init(PlayerMovment moveCom, PlayerAttack attackCom)
     {
         moveCompo = moveCom;
@@ -120,6 +126,13 @@ public class PlayerSkill : MonoBehaviour
     public void SkillSecound()
     {
 
+    }
+
+    IEnumerator SkillSecondCortine()
+    {
+        yield return new WaitForSeconds(5f);
+        if (canUsed)
+            Instantiate(bullet);
     }
 
     public void SkillTread()
