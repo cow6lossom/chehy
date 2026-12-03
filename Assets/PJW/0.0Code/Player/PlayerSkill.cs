@@ -50,8 +50,17 @@ public class PlayerSkill : MonoBehaviour
     //Q클릭
     {
         Debug.Log("스킬");
-        
+        if (currentSkillData.itemType == ItemType.AttackType)
+        {
+            Debug.Log("현제 공격스킬");
+        }
+        if (currentSkillData.itemType == ItemType.HeelType)
+        {
+
+        }
     }
+
+
 
 
 
