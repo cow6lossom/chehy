@@ -29,7 +29,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public override void UpdateState()
         {
-            
+            if (_owner.ChaseEnter())
+                return;
             base.UpdateState();
             if (!_owner._isSecPhase)
             {
@@ -53,6 +54,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             base.Enter();
             _owner.moveMd.StartMove();
+            _owner.ChaseEnter();
         }
 
         public override void Exit()

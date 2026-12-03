@@ -29,7 +29,7 @@ public class Player : HealthModule, IDamageable
         InputCompo = GetComponentInChildren<Input>();
 
         MoveCompo = GetComponentInChildren<PlayerMovment>();
-
+            
         AttackCompo = GetComponentInChildren<PlayerAttack>();
 
         SkillCompp = GetComponentInChildren<PlayerSkill>();
@@ -48,7 +48,7 @@ public class Player : HealthModule, IDamageable
         InputCompo.Dashed += SkillCompp.Dash;
 
         //스킬 관련 구독
-        InputCompo.OnSkillUsed += SkillCompp.Skill;
+        InputCompo.OnSkillUsed += SkillCompp.UseSkill;
 
         //상호작용 관련 구독
         //InputCompo.OnlnteractPressed += SkillCompp.InteractPressed;

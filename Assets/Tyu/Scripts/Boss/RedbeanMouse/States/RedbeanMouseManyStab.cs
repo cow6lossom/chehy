@@ -29,7 +29,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             GetDatas.GetAttackData(attacks, AttackEnum.DashStab, ref _dashStab);
             GetDatas.GetMoveData(moves, AttackEnum.Stab, ref _firMove);
             GetDatas.GetMoveData(moves, AttackEnum.DashStab, ref _dashMove);
-            stateMachine = _stateMachine as  BossStateMachine;
+            _owner.CoolTimeChecker.AddCoolTimer(AttackEnum.Stab, _firStab);
+            stateMachine = _stateMachine as BossStateMachine;
         }
 
 
@@ -39,6 +40,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             Vector2 dir = _owner.GetDirToPlayer();
             _renderMd.FlipX(dir);
             _isDashAttacking = false;
+            _attackCount = 0;
         }
 
         public override void UpdateState()
@@ -68,6 +70,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                     _renderMd.PauseAnimation();
                     break;
             }
+
+            _attackCount++;
         }
 
         public override void AnimationEndCallback()
