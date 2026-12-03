@@ -11,6 +11,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private BachelorMovement _movement;
         
         [SerializeField] private Transform _playerTrm;
+
+        [SerializeField] private Vector2 _moveDir;
         
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
@@ -34,17 +36,14 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             if (!_attacking)
                 return;
 
-            // _movement.Rush();
-        }
-
-        private void OnCollisionEnter2D(Collision2D other)
-        {
             Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
 
             if (wall != null)
             {
-                StartCoroutine(DealTimeLogic());
+                StopAttack();
             }
+            
+            _movement.Rush(_moveDir, _rushSpeed);
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -67,12 +66,13 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         
         public void StopAttack()
         {
-            StopCoroutine(AttackLogic());
+            StopCoroutine(DealTimeLogic());
         }
 
         IEnumerator AttackLogic()
         {
             _movement.StopMove();
+            GetDirection();
             yield return new WaitForSeconds(_readyTime);
             _attacking = true;
             _movement.Rush((_playerTrm.position - transform.position).normalized , _rushSpeed);
@@ -98,6 +98,11 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         {
             Gizmos.color = Color.blue;
             Gizmos.DrawWireSphere(transform.position, _range);
+        }
+
+        void GetDirection()
+        {
+            _moveDir = (_playerTrm.position - transform.position).normalized;
         }
     }
 }
