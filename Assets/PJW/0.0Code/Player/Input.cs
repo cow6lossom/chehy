@@ -8,6 +8,8 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
 {
     public Vector2 Dir {  get; private set; }
 
+    public Vector2 LastDir { get; private set; }
+
     public Vector2 MouseDir { get; private set; }
 
     private Controls contols;
@@ -59,6 +61,10 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     {
             Dir = context.ReadValue<Vector2>();
             OnMoved?.Invoke(Dir);
+        if(Dir != Vector2.zero)
+        {
+            LastDir = Dir;
+        }
     }
 
     public void OnAttack(InputAction.CallbackContext context)

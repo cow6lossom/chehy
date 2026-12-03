@@ -5,6 +5,8 @@ using UnityEngine.InputSystem;
 public class PlayerSkill : MonoBehaviour
 {
     [SerializeField] private float dashSpeed = 8;//대시거리
+    [SerializeField] private SkillDataList skillDataList;
+    private SkillDataSO currentSkillData;
 
     private int count = 0;
 
@@ -48,7 +50,10 @@ public class PlayerSkill : MonoBehaviour
     //Q클릭
     {
         Debug.Log("스킬");
+        
     }
+
+
 
     public void InteractPressed()
     //F
