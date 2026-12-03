@@ -12,6 +12,7 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private int _twoSkillHash = Animator.StringToHash("TWOSKILL");
         [SerializeField] private int _threeSkillHash = Animator.StringToHash("THREESKILL");
         [SerializeField] private int _fourSkillHash = Animator.StringToHash("FOURSKILL");
+        [SerializeField] private int _fiveSkillHash = Animator.StringToHash("FIVESKILL");
 
         private void Awake()
         {
@@ -58,6 +59,12 @@ namespace WSH._01.Scripts.SnailBride
             _aniCompo.SetBool(_fourSkillHash, true);
         }
 
+        public void FiveSkill()
+        {
+            Cancel();
+            _aniCompo.SetBool(_fourSkillHash, true);
+        }
+
         public void Cancel()
         {
             _aniCompo.SetBool(_idleHash, false);
@@ -65,6 +72,7 @@ namespace WSH._01.Scripts.SnailBride
             _aniCompo.SetBool(_twoSkillHash, false);
             _aniCompo.SetBool(_threeSkillHash, false);
             _aniCompo.SetBool(_fourSkillHash, false);
+            _aniCompo.SetBool(_fiveSkillHash, false);
         }
     }
 }

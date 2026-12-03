@@ -5,7 +5,7 @@ namespace WSH._01.Scripts.SnailBride
 {
     public class SnailBride : MonoBehaviour
     {
-        [SerializeField] private SnailBrideListSO _skillList;
+        [SerializeField] private SnailBrideListSO _skillListSO;
         
         [SerializeField] private SnailBrideSkill _skills;
         [SerializeField] private SnailBrideMovement _movement;
@@ -28,18 +28,20 @@ namespace WSH._01.Scripts.SnailBride
             _health = GetComponentInChildren<SnailBrideHealth>();
             _animation = GetComponent<SnailBrideAnimation>();
             
-            _skills.SetValue(_skillList);
+            _skills.SetValue(_skillListSO);
+            _movement.Initialize(_skillListSO.Speed);
+            _health.GetStat(_skillListSO.MaxHealth);
         }
-
+        
         private void Update()
         {
-            if (_secondPage)
-                return;
-            
             if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
             {
                 AllDieBachelor();
             }
+            
+            if (_secondPage)
+                return;
         }
 
         private void OnEnable()
