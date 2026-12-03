@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using Tyu.Scripts;
 using Tyu.Scripts.Boss;
@@ -24,6 +25,7 @@ public class WantedLegController : AbstractBoss, IStateMachine
     [SerializeField] private float cryingHealthThreshold;
     [SerializeField] private float cryingDelay = 25f;
     
+    
     private bool _isCryingTimerStarted;
     private float _cryingReadyTime;
     private bool _hasCryingStarted;
@@ -32,6 +34,13 @@ public class WantedLegController : AbstractBoss, IStateMachine
     public bool CanStartCrying => _isCryingTimerStarted && !_hasCryingStarted && !CanEnterPhase2 && _cryingReadyTime >= 0f && Time.time >= _cryingReadyTime;
     
     private WantedLegRecoveryState recoveryState;
+    private PlayerMovment playerMovement;
+
+    [Header("Curse")]
+    [SerializeField] private float curseDuration = 3f;
+    [SerializeField] private float curseMultiplier = 0.7f;
+    private float originalSpeed;
+    private bool isCurseActive;
     
     
      
@@ -40,6 +49,7 @@ public class WantedLegController : AbstractBoss, IStateMachine
     public override void Initialize(Transform playerTrm)
     {
         base.Initialize(playerTrm);
+        playerMovement = TargetPlayer.gameObject.GetComponentInChildren<PlayerMovment>();
         moveMd.Init();
         healthMd.Initialize(bossStat, this);
         moveMd.Speed = bossStat.FirSpeed;
@@ -138,7 +148,7 @@ public class WantedLegController : AbstractBoss, IStateMachine
         if (roarAttack == null) return false;
         if (roarAvailableArea == null) return false;
 
-        bool isInsideArea = roarAvailableArea.OverlapPoint(transform.position);
+        bool isInsideArea = roarAvailableArea.OverlapPoint(TargetPlayer.position);
         
         if (!isInsideArea) return false;
 
@@ -151,4 +161,36 @@ public class WantedLegController : AbstractBoss, IStateMachine
         recoveryState.SetRecovery(duration);
         _behaviourStateMachine.ChangeState(StateEnum.DealTime);
     }
+
+    public void ApplyCurseToPlayer()
+    {
+        //플레이어의 이동속도를 3초 동안 30% 감소
+        if (playerMovement == null) return;
+        
+        if (isCurseActive) return;
+        isCurseActive = true;
+        
+        originalSpeed = playerMovement.Speed;
+        playerMovement.Speed = originalSpeed * curseMultiplier;
+        StartCoroutine(CurseRoutine());
+    }
+
+    private IEnumerator CurseRoutine()
+    {
+        yield return new WaitForSeconds(curseDuration);
+        ResetCurseFromPlayer();
+    }
+
+    private void ResetCurseFromPlayer()
+    {
+        if (!isCurseActive) return;
+        
+        if (playerMovement == null) return;
+        
+        playerMovement.Speed = originalSpeed;
+        isCurseActive = false;
+    }
+
+  
+    
 }

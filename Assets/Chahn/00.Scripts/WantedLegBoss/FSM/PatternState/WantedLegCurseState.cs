@@ -14,8 +14,37 @@ public class WantedLegCurseState : HavingAnimeState
         _owner = owner;
     }
 
+    public override void Enter()
+    {
+        _owner.moveMd.StopMove();
+        Vector2 direction = _owner.GetDirDistanceToPlayer().normalized;
+        _renderMd.FlipX(direction);
+        base.Enter();
+    }
     public override void AnimationCallback()
     {
-        //_owner.ApplyCurseToPlayer();
+        _owner.ApplyCurseToPlayer();
     }
+    
+
+    public override void AnimationEndCallback()
+    {
+        _owner.CoolTimeChecker.ResetLastAtk(curseAttackData.AttackType);
+
+        if (curseAttackData.DealTime <= 0f)
+        {
+            stateMachine.ChangeState(StateEnum.Chase);
+            return;
+        }
+        
+        _owner.StartRecovery(curseAttackData.DealTime);
+    }
+    
+
+    public override void Exit()
+    {
+        base.Exit();
+    }
+    
+    
 }
