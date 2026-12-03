@@ -31,20 +31,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public event Action OnChaseEnter;
         [SerializeField] private Transform player;
 
-        private void Awake()
-        {
-            if (player == null)
-            {
-                Debug.Log("player is null");
-
-                player = GameObject.Find("Player").transform;
-             
-            }
-        }
-
     private void Start()
         {
-           
             Initialize(player);
         }
         
@@ -66,7 +54,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _behaviourStateMachine.AddState(StateEnum.Lotus1, new RedbeanMouseLotusOne(_behaviourStateMachine,  "Lotus1", renderMd, this, firAttacks, lotusMaker));
             _behaviourStateMachine.AddState(StateEnum.Lotus2, new RedBeanMouseLotusTwo(_behaviourStateMachine,  "Lotus2", renderMd, this, firAttacks, lotusMaker));
             
-            _behaviourStateMachine.AddState(StateEnum.Stab, new RedbeanMouseManyStab(_behaviourStateMachine, "Stab", renderMd, this, secAttacks, attackMoves));
+            _behaviourStateMachine.AddState(StateEnum.Stab, new RedbeanMouseManyStab(_behaviourStateMachine, "Jirugi", renderMd, this, secAttacks, attackMoves));
             _behaviourStateMachine.AddState(StateEnum.HairpinShoot, new RedbeanMouseHairpinState(_behaviourStateMachine, "HairpinShoot", renderMd, secAttacks, this,hairpin));
             
             

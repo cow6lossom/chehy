@@ -820,7 +820,9 @@ MonoBehaviour:
   secAttacks:
   - {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
   - {fileID: 11400000, guid: 81698d1892962114fb84dd254e660b1a, type: 2}
-  attackMoves: []
+  attackMoves:
+  - {fileID: 11400000, guid: 9bd9ec710f676cd41af06599130dd388, type: 2}
+  - {fileID: 11400000, guid: c76100602bde1f74ab04da3f78f69a8f, type: 2}
   lotusMaker: {fileID: 391545725}
   shopFlowController: {fileID: 0}
   stage: {fileID: 0}
