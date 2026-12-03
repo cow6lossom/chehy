@@ -96,5 +96,7 @@ public class Player : HealthModule, IDamageable
         InputCompo.OnMoved -= MoveCompo.SetMoveDir;
 
         InputCompo.OnAttacked -= AttackCompo.Attack;
+
+        PlayerDeadCountManger.instance.Count();
     }
 }
