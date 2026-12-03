@@ -42,6 +42,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _usingFlower.gameObject.SetActive(true);
             _usingFlower.Initialize(_owner.TargetPlayer, _data, _owner.transform.position);
             _usingFlower.OnCoolTimeReset += GetEventFromLotus;
+            _owner.CoolTimeChecker.ChangeLockState(AttackEnum.Lotus1, true);
+            stateMachine.ChangeState(StateEnum.Idle);
         }
         
         
@@ -50,8 +52,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             _usingFlower.OnCoolTimeReset -= GetEventFromLotus;
             
-            _owner.CoolTimeChecker.ResetLastAtk(AttackEnum.Lotus1);
             stateMachine.ChangeToDealTime(AttackEnum.Lotus, _data.DealTime);
+            _owner.CoolTimeChecker.ResetLastAtk(AttackEnum.Lotus1);
+            _owner.CoolTimeChecker.ChangeLockState(AttackEnum.Lotus1, false);
         }
 
         public override void AnimationEndCallback()

@@ -11,5 +11,6 @@
         Lotus,
         Lotus1,
         Lotus2,
+        FlowerHairpin,
     }
 }

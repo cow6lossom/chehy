@@ -18,16 +18,18 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         private Vector2 _dir;
         private int _attackCount;
         private bool _isDashAttacking;
+        private BossStateMachine stateMahchine;
         
-        public RedbeanMouseManyStab(AbstractStateMachine stateMachine, string anim,RenderModule renderMd, 
+        public RedbeanMouseManyStab(AbstractStateMachine _stateMachine, string anim,RenderModule renderMd, 
             RedbeanController owner,List<AttackSettingSO> attacks, List<AttackMoveSO> moves)
-            : base(stateMachine, anim, renderMd)
+            : base(_stateMachine, anim, renderMd)
         {
             _owner = owner;
             GetDatas.GetAttackData(attacks, AttackEnum.Stab, ref _firStab);
             GetDatas.GetAttackData(attacks, AttackEnum.DashStab, ref _dashStab);
             GetDatas.GetMoveData(moves, AttackEnum.Stab, ref _firMove);
             GetDatas.GetMoveData(moves, AttackEnum.DashStab, ref _dashMove);
+            stateMachine = _stateMachine as  BossStateMachine;
         }
 
 
@@ -36,13 +38,17 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             base.Enter();
             Vector2 dir = _owner.GetDirToPlayer();
             _renderMd.FlipX(dir);
+            _isDashAttacking = false;
         }
 
         public override void UpdateState()
         {
             base.UpdateState();
-            if(_isDashAttacking)
+            if (_isDashAttacking)
+            {
                 _owner.attackMd.TryAttack(_dashStab);
+                _isDashAttacking = false;
+            }
         }
 
         public override void AnimationCallback()
@@ -58,8 +64,22 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 case 2:
                     _isDashAttacking = true;
                     _owner.moveMd.UseTween(_dashMove, _dir);
+                    _owner.moveMd.OnTweenEnd += EndAction;
+                    _renderMd.PauseAnimation();
                     break;
             }
+        }
+
+        public override void AnimationEndCallback()
+        {
+            base.AnimationEndCallback();
+            stateMahchine.ChangeToDealTime(AttackEnum.Stab, _firStab.DealTime);
+        }
+
+        private void EndAction()
+        {
+            _isDashAttacking = false;
+            _renderMd.PlayAnimation();
         }
 
         public override void Exit()

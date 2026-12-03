@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Chahn._00.Scripts.Shop;
 using Key._00.Scripts.Skill;
 using Tyu.Scripts.Boss.FSM;
+using Tyu.Scripts.Modules;
 using Tyu.Scripts.SO;
 using UnityEngine;
 
@@ -17,7 +18,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private RedBeanLotusMaker lotusMaker;
         [SerializeField] private ShopFlowController shopFlowController;
         [SerializeField] private Stage stage;
-        
+        [SerializeField] private RedbeanMouseHairpin hairpin;
         
         
         private BossStateMachine _behaviourStateMachine;
@@ -26,6 +27,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public float lastAtkTime { get; private set; }
         public float dealTime { get; private set; }
         public bool _isSecPhase { get; private set; }
+        public bool hasLotusDealTime { get; private set; }
         [SerializeField] private Transform player;
 
         private void Start()=> Initialize(player);
@@ -48,6 +50,11 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _behaviourStateMachine.AddState(StateEnum.Lotus1, new RedbeanMouseLotusOne(_behaviourStateMachine,  "Lotus1", renderMd, this, firAttacks, lotusMaker));
             _behaviourStateMachine.AddState(StateEnum.Lotus2, new RedBeanMouseLotusTwo(_behaviourStateMachine,  "Lotus2", renderMd, this, firAttacks, lotusMaker));
             
+            _behaviourStateMachine.AddState(StateEnum.Stab, new RedbeanMouseManyStab(_behaviourStateMachine, "Stab", renderMd, this, secAttacks, attackMoves));
+            _behaviourStateMachine.AddState(StateEnum.HairpinShoot, new RedbeanMouseHairpinState(_behaviourStateMachine, "HairpinShoot", renderMd, secAttacks, this,hairpin));
+            
+            
+            
             var dealTime = new DealTimeState(_behaviourStateMachine, renderMd, moveMd, dealTimeList);
 
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);
@@ -57,6 +64,11 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             healthMd.OnDeath += DeathEvent;
         }
 
+        [ContextMenu("GetDamage")]
+        private void TestDamage() => GetDamage(1800);
+        
+        
+        
         private void DeathEvent()
         {
             GameSession.Instance.CurrencyWallet.Add(3);
@@ -74,6 +86,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             _isSecPhase = true;
             moveMd.Speed = bossStat.SecSpeed;
+            renderMd.ChangeAnimBool(Animator.StringToHash("Phase2"),true);
         }
         public void EndTrigger()
         {
@@ -94,6 +107,5 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             Debug.Log("used");
             return (TargetPlayer.position - transform.position).normalized;
         }
-
     }
 }

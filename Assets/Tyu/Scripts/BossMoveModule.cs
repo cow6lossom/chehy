@@ -8,6 +8,7 @@ namespace Tyu.Scripts
     public class BossMoveModule : MovementModule
     {
         private bool _isStopped = true;
+        public event Action OnTweenEnd;
 
         private void FixedUpdate()
         {
@@ -32,7 +33,7 @@ namespace Tyu.Scripts
             var twData = data.Setting;
             twData.startFromCurrent = true;
             twData.endValue = RbCompo.position + dir * data.Distance;
-            Tween.RigidbodyMovePosition(RbCompo, twData);
+            Tween.RigidbodyMovePosition(RbCompo, twData).OnComplete(()=> OnTweenEnd?.Invoke());
         }
     }
 }

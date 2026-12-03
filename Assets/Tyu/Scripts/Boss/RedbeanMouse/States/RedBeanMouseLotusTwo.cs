@@ -28,17 +28,11 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public override void AnimationCallback()
         {
             base.AnimationCallback();
-        }
-
-        public override void AnimationEndCallback()
-        {
-            base.AnimationEndCallback();
             _usingFlower = _maker.MakeLotus2(_owner.transform.position);
             _usingFlower.gameObject.SetActive(true);
             _usingFlower.Initialize(_owner.GetDirToPlayer(), _data, _owner.transform.position);
             _usingFlower.OnAttackEnd += EndAttack;
         }
-
         private void EndAttack()
         {
             _usingFlower.OnAttackEnd -= EndAttack;
