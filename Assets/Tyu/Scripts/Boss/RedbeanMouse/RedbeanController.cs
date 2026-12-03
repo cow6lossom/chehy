@@ -19,8 +19,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private ShopFlowController shopFlowController;
         [SerializeField] private Stage stage;
         [SerializeField] private RedbeanMouseHairpin hairpin;
-        
-        
+
+
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
         public PatternCoolTimeChecker CoolTimeChecker { get; private set; }
@@ -31,7 +31,22 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public event Action OnChaseEnter;
         [SerializeField] private Transform player;
 
-        private void Start()=> Initialize(player);
+        private void Awake()
+        {
+            if (player == null)
+            {
+                Debug.Log("player is null");
+
+                player = GameObject.Find("Player").transform;
+             
+            }
+        }
+
+    private void Start()
+        {
+           
+            Initialize(player);
+        }
         
         public override void Initialize(Transform playerTrm)
         {

@@ -34,11 +34,19 @@ public sealed class PlayerScenePersistence : MonoBehaviour
     {
         PlayerSpawnPoint spawnPoint =
             FindFirstObjectByType<PlayerSpawnPoint>();
-        
-        if (spawnPoint == null)
-            return;
 
+        if (spawnPoint == null)
+        {
+            player.gameObject.SetActive(false);
+            return;
+        }
+
+
+        player.gameObject.SetActive(true);
+
+        
         player.position = spawnPoint.transform.position;
+        player.gameObject.SetActive(true);
 
         if (playerRigidbody != null)
         {
