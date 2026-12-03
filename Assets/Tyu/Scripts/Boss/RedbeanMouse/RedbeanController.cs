@@ -109,8 +109,12 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             return (TargetPlayer.position - transform.position).normalized;
         }
 
-        public void ChaseEnter() => OnChaseEnter?.Invoke();
-        
+        public bool ChaseEnter()
+        {
+            OnChaseEnter?.Invoke();
+            return OnChaseEnter != null;
+        }
+
     }
 
 }

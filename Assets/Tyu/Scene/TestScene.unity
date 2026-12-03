@@ -349,6 +349,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Boss.RedbeanMouse.RedBeanLotusMaker
   lotusOneBase: {fileID: 1621842447, guid: dd46b17c6ebe4bb6afa67f3647560e5c, type: 3}
   lotusTwoBase: {fileID: 703807405, guid: c3258c4710ce47d89d47fac2442d96a7, type: 3}
+--- !u!1 &800137847 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 766778522863151783, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+  m_PrefabInstance: {fileID: 1504167703}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &912615902
 GameObject:
   m_ObjectHideFlags: 0
@@ -860,6 +865,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Player
       objectReference: {fileID: 0}
+    - target: {fileID: 766778522863151783, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5049862208996089956, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
       propertyPath: m_LocalPosition.x
       value: -2.63709
@@ -903,13 +916,62 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 766778522863151783, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1504167709}
   m_SourcePrefab: {fileID: 100100000, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
 --- !u!4 &1504167704 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
   m_PrefabInstance: {fileID: 1504167703}
   m_PrefabAsset: {fileID: 0}
+--- !u!61 &1504167709
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 800137847}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 1, y: 1}
+    newSize: {x: 1, y: 1}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 1}
+  m_EdgeRadius: 0
 --- !u!1 &1566364560
 GameObject:
   m_ObjectHideFlags: 0
