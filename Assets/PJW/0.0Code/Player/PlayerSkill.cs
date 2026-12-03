@@ -1,11 +1,15 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+public enum Skill
+{
 
+}
 public class PlayerSkill : MonoBehaviour
 {
 
     private int count = 0;
+    private float dashSpeed = 10;
 
     private PlayerMovment moveCompo;
 
@@ -30,7 +34,7 @@ public class PlayerSkill : MonoBehaviour
     {
         moveCompo.Speed = dashSpeed;
         yield return new WaitForSeconds(2f);
-        moveCompo.Speed = 1f;
+        moveCompo.Speed = 5f;
         count++;
     }   
 
