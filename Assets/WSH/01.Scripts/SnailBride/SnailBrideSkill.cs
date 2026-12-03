@@ -63,11 +63,11 @@ namespace WSH._01.Scripts.SnailBride
             yield return new WaitForSeconds(_roll._readyTime + _roll._recoverlyTime);
         }
         
-        IEnumerator ThreeSkill()
-        {
-            _threeCurrentAttackTime = Time.time;
-            yield return new WaitForSeconds(_rotation.);
-        }
+        // IEnumerator ThreeSkill()
+        // {
+        //     _threeCurrentAttackTime = Time.time;
+        //     yield return new WaitForSeconds(_rotation.);
+        // }
         
         public void SetValue(SnailBrideListSO stat)
         {
