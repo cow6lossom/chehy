@@ -4,9 +4,6 @@ using UnityEngine.InputSystem;
 
 public class PlayerSkill : MonoBehaviour
 {
-    [SerializeField] private float dashSpeed = 8;//대시거리
-    [SerializeField] private SkillDataList skillDataList;
-    private SkillDataSO currentSkillData;
 
     private int count = 0;
 
@@ -49,42 +46,35 @@ public class PlayerSkill : MonoBehaviour
     public void Skill()
     //Q클릭
     {
-        Debug.Log("스킬");
-        if (currentSkillData.itemType == ItemType.AttackType)
+
+    }
+
+
+
+
+    #region"잡것들"
+        public void InteractPressed()
+        //F
         {
-            Debug.Log("현제 공격스킬");
+            Debug.Log("상호작용");
         }
-        if (currentSkillData.itemType == ItemType.HeelType)
+
+        public void BagToggled()
+        //R
         {
-
+            Debug.Log("주머니");
         }
-    }
 
+        public void ItemUsed()
+        //E
+        {
+            Debug.Log("아이템 사용");
+        }
 
-
-
-
-    public void InteractPressed()
-    //F
-    {
-        Debug.Log("상호작용");
-    }
-
-    public void BagToggled()
-    //R
-    {
-        Debug.Log("주머니");
-    }
-
-    public void ItemUsed()
-    //E
-    {
-        Debug.Log("아이템 사용");
-    }
-
-    public void ItemThrow()
-    //B
-    {
-        Debug.Log("아이템 버리기");
-    }
+        public void ItemThrow()
+        //B
+        {
+            Debug.Log("아이템 버리기");
+        }
+    #endregion
 }
