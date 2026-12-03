@@ -300,7 +300,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 568850027dce47ceaaa894581fcecf75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Test.AttackRangeViewer
-  settingSo: {fileID: 11400000, guid: 94b27fdc1402eed44a947631b9b9ef06, type: 2}
+  settingSo: {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
   debug: 1
   isPlayer: 0
 --- !u!1 &391545723
@@ -415,7 +415,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1211571302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -813,13 +813,14 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 20cd4cc569d0a8546beeae51b54d34da, type: 2}
   - {fileID: 11400000, guid: 94b27fdc1402eed44a947631b9b9ef06, type: 2}
   secAttacks:
-  - {fileID: 0}
+  - {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
+  - {fileID: 11400000, guid: 81698d1892962114fb84dd254e660b1a, type: 2}
   attackMoves: []
   lotusMaker: {fileID: 391545725}
   shopFlowController: {fileID: 0}
   stage: {fileID: 0}
   hairpin: {fileID: 1211571302}
-  player: {fileID: 0}
+  player: {fileID: 1504167704}
 --- !u!50 &1269241961
 Rigidbody2D:
   serializedVersion: 5
@@ -847,6 +848,68 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!1001 &1504167703
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 766778522863151783, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_Name
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.63709
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.92066
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+--- !u!4 &1504167704 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+  m_PrefabInstance: {fileID: 1504167703}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1566364560
 GameObject:
   m_ObjectHideFlags: 0
@@ -974,7 +1037,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300068, guid: 87253286f7c94d52bee1885eba6e217f, type: 3}
+  m_Sprite: {fileID: 1838554129, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 1
   m_FlipY: 0
@@ -1087,3 +1150,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 42674308}
   - {fileID: 1269241959}
+  - {fileID: 1504167703}

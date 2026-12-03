@@ -17,7 +17,7 @@ public class PlayerMovment : MovementModule
     public override void Init()
     {
         base.Init();
-        Speed = 1;
+        Speed = 20;
     }
 
     public override void SetMoveDir(Vector2 dir)

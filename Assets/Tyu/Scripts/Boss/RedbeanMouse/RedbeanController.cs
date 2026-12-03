@@ -28,6 +28,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public float dealTime { get; private set; }
         public bool _isSecPhase { get; private set; }
         public bool hasLotusDealTime { get; private set; }
+        public event Action OnChaseEnter;
         [SerializeField] private Transform player;
 
         private void Start()=> Initialize(player);
@@ -107,5 +108,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             Debug.Log("used");
             return (TargetPlayer.position - transform.position).normalized;
         }
+
+        public void ChaseEnter() => OnChaseEnter?.Invoke();
+        
     }
+
 }

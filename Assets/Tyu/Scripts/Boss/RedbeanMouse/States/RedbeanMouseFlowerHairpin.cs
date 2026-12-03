@@ -40,7 +40,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public override void AnimationEndCallback()
         {
             base.AnimationEndCallback();
-            
+            stateMachine.ChangeToDealTime(AttackEnum.FlowerHairpin, _data.DealTime);
         }
 
         public override void Exit()
