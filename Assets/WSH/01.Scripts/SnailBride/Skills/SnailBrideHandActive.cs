@@ -26,7 +26,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             _playerTrm = GameObject.FindWithTag("Player").transform;
         }
 
-        void SelectAttack()
+        public void SelectAttack()
         {
             randValue = Random.Range(0, 2);
 

@@ -10,8 +10,6 @@ namespace WSH._01.Scripts.SnailBride.Skills
         public float readyTime;
         public float recoverlyTime;
         
-        
-        
         public void GetStat(SnailBrideStatSO stat)
         {
             _damage = stat.Damage;
