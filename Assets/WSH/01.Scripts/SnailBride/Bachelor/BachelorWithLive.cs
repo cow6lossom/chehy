@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Tyu.Scripts.Modules;
 using UnityEngine;
@@ -27,6 +28,24 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
         }
+        
+        private void Update()
+        {
+            if (!_attacking)
+                return;
+
+            // _movement.Rush();
+        }
+
+        private void OnCollisionEnter2D(Collision2D other)
+        {
+            Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
+
+            if (wall != null)
+            {
+                StartCoroutine(DealTimeLogic());
+            }
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
@@ -40,18 +59,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             }
         }
 
-        private void Update()
-        {
-            if (!_attacking)
-                return;
-
-            Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
-
-            if (wall != null)
-            {
-                StartCoroutine(DealTimeLogic());
-            }
-        }
 
         public void StartAttack()
         {
