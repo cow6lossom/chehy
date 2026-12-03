@@ -39,9 +39,32 @@ namespace WSH._01.Scripts.SnailBride
         {
             if (!_secondPage)
             {
+                if (_oneCurrentAttackTime > 0 && !_attacking)
+                {
+                    _oneCurrentAttackTime -= Time.deltaTime;
+                }
+                else if (_oneCurrentAttackTime <= 0)
+                {
+                    
+                }
+
+                if (_oneCurrentAttackTime > 0 && !_attacking)
+                {
+                    
+                }
+                else if (_twoCurrentAttackTime <= 0)
+                {
+                    
+                }
+                
                 if (_oneAttackCoolTime + _oneCurrentAttackTime < Time.time)
                 {
                     _oneCurrentAttackTime = Time.time;
+                }
+                else if (_twoCurrentAttackTime + _twoAttackCoolTime < Time.time)
+                {
+                    Debug.Log("돌진");
+                    StartCoroutine(TwoSkill());
                 }
                 
                 return;
@@ -60,20 +83,24 @@ namespace WSH._01.Scripts.SnailBride
         IEnumerator TwoSkill()
         {
             _twoCurrentAttackTime = Time.time;
-            yield return new WaitForSeconds(_roll._readyTime + _roll._recoverlyTime);
+            yield return new WaitForSeconds(_roll.readyTime + _roll.recoverlyTime);
         }
         
-        // IEnumerator ThreeSkill()
-        // {
-        //     _threeCurrentAttackTime = Time.time;
-        //     yield return new WaitForSeconds(_rotation.);
-        // }
+        IEnumerator ThreeSkill()
+        {
+            _threeCurrentAttackTime = Time.time;
+            yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoverlyTime);
+        }
         
         public void SetValue(SnailBrideListSO stat)
         {
             _handActive.GetStat(stat.SnailBrideList[0]);
             _roll.GetStat(stat.SnailBrideList[1]);
             _rotation.GetStat(stat.SnailBrideList[2]);
+
+            _oneAttackCoolTime = stat.SnailBrideList[0].CoolTime;
+            _twoAttackCoolTime  = stat.SnailBrideList[1].CoolTime;
+            _threeAttackCoolTime = stat.SnailBrideList[2].CoolTime;
         }
     }
 }
