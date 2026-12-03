@@ -10,9 +10,9 @@ namespace WSH._01.Scripts.SnailBride.Skills
     {
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
-        [SerializeField] private float _readyTime;
-        [SerializeField] private float _recoverlyTime;
-        
+        public float _readyTime { get; private set; }
+        public float _recoverlyTime { get; private set; }
+
         [SerializeField] private int randValue = 0;
 
         [SerializeField] private LayerMask _whatIsPlayer;

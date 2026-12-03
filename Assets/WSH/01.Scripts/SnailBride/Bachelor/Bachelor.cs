@@ -34,6 +34,9 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             
             _normalAttack = GetComponentInChildren<BachelorNormalAttack>();
             _withLive = GetComponentInChildren<BachelorWithLive>();
+            
+            SetValue();
+            _movement.Initialize(3);
         }
 
         private void OnEnable()
@@ -48,7 +51,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             
             if (_oneCurrentAttackTime + _oneAttackCoolTime < Time.time)
             {
-               StartCoroutine(OneSkill());
+                StartCoroutine(OneSkill());
             }
             else if (_twoCurrentAttackTime + _twoAttackCoolTime < Time.time)
             {
@@ -85,8 +88,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
         void SetValue()
         { 
-            _normalAttack.GetStat(_list.SnailBrideList[0]);
-            _withLive.GetStat(_list.SnailBrideList[1]);
+            _normalAttack.GetStat(_list.BachelorList[0]);
+            _withLive.GetStat(_list.BachelorList[1]);
         }
     }
 }

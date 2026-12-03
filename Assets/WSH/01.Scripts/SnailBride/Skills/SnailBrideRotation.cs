@@ -14,8 +14,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
-        [SerializeField] private float _readyTime;
-        [SerializeField] private float _recoverlyTime;
+        public float _readyTime;
+        public float _recoverlyTime;
         [SerializeField] private float _rollSpeed;
 
         [SerializeField] private bool _attacking;

@@ -128,6 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 42950034}
+  - component: {fileID: 42950035}
   m_Layer: 0
   m_Name: Health
   m_TagString: Untagged
@@ -150,6 +151,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 380610285}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &42950035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42950033}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d7fd1f2be7a6c446ba42f63b559ee9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.BachelorHealth
+  <MaxHp>k__BackingField: 0
+  <_currentHp>k__BackingField: 0
+  _snailBride: {fileID: 0}
+  _isDead: 0
 --- !u!1 &49394972
 GameObject:
   m_ObjectHideFlags: 0
@@ -207,6 +224,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 85884752}
+  - component: {fileID: 85884753}
+  - component: {fileID: 85884754}
   m_Layer: 0
   m_Name: Movement
   m_TagString: Untagged
@@ -229,6 +248,45 @@ Transform:
   m_Children: []
   m_Father: {fileID: 380610285}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &85884753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 85884751}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dd98396a8f9428498f71238e4a12362, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.BachelorMovement
+--- !u!50 &85884754
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 85884751}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &232729129
 GameObject:
   m_ObjectHideFlags: 0
@@ -412,7 +470,7 @@ GameObject:
   m_Layer: 0
   m_Name: Bachelors
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
@@ -461,7 +519,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93107ae43d686274d8495c9ed50ab704, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.Bachelor
-  _list: {fileID: 0}
+  _list: {fileID: 11400000, guid: 78db67d85a41bf441913b196dca0d68e, type: 2}
   _health: {fileID: 0}
   _movement: {fileID: 0}
   _normalAttack: {fileID: 0}
@@ -540,7 +598,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.SniailBrideSkill
   _handActive: {fileID: 0}
-  _damage: 0
+  _roll: {fileID: 0}
+  _rotation: {fileID: 0}
 --- !u!1 &837897721
 GameObject:
   m_ObjectHideFlags: 0
@@ -706,6 +765,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1155510542}
   - component: {fileID: 1155510543}
+  - component: {fileID: 1155510544}
   m_Layer: 0
   m_Name: Movement
   m_TagString: Untagged
@@ -740,6 +800,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d717a26567c1fbb4bbc89aef37504058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.SnailBrideMovement
+--- !u!50 &1155510544
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155510541}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &1264240465
 GameObject:
   m_ObjectHideFlags: 0
@@ -859,10 +946,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cad6a7bee5d132c49972a3cc43d38b0d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.SnailBride
-  _skillList: {fileID: 0}
+  _skillListSO: {fileID: 11400000, guid: 78db67d85a41bf441913b196dca0d68e, type: 2}
   _skills: {fileID: 0}
   _movement: {fileID: 0}
   _health: {fileID: 0}
+  _animation: {fileID: 0}
   _secondPage: 0
   _isLiveBachelorCount: 0
 --- !u!1 &1820662885
