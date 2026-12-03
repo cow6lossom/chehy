@@ -17,7 +17,7 @@ MonoBehaviour:
     startValue: {x: 0, y: 0}
     endValue: {x: 0, y: 0}
     settings:
-      duration: 1
+      duration: 0.08
       ease: 0
       customEase:
         serializedVersion: 2
@@ -32,5 +32,5 @@ MonoBehaviour:
       useUnscaledTime: 0
       _useFixedUpdate: 0
       _updateType: 0
-  <Distance>k__BackingField: 5
+  <Distance>k__BackingField: 1
   <Type>k__BackingField: 3
