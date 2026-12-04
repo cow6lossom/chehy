@@ -64,6 +64,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _behaviourStateMachine.Initialize(StateEnum.Idle);
             Debug.Log(3);
             healthMd.OnDeath += DeathEvent;
+            renderMd.ChangeAnimBool(Animator.StringToHash("Initialized"),true);
         }
 
         [ContextMenu("GetDamage")]
