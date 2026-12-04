@@ -1,6 +1,4 @@
-using Tyu.Scripts;
 using Tyu.Scripts.Modules;
-using Tyu.Scripts.SO;
 using UnityEngine;
 
 namespace WSH._01.Scripts.SnailBride
