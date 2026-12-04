@@ -29,9 +29,11 @@ namespace Tyu.Modules
             
                 for (int i = 0; i < cnt; i++)
                 {
-                    var target = _resultArray[i];
-                    Debug.Log(122323);
-                    if (target.TryGetComponent<IDamageable>(out var compo))
+                    var hitCollider = _resultArray[i];
+                    if (hitCollider == null || hitCollider.transform.root == transform.root)
+                        continue;
+
+                    if (hitCollider.TryGetComponent<IDamageable>(out var compo))
                         compo.GetDamage(data.Damage);
                 }
         }

@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6a3806d2da8fbcb4da39e66e4cdb3bca, type: 3}
   m_Name: BossProgress
   m_EditorClassIdentifier: Assembly-CSharp::BossProgressSO
-  totalBossCount: 4
+  totalBossCount: 3

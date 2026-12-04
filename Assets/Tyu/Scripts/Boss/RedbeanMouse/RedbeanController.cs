@@ -29,17 +29,15 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public bool _isSecPhase { get; private set; }
         public bool hasLotusDealTime { get; private set; }
         public event Action OnChaseEnter;
-        [SerializeField] private Transform player;
-
-    private void Start()
-        {
-            Initialize(player);
-        }
+        private bool isInitialized;
         
         public override void Initialize(Transform playerTrm)
         {
+            if (isInitialized || playerTrm == null)
+                return;
+
+            isInitialized = true;
             base.Initialize(playerTrm);
-            moveMd.Init();
             healthMd.Initialize(bossStat, this);
             moveMd.Speed = bossStat.FirSpeed;
             healthMd.OnSecondPhase += SecondPhase;
@@ -62,9 +60,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             var dealTime = new DealTimeState(_behaviourStateMachine, renderMd, moveMd, dealTimeList);
 
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);
+            renderMd.Initialize(this, transform);
             _behaviourStateMachine.Initialize(StateEnum.Idle);
             Debug.Log(3);
-            renderMd.Initialize(this, transform);
             healthMd.OnDeath += DeathEvent;
         }
 
@@ -82,6 +80,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         private void OnDestroy()
         {
+            if (!isInitialized || healthMd == null)
+                return;
+
             healthMd.OnSecondPhase -= SecondPhase;
             healthMd.OnDeath -= DeathEvent;
         }
@@ -103,7 +104,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         }
         private void Update()
         {
-            _behaviourStateMachine.UpdateState();
+            if (isInitialized)
+                _behaviourStateMachine.UpdateState();
         }
 
         public Vector2 GetDirToPlayer()

@@ -5,7 +5,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "BossProgress", menuName = "SO/BossProgress")]
 public sealed class BossProgressSO : ScriptableObject
 {
-    [SerializeField, Min(1)] private int totalBossCount = 4;
+    [SerializeField, Min(1)] private int totalBossCount = 3;
     [NonSerialized] private HashSet<int> defeatedBossIds;
 
     private HashSet<int> DefeatedBossIds
