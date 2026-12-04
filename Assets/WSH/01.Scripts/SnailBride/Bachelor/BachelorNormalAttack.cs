@@ -10,8 +10,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     {
         [SerializeField] private BachelorMovement _movement;
 
-        [SerializeField] private Transform _playerTrm;
-    
         [SerializeField] private float _damage;
         [field:SerializeField] public float range;
         [field:SerializeField] public float readyTime { get; private set; }
@@ -22,8 +20,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         private void Awake()
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
-            
-            _playerTrm = GameObject.FindWithTag("Player").transform;
         }
 
         public void StartAttack()
@@ -82,8 +78,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
         private void OnDrawGizmos()
         {
-            Vector2 dir = (transform.position - transform.position);
-            
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(transform.position, range);
         }

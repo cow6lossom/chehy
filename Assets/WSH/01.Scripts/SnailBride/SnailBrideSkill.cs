@@ -32,6 +32,7 @@ namespace WSH._01.Scripts.SnailBride
 
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _attacking;
+        [SerializeField] private bool _isLive;
 
         private void Awake()
         {
@@ -42,6 +43,9 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Update()
         {
+            if (_attacking && _isLive)
+                return;
+            
             if (!_secondPage)
             {
                 if (_oneCurrentAttackTime > 0 && !_attacking)
@@ -56,20 +60,21 @@ namespace WSH._01.Scripts.SnailBride
                 return;
             }
 
+            // 2 페이지 ===
+            
             if (_twoCurrentAttackTime > 0 && !_attacking)
             {
                 _twoCurrentAttackTime -= Time.deltaTime;
             }
-            else
+            else if (_twoCurrentAttackTime <= 0)
             {
                 StartCoroutine(TwoSkill());
             }
-
-            if (_threeCurrentAttackTime > 0 && !_attacking)
+            else if(_threeCurrentAttackTime > 0 && !_attacking)
             {
                 _threeCurrentAttackTime -= Time.deltaTime;
             }
-            else if (!_attacking)
+            else if (_threeCurrentAttackTime <= 0)
             {
                 StartCoroutine(ThreeSkill());
             }
@@ -85,17 +90,18 @@ namespace WSH._01.Scripts.SnailBride
             _bachelor.ThreeSkill();
         }
 
-        IEnumerator TwoSkill() // 
+        IEnumerator TwoSkill() // 구르기
         {
             _attacking = true;
-            yield return new WaitForSeconds(_roll.readyTime + _roll.recoverlyTime);
+            yield return new WaitForSeconds(_roll.readyTime * 3 + _roll.recoverlyTime);
         }
         
-        IEnumerator ThreeSkill()
+        IEnumerator ThreeSkill() // 회전
         {
+            _rotation.StartAttack();
             _attacking = true;
             yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoverlyTime);
-            //_rotation.
+            _attacking = false;
         }
         
         public void SetValue(SnailBrideListSO stat)

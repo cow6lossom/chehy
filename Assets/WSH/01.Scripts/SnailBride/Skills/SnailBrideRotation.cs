@@ -33,7 +33,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             _playerTrm.position += (transform.position - _playerTrm.position).normalized * (Time.deltaTime * _rollSpeed);
         }
 
-        private void StartAttack()
+        public void StartAttack()
         {
             StartCoroutine(RollLogic());
         }

@@ -29,6 +29,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         private void Awake()
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
+            _playerTrm = GameObject.FindWithTag("Player").transform;
+            _rushSpeed = 10f;
         }
         
         private void Update()
@@ -37,12 +39,14 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
                 return;
 
             Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
-
+            
             if (wall != null)
             {
-                StopAttack();
+                StartCoroutine(DealTimeLogic());
+
+                return;
             }
-            
+
             _movement.Rush(_moveDir, _rushSpeed);
         }
 
@@ -58,7 +62,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             }
         }
 
-
         public void StartAttack()
         {
             StartCoroutine(AttackLogic());
@@ -72,16 +75,16 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         IEnumerator AttackLogic()
         {
             _movement.StopMove();
-            GetDirection();
             yield return new WaitForSeconds(_readyTime);
+            GetDirection();
             _attacking = true;
-            _movement.Rush((_playerTrm.position - transform.position).normalized , _rushSpeed);
         }
 
         IEnumerator DealTimeLogic()
         {
             _attacking = false;
             _attackComplete = false;
+            _movement.StopMove();
             yield return new WaitForSeconds(_dealTime);
             _movement.StartMove();
         }
