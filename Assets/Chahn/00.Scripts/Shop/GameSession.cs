@@ -9,6 +9,9 @@ public class GameSession : MonoSingleton<GameSession>
 
     [field: SerializeField]
     public PassiveManager PassiveManager { get; private set; }
+    
+    [field: SerializeField]
+    public Player player { get; private set; }
 
     private void Awake()
     {
@@ -16,6 +19,14 @@ public class GameSession : MonoSingleton<GameSession>
             return;
 
         DontDestroyOnLoad(gameObject);
+    }
+    
+    public void EnterStage(StageSceneContext stageContext)
+    {
+        if (stageContext == null || player == null)
+            return;
+
+        stageContext.Initialize(player.transform);
     }
     
 }

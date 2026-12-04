@@ -1,3 +1,4 @@
+using System.Collections;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 using UnityEngine.UI;
@@ -9,6 +10,8 @@ namespace Chahn._00.Scripts.BattleHUD
         [SerializeField] private Image fillImage;
 
         private HealthModule targetHealth;
+        private Image delayedFillImage;
+        private Coroutine delayedFillRoutine;
 
         public void Bind(HealthModule healthModule)
         {
@@ -21,6 +24,7 @@ namespace Chahn._00.Scripts.BattleHUD
                 return;
 
             targetHealth.OnHpChanged += UpdateHealthBar;
+            EnsureDelayedFill();
             UpdateHealthBar(targetHealth._currentHp);
         }
 
@@ -34,7 +38,47 @@ namespace Chahn._00.Scripts.BattleHUD
                 return;
             }
 
-            fillImage.fillAmount = Mathf.Clamp01(currentHp / targetHealth.MaxHp);
+            float normalizedHp = Mathf.Clamp01(currentHp / targetHealth.MaxHp);
+            fillImage.fillAmount = normalizedHp;
+
+            if (delayedFillImage == null)
+                return;
+
+            if (delayedFillRoutine != null)
+                StopCoroutine(delayedFillRoutine);
+
+            if (normalizedHp >= delayedFillImage.fillAmount)
+                delayedFillImage.fillAmount = normalizedHp;
+            else
+                delayedFillRoutine = StartCoroutine(AnimateDelayedFill(normalizedHp));
+        }
+
+        private void EnsureDelayedFill()
+        {
+            if (fillImage == null || delayedFillImage != null)
+                return;
+
+            delayedFillImage = Instantiate(fillImage, fillImage.transform.parent);
+            delayedFillImage.name = "Delayed Damage Fill";
+            delayedFillImage.color = new Color(1f, 0.82f, 0.18f, 0.9f);
+            delayedFillImage.transform.SetSiblingIndex(fillImage.transform.GetSiblingIndex());
+            fillImage.transform.SetAsLastSibling();
+        }
+
+        private IEnumerator AnimateDelayedFill(float targetAmount)
+        {
+            yield return new WaitForSecondsRealtime(0.18f);
+
+            while (delayedFillImage != null && delayedFillImage.fillAmount > targetAmount + 0.002f)
+            {
+                delayedFillImage.fillAmount = Mathf.MoveTowards(
+                    delayedFillImage.fillAmount,
+                    targetAmount,
+                    Time.unscaledDeltaTime * 0.75f);
+                yield return null;
+            }
+
+            delayedFillRoutine = null;
         }
 
         private void Unbind()
@@ -43,6 +87,12 @@ namespace Chahn._00.Scripts.BattleHUD
                 targetHealth.OnHpChanged -= UpdateHealthBar;
 
             targetHealth = null;
+
+            if (delayedFillRoutine != null)
+            {
+                StopCoroutine(delayedFillRoutine);
+                delayedFillRoutine = null;
+            }
         }
 
         private void OnDestroy()
