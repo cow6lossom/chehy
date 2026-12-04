@@ -19,8 +19,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private ShopFlowController shopFlowController;
         [SerializeField] private Stage stage;
         [SerializeField] private RedbeanMouseHairpin hairpin;
-        
-        
+
+
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
         public PatternCoolTimeChecker CoolTimeChecker { get; private set; }
@@ -31,7 +31,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public event Action OnChaseEnter;
         [SerializeField] private Transform player;
 
-        private void Start()=> Initialize(player);
+    private void Start()
+        {
+            Initialize(player);
+        }
         
         public override void Initialize(Transform playerTrm)
         {
@@ -51,7 +54,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _behaviourStateMachine.AddState(StateEnum.Lotus1, new RedbeanMouseLotusOne(_behaviourStateMachine,  "Lotus1", renderMd, this, firAttacks, lotusMaker));
             _behaviourStateMachine.AddState(StateEnum.Lotus2, new RedBeanMouseLotusTwo(_behaviourStateMachine,  "Lotus2", renderMd, this, firAttacks, lotusMaker));
             
-            _behaviourStateMachine.AddState(StateEnum.Stab, new RedbeanMouseManyStab(_behaviourStateMachine, "Stab", renderMd, this, secAttacks, attackMoves));
+            _behaviourStateMachine.AddState(StateEnum.Stab, new RedbeanMouseManyStab(_behaviourStateMachine, "Jirugi", renderMd, this, secAttacks, attackMoves));
             _behaviourStateMachine.AddState(StateEnum.HairpinShoot, new RedbeanMouseHairpinState(_behaviourStateMachine, "HairpinShoot", renderMd, secAttacks, this,hairpin));
             
             
@@ -109,8 +112,12 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             return (TargetPlayer.position - transform.position).normalized;
         }
 
-        public void ChaseEnter() => OnChaseEnter?.Invoke();
-        
+        public bool ChaseEnter()
+        {
+            OnChaseEnter?.Invoke();
+            return OnChaseEnter != null;
+        }
+
     }
 
 }

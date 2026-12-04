@@ -21,7 +21,7 @@ namespace Tyu.Scripts.Modules
             _flipTarget.rotation = new Quaternion(0f, MathF.Sign(dir.x) > 0 ? 0 : 180, 0f, 0f);
         }
         
-        public void EndTrigger() => _machine.EndTrigger();
+         public void EndTrigger() => _machine.EndTrigger();
         public void CallBackTrigger() => _machine.CallBackTrigger();
 
         public void ChangeAnimFloat(int hash, float value) => _animator.SetFloat(hash, value);

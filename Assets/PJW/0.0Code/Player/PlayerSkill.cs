@@ -3,28 +3,31 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 public enum Skill
 {
-
+    A1, A2, A3, A4, A5
 }
 public class PlayerSkill : MonoBehaviour
 {
-
+    [field: SerializeField] public Skill currentskill { get; private set; }
     private int count = 0;
     private float dashSpeed = 10;
 
     private PlayerMovment moveCompo;
 
     private PlayerAttack attackCompo;
-    public void Init(PlayerMovment moveCom,PlayerAttack attackCom)
+
+    private bool isPlayingSkill = false;
+    public void Init(PlayerMovment moveCom, PlayerAttack attackCom)
     {
         moveCompo = moveCom;
         attackCompo = attackCom;
+        currentskill = Skill.A1;
     }
 
     public void Dash()
     //오르쪽클릭
     {
         StartCoroutine(DashCooltime());
-        if(count < 2)
+        if (count < 2)
         {
             StartCoroutine(DashUse());
         }
@@ -33,6 +36,11 @@ public class PlayerSkill : MonoBehaviour
     public IEnumerator DashUse()
     {
         moveCompo.Speed = dashSpeed;
+        for (int i = 0; i < 10; i++)
+        {
+            moveCompo.Speed += 1;
+        }
+
         yield return new WaitForSeconds(2f);
         moveCompo.Speed = 5f;
         count++;
@@ -47,8 +55,84 @@ public class PlayerSkill : MonoBehaviour
     #endregion
 
 
-    public void Skill()
+    public void UseSkill()
     //Q클릭
+    {
+        if (isPlayingSkill) return;
+        isPlayingSkill = true;
+        switch (currentskill)
+        {
+            case Skill.A1:
+                Debug.Log("찌르기 스킬");
+                SkillOne();
+                break;
+
+            case Skill.A2:
+                Debug.Log("비녀 투척");
+                SkillSecound();
+                break;
+
+            case Skill.A3:
+                Debug.Log("쥐불놀이");
+                SkillTread();
+                break;
+
+            case Skill.A4:
+                Debug.Log("패각");
+                SkillTread();
+                break;
+
+            case Skill.A5:
+                Debug.Log("달인 인삼");
+                SkillFour();
+                break;
+        }
+    }
+
+    public void SkillChange(Skill skill)
+    {
+        currentskill = skill;
+    }
+
+    public void SkillOne()
+    {
+        StartCoroutine(SkillOneCortine());
+    }
+
+    IEnumerator SkillOneCortine()
+    {
+        moveCompo.StopMove();
+
+        attackCompo.Attack();
+
+        //적 피격확인
+        yield return new WaitForSeconds(5f);
+
+        //피격확인 =>
+        //UI변경
+
+
+        yield return new WaitForSeconds(2f);
+    }
+
+
+
+    public void SkillSecound()
+    {
+
+    }
+
+    public void SkillTread()
+    {
+
+    }
+
+    public void SkillFour()
+    {
+
+    }
+
+    public void SkillFive()
     {
 
     }

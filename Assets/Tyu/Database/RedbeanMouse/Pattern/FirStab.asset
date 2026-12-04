@@ -21,6 +21,6 @@ MonoBehaviour:
   <RandomPatterns>k__BackingField: []
   <Damage>k__BackingField: 55
   <CoolTime>k__BackingField: 5
-  <DealTime>k__BackingField: 2
+  <DealTime>k__BackingField: 3
   <maxDetect>k__BackingField: 3.14
   <minDetect>k__BackingField: 0.28

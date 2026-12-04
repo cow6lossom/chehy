@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class PlayerMovment : MovementModule
 {
-    [SerializeField] private float speed = 5;
     private void Start()
     {
        Init();
@@ -18,7 +17,7 @@ public class PlayerMovment : MovementModule
     public override void Init()
     {
         base.Init();
-        Speed = speed;
+        Speed = 5;
     }
 
     public override void SetMoveDir(Vector2 dir)
