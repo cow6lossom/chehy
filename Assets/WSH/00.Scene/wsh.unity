@@ -129,6 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 42950034}
   - component: {fileID: 42950035}
+  - component: {fileID: 42950036}
   m_Layer: 0
   m_Name: Health
   m_TagString: Untagged
@@ -167,6 +168,43 @@ MonoBehaviour:
   <_currentHp>k__BackingField: 0
   _snailBride: {fileID: 0}
   _isDead: 0
+--- !u!70 &42950036
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42950033}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_Size: {x: 0.5, y: 1}
+  m_Direction: 0
 --- !u!1 &49394972
 GameObject:
   m_ObjectHideFlags: 0
@@ -213,8 +251,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Skills.SnailBrideRoll
   _damage: 0
   _range: 0
-  _readyTime: 0
-  _recoverlyTime: 0
+  readyTime: 0
+  recoverlyTime: 0
 --- !u!1 &85884751
 GameObject:
   m_ObjectHideFlags: 0
@@ -225,7 +263,6 @@ GameObject:
   m_Component:
   - component: {fileID: 85884752}
   - component: {fileID: 85884753}
-  - component: {fileID: 85884754}
   m_Layer: 0
   m_Name: Movement
   m_TagString: Untagged
@@ -260,33 +297,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3dd98396a8f9428498f71238e4a12362, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.BachelorMovement
---- !u!50 &85884754
-Rigidbody2D:
-  serializedVersion: 5
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 85884751}
-  m_BodyType: 0
-  m_Simulated: 1
-  m_UseFullKinematicContacts: 0
-  m_UseAutoMass: 0
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_GravityScale: 0
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_Interpolate: 0
-  m_SleepingMode: 1
-  m_CollisionDetection: 0
-  m_Constraints: 4
+  _playerTrm: {fileID: 232729132}
 --- !u!1 &232729129
 GameObject:
   m_ObjectHideFlags: 0
@@ -300,9 +311,10 @@ GameObject:
   - component: {fileID: 232729130}
   - component: {fileID: 232729133}
   - component: {fileID: 232729134}
+  - component: {fileID: 232729135}
   m_Layer: 9
   m_Name: Player
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -412,7 +424,7 @@ Transform:
   m_GameObject: {fileID: 232729129}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.48, y: 0.24, z: 0}
+  m_LocalPosition: {x: -4.93, y: -0.54, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -458,6 +470,20 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &232729135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 232729129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99a8f6c19064464f857edac75612b344, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Modules.HealthModule
+  <MaxHp>k__BackingField: 0
+  <_currentHp>k__BackingField: 0
 --- !u!1 &272281145
 GameObject:
   m_ObjectHideFlags: 0
@@ -500,6 +526,7 @@ GameObject:
   m_Component:
   - component: {fileID: 380610285}
   - component: {fileID: 380610284}
+  - component: {fileID: 380610286}
   m_Layer: 0
   m_Name: Bachelor
   m_TagString: Untagged
@@ -520,16 +547,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.Bachelor
   _list: {fileID: 11400000, guid: 78db67d85a41bf441913b196dca0d68e, type: 2}
+  _animCompo: {fileID: 0}
   _health: {fileID: 0}
   _movement: {fileID: 0}
   _normalAttack: {fileID: 0}
   _withLive: {fileID: 0}
-  _oneAttackCoolTime: 0
-  _oneCurrentAttackTime: 0
   _twoAttackCoolTime: 0
   _twoCurrentAttackTime: 0
   _attacking: 0
   _isLive: 0
+  _whatIsPlayer:
+    serializedVersion: 2
+    m_Bits: 512
 --- !u!4 &380610285
 Transform:
   m_ObjectHideFlags: 0
@@ -550,6 +579,33 @@ Transform:
   - {fileID: 847778970}
   m_Father: {fileID: 272281146}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!50 &380610286
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 380610283}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 4
 --- !u!1 &443463809
 GameObject:
   m_ObjectHideFlags: 0
@@ -597,6 +653,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d1901475493af154f9a47e2234c04e0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.SniailBrideSkill
+  _bachelorTarget: {fileID: 272281146}
+  _bachelor: {fileID: 0}
   _handActive: {fileID: 0}
   _roll: {fileID: 0}
   _rotation: {fileID: 0}
@@ -701,6 +759,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.BachelorWithLive
   _movement: {fileID: 0}
   _playerTrm: {fileID: 0}
+  _moveDir: {x: 0, y: 0}
   _damage: 0
   _range: 0
   <_readyTime>k__BackingField: 0
@@ -710,7 +769,7 @@ MonoBehaviour:
   _attackComplete: 0
   _whatIsWall:
     serializedVersion: 2
-    m_Bits: 512
+    m_Bits: 4096
 --- !u!1 &939042817
 GameObject:
   m_ObjectHideFlags: 0
@@ -755,6 +814,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e9408c2df551d724f8bf9ce3dadec9f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Skills.SnailBrideHandActive
+  _playerTrm: {fileID: 232729132}
   _damage: 0
   _range: 0
   randValue: 0
@@ -878,11 +938,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SnailBride.Bachelor.BachelorNormalAttack
   _movement: {fileID: 0}
-  _attackTrm: {fileID: 0}
   _damage: 0
-  _range: 0
-  <_readyTime>k__BackingField: 0
-  <_recoveryTime>k__BackingField: 0
+  range: 0
+  <readyTime>k__BackingField: 0
+  <recoveryTime>k__BackingField: 0
   _whatIsPlayer:
     serializedVersion: 2
     m_Bits: 512
@@ -940,6 +999,7 @@ MonoBehaviour:
   _twoSkillHash: 0
   _threeSkillHash: 0
   _fourSkillHash: 0
+  _fiveSkillHash: 227025261
 --- !u!114 &1464584679
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -959,6 +1019,84 @@ MonoBehaviour:
   _animation: {fileID: 0}
   _secondPage: 0
   _isLiveBachelorCount: 0
+--- !u!1 &1544693492
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1544693494}
+  - component: {fileID: 1544693493}
+  m_Layer: 12
+  m_Name: Wall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!61 &1544693493
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544693492}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: -0.2155056}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 1, y: 22.335083}
+  m_EdgeRadius: 0
+--- !u!4 &1544693494
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1544693492}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -10.66, y: -0.78, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1820662885
 GameObject:
   m_ObjectHideFlags: 0
@@ -1046,7 +1184,7 @@ Transform:
   m_GameObject: {fileID: 1820662885}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -10}
+  m_LocalPosition: {x: 0.2, y: 0.15, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1145,8 +1283,8 @@ MonoBehaviour:
   _moveDir: {x: 0, y: 0}
   _damage: 0
   _range: 0
-  _readyTime: 0
-  _recoverlyTime: 0
+  readyTime: 0
+  recoverlyTime: 0
   _rollSpeed: 1
   _attacking: 0
 --- !u!1 &1872196315
@@ -1789,3 +1927,4 @@ SceneRoots:
   - {fileID: 5505960412469643659}
   - {fileID: 232729132}
   - {fileID: 1464584677}
+  - {fileID: 1544693494}

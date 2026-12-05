@@ -1,32 +1,38 @@
 using System;
 using System.Collections;
+using MoreMountains.FeedbacksForThirdParty;
 using UnityEngine;
 using WSH._01.Scripts.SnailBride.Skills;
 using WSH._01.Scripts.SO;
+using Random = UnityEngine.Random;
 
 namespace WSH._01.Scripts.SnailBride
 {
     public class SnailBrideSkill : MonoBehaviour
     {
-        [Header("Page 1")]
+        [SerializeField] private Transform _bachelorTarget;
+        [SerializeField] private Bachelor.Bachelor _bachelor;
+            
+        [Header("SkillCompo")] // 그냥 스킬
         [SerializeField] private SnailBrideHandActive _handActive;
         [SerializeField] private SnailBrideRoll _roll;
         [SerializeField] private SnailBrideRotation _rotation;
 
-        [Header("OneSkill")]
+        [Header("OneSkill")] // 손짓
         [SerializeField] private float _oneAttackCoolTime;
         [SerializeField] private float _oneCurrentAttackTime;
         
-        [Header("TwoSkill)")]
+        [Header("TwoSkill)")] // 3돌진
         [SerializeField] private float _twoAttackCoolTime;
         [SerializeField] private float _twoCurrentAttackTime;
         
-        [Header("ThreeSkill")]
+        [Header("ThreeSkill")] // 회전
         [SerializeField] private float _threeAttackCoolTime;
         [SerializeField] private float _threeCurrentAttackTime;
 
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _attacking;
+        [SerializeField] private bool _isLive;
 
         private void Awake()
         {
@@ -37,59 +43,65 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Update()
         {
+            if (_attacking && _isLive)
+                return;
+            
             if (!_secondPage)
             {
                 if (_oneCurrentAttackTime > 0 && !_attacking)
                 {
                     _oneCurrentAttackTime -= Time.deltaTime;
                 }
-                else if (_oneCurrentAttackTime <= 0)
+                else if (!_attacking)
                 {
-                    
-                }
-
-                if (_oneCurrentAttackTime > 0 && !_attacking)
-                {
-                    
-                }
-                else if (_twoCurrentAttackTime <= 0)
-                {
-                    
-                }
-                
-                if (_oneAttackCoolTime + _oneCurrentAttackTime < Time.time)
-                {
-                    _oneCurrentAttackTime = Time.time;
-                }
-                else if (_twoCurrentAttackTime + _twoAttackCoolTime < Time.time)
-                {
-                    Debug.Log("돌진");
-                    StartCoroutine(TwoSkill());
+                    OneSkill();
                 }
                 
                 return;
             }
 
-            if (_twoCurrentAttackTime + _twoAttackCoolTime < Time.time)
+            // 2 페이지 ===
+            
+            if (_twoCurrentAttackTime > 0 && !_attacking)
+            {
+                _twoCurrentAttackTime -= Time.deltaTime;
+            }
+            else if (_twoCurrentAttackTime <= 0)
             {
                 StartCoroutine(TwoSkill());
             }
-            else if (_threeCurrentAttackTime + _twoAttackCoolTime < Time.time)
+            else if(_threeCurrentAttackTime > 0 && !_attacking)
             {
-                _threeCurrentAttackTime = Time.time;
+                _threeCurrentAttackTime -= Time.deltaTime;
+            }
+            else if (_threeCurrentAttackTime <= 0)
+            {
+                StartCoroutine(ThreeSkill());
             }
         }
 
-        IEnumerator TwoSkill()
+        void OneSkill()
         {
-            _twoCurrentAttackTime = Time.time;
-            yield return new WaitForSeconds(_roll.readyTime + _roll.recoverlyTime);
+            _attacking = true;
+            
+            int randValue = Random.Range(0, _bachelorTarget.childCount);
+
+            _bachelor = _bachelorTarget.transform.GetChild(randValue).GetComponent<Bachelor.Bachelor>();
+            _bachelor.ThreeSkill();
+        }
+
+        IEnumerator TwoSkill() // 구르기
+        {
+            _attacking = true;
+            yield return new WaitForSeconds(_roll.readyTime * 3 + _roll.recoverlyTime);
         }
         
-        IEnumerator ThreeSkill()
+        IEnumerator ThreeSkill() // 회전
         {
-            _threeCurrentAttackTime = Time.time;
+            _rotation.StartAttack();
+            _attacking = true;
             yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoverlyTime);
+            _attacking = false;
         }
         
         public void SetValue(SnailBrideListSO stat)

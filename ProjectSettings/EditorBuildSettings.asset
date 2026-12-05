@@ -21,9 +21,6 @@ EditorBuildSettings:
     path: Assets/Chahn/01.Scenes/StageScenes/BootsBossScene(4).unity
     guid: b1e8e7b1d039cd04ca38d333e20316a1
   - enabled: 1
-    path: Assets/Chahn/01.Scenes/StageScenes/WantedLegScene(5).unity
-    guid: 5a1a6a78f2809d54e996a4b90966fb79
-  - enabled: 1
     path: Assets/Chahn/01.Scenes/StageScenes/EndingScene(6).unity
     guid: 30f53a03980a42a47b0041e784163156
   m_configObjects:
