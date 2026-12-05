@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using Tyu.Scripts.Modules;
 using UnityEngine;
@@ -9,6 +8,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     public class BachelorNormalAttack : MonoBehaviour
     {
         [SerializeField] private BachelorMovement _movement;
+        [SerializeField] private BachelorHealth _health;
 
         [SerializeField] private float _damage;
         [field:SerializeField] public float range;
@@ -20,6 +20,17 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         private void Awake()
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
+            _health = transform.parent.GetComponentInChildren<BachelorHealth>();
+        }
+
+        private void OnEnable()
+        {
+            _health.OnDeath += Dead;
+        }
+
+        private void OnDisable()
+        {
+            _health.OnDeath -= Dead;
         }
 
         public void StartAttack()
@@ -64,7 +75,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
         public void Dead()
         {
-            StopLogic();
             _movement.StopMove();
         }
     

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
-using MoreMountains.FeedbacksForThirdParty;
+using System.Text;
+using Unity.VisualScripting;
 using UnityEngine;
 using WSH._01.Scripts.SnailBride.Skills;
 using WSH._01.Scripts.SO;
@@ -33,12 +34,15 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _isLive;
+        [SerializeField] private bool _allDie;
 
         private void Awake()
         {
             _handActive = GetComponentInChildren<SnailBrideHandActive>();
             _roll = GetComponentInChildren<SnailBrideRoll>();
             _rotation = GetComponentInChildren<SnailBrideRotation>();
+
+            _isLive = true;
         }
 
         private void Update()
@@ -54,7 +58,7 @@ namespace WSH._01.Scripts.SnailBride
                 }
                 else if (!_attacking)
                 {
-                    OneSkill();
+                    StartCoroutine(OneSkill());
                 }
                 
                 return;
@@ -70,7 +74,8 @@ namespace WSH._01.Scripts.SnailBride
             {
                 StartCoroutine(TwoSkill());
             }
-            else if(_threeCurrentAttackTime > 0 && !_attacking)
+            
+            if(_threeCurrentAttackTime > 0 && !_attacking)
             {
                 _threeCurrentAttackTime -= Time.deltaTime;
             }
@@ -80,28 +85,75 @@ namespace WSH._01.Scripts.SnailBride
             }
         }
 
-        void OneSkill()
+        IEnumerator OneSkill()
         {
             _attacking = true;
-            
+
             int randValue = Random.Range(0, _bachelorTarget.childCount);
+
+            if (_allDie)
+                yield break;
+            
+            while (true)
+            {
+                if (_allDie)
+                    yield break;
+                    
+                if (randValue >= _bachelorTarget.childCount)
+                    randValue = 0;
+                
+                if (_bachelorTarget.GetChild(randValue).gameObject.activeInHierarchy)
+                {
+                    break;
+                }
+                
+                randValue++;
+            }
 
             _bachelor = _bachelorTarget.transform.GetChild(randValue).GetComponent<Bachelor.Bachelor>();
             _bachelor.ThreeSkill();
+            _handActive.GetBachelor(_bachelor);
+            _oneCurrentAttackTime = _oneAttackCoolTime;
+            yield return new WaitForSeconds(_handActive.readyTime * 2 + _handActive.recoveryTime);
+            _attacking = false;
         }
 
         IEnumerator TwoSkill() // 구르기
         {
             _attacking = true;
-            yield return new WaitForSeconds(_roll.readyTime * 3 + _roll.recoverlyTime);
+            _roll.Attack();
+            _twoCurrentAttackTime = _twoAttackCoolTime;
+            yield return new WaitForSeconds(_roll.readyTime * 3 + _roll.recoveryTime + 5);
+            _attacking = false;
         }
         
         IEnumerator ThreeSkill() // 회전
         {
             _rotation.StartAttack();
             _attacking = true;
+            _threeCurrentAttackTime = _threeAttackCoolTime;
             yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoverlyTime);
             _attacking = false;
+        }
+
+        public void Dead()
+        {
+            _isLive = false;
+            _attacking = false;
+            
+            StopCoroutine(TwoSkill());
+            StopCoroutine(ThreeSkill());
+            _roll.Dead();
+        }
+
+        public void SecondPage()
+        {
+            _secondPage = true;
+        }
+
+        public void AllDie()
+        {
+            _allDie = true;
         }
         
         public void SetValue(SnailBrideListSO stat)
@@ -113,6 +165,10 @@ namespace WSH._01.Scripts.SnailBride
             _oneAttackCoolTime = stat.SnailBrideList[0].CoolTime;
             _twoAttackCoolTime  = stat.SnailBrideList[1].CoolTime;
             _threeAttackCoolTime = stat.SnailBrideList[2].CoolTime;
+
+            _oneCurrentAttackTime = _oneAttackCoolTime;
+            _twoCurrentAttackTime = _twoAttackCoolTime;
+            _threeCurrentAttackTime = _threeAttackCoolTime;
         }
     }
 }

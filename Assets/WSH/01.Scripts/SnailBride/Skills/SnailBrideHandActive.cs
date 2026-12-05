@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using PrimeTween;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 using WSH._01.Scripts.SO;
@@ -7,15 +8,16 @@ using Random = UnityEngine.Random;
 
 namespace WSH._01.Scripts.SnailBride.Skills
 {
-    public class SnailBrideHandActive :  MonoBehaviour
+    public class SnailBrideHandActive : MonoBehaviour
     {
         [SerializeField] private Transform _playerTrm;
+        [SerializeField] private Bachelor.Bachelor _bachelor;
         
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
         
-        public float _readyTime { get; private set; }
-        public float _recoverlyTime { get; private set; }
+        public float readyTime { get; private set; }
+        public float recoveryTime { get; private set; }
 
         [SerializeField] private int randValue = 0;
 
@@ -24,6 +26,11 @@ namespace WSH._01.Scripts.SnailBride.Skills
         private void Awake()
         {
             _playerTrm = GameObject.FindWithTag("Player").transform;
+        }
+
+        public void GetBachelor(Bachelor.Bachelor target)
+        {
+            _bachelor = target;
         }
 
         public void SelectAttack()
@@ -35,7 +42,9 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         IEnumerator Attack()
         {
-            yield return new WaitForSeconds(_readyTime);
+            Tween.Position(_bachelor.transform, _playerTrm.position, 3f);
+            
+            yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
                 XAttack();
@@ -44,7 +53,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 YAttack();
             }
-            yield return new WaitForSeconds(_readyTime);
+            yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
                 YAttack();
@@ -53,14 +62,14 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 XAttack();
             }
-            yield return new WaitForSeconds(_recoverlyTime);
+            yield return new WaitForSeconds(recoveryTime);
         }
         
 
         void XAttack() // x축 공격
         {
             Debug.Log("x");
-            Collider2D target = Physics2D.OverlapBox(transform.position, new Vector2(_range, 3.5f), 0, _whatIsPlayer);
+            Collider2D target = Physics2D.OverlapBox( _bachelor.transform.position, new Vector2(_range, 3.5f), 0, _whatIsPlayer);
 
             if (target != null)
             {
@@ -74,7 +83,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
         void YAttack() // y축 공격
         {
             Debug.Log("y");
-            Collider2D target = Physics2D.OverlapBox(transform.position, new Vector2(3.5f, _range), 0, _whatIsPlayer);
+            Collider2D target = Physics2D.OverlapBox(_bachelor.transform.position, new Vector2(3.5f, _range), 0, _whatIsPlayer);
 
             if (target != null)
             {
@@ -89,8 +98,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         {
             _damage = stat.Damage;
             _range = stat.Range;
-            _readyTime = stat.ReadyTime;
-            _recoverlyTime = stat.RecoveryTime;
+            readyTime = stat.ReadyTime;
+            recoveryTime = stat.RecoveryTime;
         }
     }
 }
