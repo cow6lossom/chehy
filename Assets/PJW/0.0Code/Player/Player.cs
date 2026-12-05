@@ -7,9 +7,13 @@ using UnityEngine.InputSystem;
 using Tyu.Modules;
 using Tyu.Scripts.SO;
 using Tyu.Scripts.Modules;
+using UnityEngine.LowLevel;
 
 public class Player : HealthModule, IDamageable
 {
+    public PlayerActionState ActionState { get; private set; }
+    //플레이어에서 움직임,공격,대시,스킬 사용 여부를 설정할수있게 PlayerActionState를 갖게해줌
+
     [SerializeField] private float health = 100f;
 
     public Input InputCompo {  get; private set; }
@@ -24,6 +28,9 @@ public class Player : HealthModule, IDamageable
 
     private void Awake()
     {
+        ActionState = new PlayerActionState();
+        //플레이어의 움직임을 조작할수있는 객체를 만들기
+
         animator = GetComponent<Animator>();
 
         InputCompo = GetComponentInChildren<Input>();
