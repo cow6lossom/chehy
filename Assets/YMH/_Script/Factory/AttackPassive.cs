@@ -1,4 +1,3 @@
-using UnityEngine;
 public class AttackPassive : PassiveBase
 {
     public AttackPassive(PassiveData data) : base(data)
@@ -7,9 +6,11 @@ public class AttackPassive : PassiveBase
 
     public override void Apply()
     {
+        PassiveEvents.RaisePassiveEquipped(this);
     }
 
     public override void Remove()
     {
+        PassiveEvents.RaisePassiveUnequipped(this);
     }
 }

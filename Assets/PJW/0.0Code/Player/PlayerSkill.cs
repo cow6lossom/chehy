@@ -61,11 +61,15 @@ public class PlayerSkill : MonoBehaviour
     #endregion
 
 
+
     public void UseSkill()
     //Q클릭
     {
         if (isPlayingSkill) return;
+
         isPlayingSkill = true;
+        PassiveEvents.RaiseSkillUsed();
+
         switch (currentskill)
         {
             case Skill.A1:
@@ -95,6 +99,7 @@ public class PlayerSkill : MonoBehaviour
         }
     }
 
+
     public void SkillChange(Skill skill)
     {
         currentskill = skill;
@@ -109,7 +114,7 @@ public class PlayerSkill : MonoBehaviour
     {
         moveCompo.StopMove();
 
-        attackCompo.Attack();
+        attackCompo.Attack(true);
 
         //적 피격확인
         yield return new WaitForSeconds(5f);

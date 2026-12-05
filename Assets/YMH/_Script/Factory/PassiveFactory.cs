@@ -15,9 +15,6 @@ public static class PassiveFactory
             case PassiveType.Buff:
                 return new BuffPassive(data);
 
-            case PassiveType.Control:
-                return new ControlPassive(data);
-
             case PassiveType.Special:
                 return new SpecialPassive(data);
         }
