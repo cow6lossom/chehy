@@ -7,7 +7,6 @@ using UnityEngine;
 public class PlayerAttack : AttackModule
 {
     [SerializeField] private AttackSettingSO _attackSettingSO;
-    [SerializeField] private PassiveEffectController passiveEffectController;
 
     public void Attack()
     {
@@ -17,7 +16,8 @@ public class PlayerAttack : AttackModule
     public void Attack(bool isSkill)
     {
         float damage = _attackSettingSO.Damage;
-        float multiplier = passiveEffectController != null ? passiveEffectController.DamageDealtMultiplier : 1f;
+
+        float multiplier = PassiveEvents.RaiseCalculateAttackMultiplier(isSkill);
 
         if (isSkill)
             TryAttack(_attackSettingSO, damage, multiplier, PassiveEvents.RaiseSkillHit);
