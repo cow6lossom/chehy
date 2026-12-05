@@ -25,7 +25,11 @@ namespace Tyu.Scripts.Modules
         public void CallBackTrigger() => _machine.CallBackTrigger();
 
         public void ChangeAnimFloat(int hash, float value) => _animator.SetFloat(hash, value);
-        public void ChangeAnimBool(int hash, bool value) => _animator.SetBool(hash, value);
+        public void ChangeAnimBool(int hash, bool value)
+        {
+            _animator.SetBool(hash, value);
+        }
+
         public void CallAnimTrigger(int hash) => _animator.SetTrigger(hash);
         public void ChangeMatFloat(int hash, float value) => _mat.SetFloat(hash, value);
         public void PlayAnimation() => _animator.speed = 1f;
