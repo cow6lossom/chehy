@@ -76,8 +76,20 @@ public class Player : HealthModule, IDamageable
 
     public override void GetDamage(float damage)
     {
+        float previousHp = _currentHp;
+
         base.GetDamage(damage);
+
+        float actualDamage = previousHp - _currentHp;
+
         health = _currentHp;
+
+        if (actualDamage > 0)
+        {
+            PassiveEvents.RaiseBeingHit(actualDamage);
+            PassiveEvents.RaiseHealthLost(actualDamage);
+        }
+
         if (_currentHp <= 0f)
         {
             // 씬을 유지하는 플레이어이므로 여기서 오브젝트를 파괴하지 않는다.

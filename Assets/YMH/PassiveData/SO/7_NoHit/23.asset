@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e836a5cd0786b4fb18ea2eb3e0179a, type: 3}
+  m_Name: 23
+  m_EditorClassIdentifier: Assembly-CSharp::PassiveData
+  Id: 23
+  PassiveName: "\uC591\uD328\uAD6C\uC0C1"
+  Description: "\uD53C\uD574\uB97C \uBC1B\uC744 \uB54C 20\uC758 \uACE0\uC815 \uD53C\uD574\uB97C \uCD94\uAC00\uB85C \uBC1B\uB294\uB2E4. \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uB54C \uCD94\uAC00\uB85C \uACE0\uC815 \uD53C\uD574\uB97C 15 \uC900\uB2E4. \uD53C\uACA9\uC744 \uBC1B\uC744 \uACBD\uC6B0 10\uCD08\uAC04 \uD574\uB2F9 \uC2A4\uD0AC\uB85C \uC8FC\uB294 \uACE0\uC815 \uD53C\uD574\uAC00 \uC81C\uAC70\uB41C\uB2E4."
+  Icon: {fileID: 0}
+  Type: 1
+  ActivationCondition: 1
+  Effects:
+  - EffectName: 
+    EffectType: 4
+    Level1Value: -20
+    Level2Value: -20
+    Level3Value: -20
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 0
+    Range: {x: 0, y: 0}
+  - EffectName: 
+    EffectType: 6
+    Level1Value: 15
+    Level2Value: 48
+    Level3Value: 60
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 10
+    Range: {x: 0, y: 0}
+  levelUpDescription:
+  - "\uD53C\uD574\uB97C \uBC1B\uC744 \uB54C 20\uC758 \uACE0\uC815 \uD53C\uD574\uB97C \uCD94\uAC00\uB85C \uBC1B\uB294\uB2E4. \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uB54C \uCD94\uAC00\uB85C \uACE0\uC815 \uD53C\uD574\uB97C 15 \uC900\uB2E4. \uD53C\uACA9\uC744 \uBC1B\uC744 \uACBD\uC6B0 10\uCD08\uAC04 \uD574\uB2F9 \uC2A4\uD0AC\uB85C \uC8FC\uB294 \uACE0\uC815 \uD53C\uD574\uAC00 \uC81C\uAC70\uB41C\uB2E4."
+  - "\uD53C\uD574\uB97C \uBC1B\uC744 \uB54C 20\uC758 \uACE0\uC815 \uD53C\uD574\uB97C \uCD94\uAC00\uB85C \uBC1B\uB294\uB2E4. \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uB54C \uCD94\uAC00\uB85C \uACE0\uC815 \uD53C\uD574\uB97C 48 \uC900\uB2E4. \uD53C\uACA9\uC744 \uBC1B\uC744 \uACBD\uC6B0 10\uCD08\uAC04 \uD574\uB2F9 \uC2A4\uD0AC\uB85C \uC8FC\uB294 \uACE0\uC815 \uD53C\uD574\uAC00 \uC81C\uAC70\uB41C\uB2E4."
+  - "\uD53C\uD574\uB97C \uBC1B\uC744 \uB54C 20\uC758 \uACE0\uC815 \uD53C\uD574\uB97C \uCD94\uAC00\uB85C \uBC1B\uB294\uB2E4. \uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uB54C \uCD94\uAC00\uB85C \uACE0\uC815 \uD53C\uD574\uB97C 60 \uC900\uB2E4. \uD53C\uACA9\uC744 \uBC1B\uC744 \uACBD\uC6B0 10\uCD08\uAC04 \uD574\uB2F9 \uC2A4\uD0AC\uB85C \uC8FC\uB294 \uACE0\uC815 \uD53C\uD574\uAC00 \uC81C\uAC70\uB41C\uB2E4."
+  Duration: 0
+  Range: 0
