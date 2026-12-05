@@ -13,6 +13,7 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private SnailBrideAnimation _animation;
         
         [SerializeField] private bool _secondPage;
+        [SerializeField] private bool _allDie;
         
         [Header("Bachelor")]
         
@@ -39,40 +40,37 @@ namespace WSH._01.Scripts.SnailBride
             {
                 AllDieBachelor();
             }
-            
-            if (_secondPage)
-                return;
+
+            if (_isLiveBachelorCount <= 0)
+            {
+                _skills.AllDie();
+            }
         }
 
         private void OnEnable()
         {
-            EnableTarget();
+            _health.OnDeath += Dead;
         }
 
         private void OnDisable()
         {
-            DisableTarget();
+            _health.OnDeath -= Dead;
         }
 
         public void DieCount()
         {
             _isLiveBachelorCount--;
         }
-        
+
         void AllDieBachelor()
         {
-            if(_health._currentHp <= 2501)
-                _secondPage = true;
+            _secondPage = true;
+            _skills.SecondPage();
         }
 
-        void DisableTarget()
+        void Dead()
         {
-            
-        }
-
-        void EnableTarget()
-        {
-            
+            _skills.Dead();
         }
     }
 }

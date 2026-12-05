@@ -7,6 +7,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
     public class SnailBrideRotation : MonoBehaviour
     {
         [SerializeField] private SnailBrideMovement _movement;
+        [SerializeField] private SnailBrideHealth _health;
         
         [SerializeField] private Transform _playerTrm;
 
@@ -23,6 +24,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
         private void Awake()
         {
             _movement = transform.parent.parent.GetComponentInChildren<SnailBrideMovement>();
+            _health = transform.parent.parent.GetComponentInChildren<SnailBrideHealth>();
         }
 
         private void Update()
@@ -41,8 +43,10 @@ namespace WSH._01.Scripts.SnailBride.Skills
         IEnumerator RollLogic()
         {
             yield return new WaitForSeconds(readyTime);
+            _health.ProtectChange();
             _attacking = true;
             yield return new WaitForSeconds(recoverlyTime);
+            _health.ProtectChange();
             _attacking = false;
         }
 
