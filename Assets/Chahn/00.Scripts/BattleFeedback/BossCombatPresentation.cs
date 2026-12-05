@@ -1,0 +1,1170 @@
+using System.Collections;
+using System.Collections.Generic;
+using Tyu.Scripts.Modules;
+using UnityEngine;
+using UnityEngine.Serialization;
+
+namespace Chahn._00.Scripts.BattleFeedback
+{
+    
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Camera))]
+    public sealed class BossCombatPresentation : MonoBehaviour
+    {
+        private enum CameraMode
+        {
+            Approach,
+            IntroCinematic,
+            Combat
+        }
+
+        [Header("Scene References")]
+        [Tooltip("기존 AbstractBoss 기반 보스를 위한 참조입니다. 카메라 타깃과 체력 모듈이 비어 있을 때 자동 폴백으로 사용합니다.")]
+        [SerializeField] private AbstractBoss boss;
+        [Tooltip("카메라가 플레이어와 함께 화면에 담을 보스입니다. 비어 있으면 boss의 Transform을 자동으로 사용합니다.")]
+        [SerializeField] private Transform cameraBossTarget;
+        [Tooltip("보스 피격 흔들림과 VFX를 발생시킬 체력 모듈입니다. 비어 있으면 boss.healthMd를 자동으로 사용합니다.")]
+        [SerializeField] private HealthModule bossDamageSource;
+        [Tooltip("플레이어의 몸 전체를 카메라 안에 담는 데 사용할 렌더러입니다. 비어 있으면 플레이어 자식에서 자동으로 찾습니다.")]
+        [SerializeField] private Renderer playerFramingRenderer;
+
+        [Header("Battle Intro")]
+        [SerializeField] private bool playBattleIntro = true;
+        [Tooltip("인트로에서 플레이어를 고정하기 전에 재생할 Animator State 이름입니다.")]
+        [SerializeField] private string playerIdleAnimationState = "IDLE Blend Tree";
+        [Tooltip("플레이어 이동 애니메이션을 해제할 Animator Bool 이름입니다.")]
+        [SerializeField] private string playerMovingAnimationBool = "IsMoving";
+        [Tooltip("연출이 끝날 때까지 멈춰 둘 보스 전투 스크립트입니다. 비어 있으면 boss를 사용합니다.")]
+        [SerializeField] private MonoBehaviour bossCombatBehaviour;
+        [Tooltip("보스가 화면 가장자리에 처음 걸쳤는지 판정할 렌더러입니다. 비어 있으면 보스 자식에서 가져옵니다.")]
+        [SerializeField] private Renderer bossRevealRenderer;
+        [Tooltip("공개 연출에서 재생할 보스 Animator입니다. 비어 있으면 보스 자식에서 가져옵니다.")]
+        [SerializeField] private Animator bossAnimator;
+        // Animator State 이름입니다. 이 상태에 1_Sleeve_Sweep.anim 클립이 연결되어 있습니다.
+        [SerializeField] private string bossPreviewAnimationState = "03_Sleeve_Sweep";
+        [Tooltip("연출 공격 State가 즉시 Exit되지 않도록 연출 중에만 켤 Animator Bool입니다. 비워두면 사용하지 않습니다.")]
+        [SerializeField] private string bossPreviewAnimationBool = "SleeveAttack";
+        [Tooltip("미리보기 공격 중에도 현재 값을 유지할 상태용 Bool입니다. 이동/공격 Bool은 임시로 꺼서 Any State 전이 충돌을 막습니다.")]
+        [SerializeField] private string[] bossPreviewPreservedBools = { "Initialized", "Phase2" };
+        [SerializeField] private string bossIdleAnimationState = "01_Idle";
+        [SerializeField] private Vector2 bossFocusOffset = new(0f, 0.25f);
+        [SerializeField, Min(0.1f)] private float bossFocusZoom = 3.2f;
+        [Tooltip("보스 확대 중에도 머리와 발끝이 잘리지 않도록 확보하는 여백입니다.")]
+        [SerializeField, Min(0f)] private float bossFocusPadding = 0.35f;
+        [SerializeField, Min(0f)] private float bossFocusDuration = 0.65f;
+        [Tooltip("보스 확대가 끝난 뒤 공격 애니메이션을 시작하기 전 대기 시간입니다.")]
+        [SerializeField, Min(0f)] private float beforeBossAnimationDelay = 1f;
+        [Tooltip("보스 공격 애니메이션이 끝난 뒤 원래 플레이어 카메라로 돌아가기 전 대기 시간입니다.")]
+        [SerializeField, Min(0f)] private float afterBossAnimationDelay = 1f;
+        [Tooltip("애니메이터 설정 문제로 연출이 영원히 멈추지 않게 하는 최대 대기 시간입니다.")]
+        [SerializeField, Min(0.1f)] private float bossAnimationMaximumWait = 5f;
+        [Tooltip("보스 연출이 끝난 뒤 플레이어 화면으로 돌아왔을 때 사용할 Orthographic Size입니다. 값이 작을수록 확대됩니다.")]
+        [SerializeField, Min(0.1f)] private float playerReturnZoom = 5f;
+        [SerializeField, Min(0f)] private float returnToPlayerDuration = 0.55f;
+        [SerializeField, Min(0f)] private float beforeCombatDelay = 1f;
+        [SerializeField, Min(0f)] private float combatFramingDuration = 0.75f;
+
+        [Header("Combat Camera Framing")]
+        [SerializeField, Range(0f, 1f)] private float bossScreenWeight = 0.28f;
+        [Tooltip("자동 계산 대신 아래 Orthographic Size를 전투 카메라에 그대로 사용합니다. 값이 작을수록 확대됩니다.")]
+        [SerializeField] private bool useManualCombatZoom = true;
+        [Tooltip("수동 전투 카메라 크기입니다. 플레이어와 보스가 모두 보이는 범위에서 직접 조절하세요.")]
+        [SerializeField, Min(0.1f)] private float manualCombatZoom = 5f;
+        [SerializeField, Min(0.01f)] private float followSharpness = 6.5f;
+        [FormerlySerializedAs("inputLookAhead")]
+        [Tooltip("현재 이동 속도로부터 몇 초 앞의 위치를 카메라가 예상할지 결정합니다.")]
+        [SerializeField, Min(0f)] private float movementLookAheadTime = 0.15f;
+        [Tooltip("돌진이나 순간이동 때문에 카메라가 과하게 튀는 것을 막는 최대 예측 거리입니다.")]
+        [SerializeField, Min(0f)] private float maximumMovementLookAhead = 0.85f;
+        [Tooltip("플레이어와 모든 보스가 화면 가장자리에 붙지 않도록 확보하는 여백입니다.")]
+        [SerializeField, Min(0f)] private float framingPadding = 0.8f;
+        [Tooltip("플레이어와 보스를 기준으로 계산한 중심에서 카메라 위치를 직접 위아래·좌우로 조절합니다.")]
+        [SerializeField] private Vector2 combatFramingOffset = new(0f, -0.75f);
+        [SerializeField, Min(0.1f)] private float minimumZoom = 4.8f;
+        [SerializeField, Min(0.1f)] private float maximumZoom = 6.4f;
+        [SerializeField, Min(0f)] private float zoomPerDistance = 0.22f;
+        [SerializeField, Min(0.01f)] private float zoomSharpness = 4.5f;
+        [Tooltip("작은 거리 변화마다 화면 크기가 흔들리지 않도록 무시할 Orthographic Size 차이입니다.")]
+        [SerializeField, Min(0f)] private float zoomDeadZone = 0.12f;
+        [Tooltip("대상이 가까워졌을 때 다시 확대되는 속도입니다. 축소 속도보다 낮게 두면 화면이 안정적입니다.")]
+        [SerializeField, Min(0.01f)] private float zoomInSharpness = 2.8f;
+        [Tooltip("대상이 멀어져 화면 밖으로 나가려 할 때 축소되는 속도입니다.")]
+        [SerializeField, Min(0.01f)] private float zoomOutSharpness = 6.5f;
+        [Tooltip("수동 줌을 사용하더라도 플레이어와 보스의 몸 전체가 잘리지 않는 최소 크기를 보장합니다.")]
+        [SerializeField] private bool keepCombatantsFullyVisible = true;
+
+        [Header("Combat Readability")]
+        [Tooltip("플레이어와 보스를 발 위치의 Y값으로 정렬합니다. 화면 아래쪽 캐릭터가 앞에 표시됩니다.")]
+        [SerializeField] private bool sortCombatantsByVerticalPosition = true;
+        [Tooltip("플레이어와 보스가 함께 사용할 Sorting Layer입니다.")]
+        [SerializeField] private string combatantSortingLayerName = "Agent";
+        [Tooltip("Y 위치 차이를 Sorting Order로 변환하는 정밀도입니다. 100이면 0.01 유닛 차이까지 구분합니다.")]
+        [SerializeField, Min(1f)] private float combatantSortingPrecision = 100f;
+        [Tooltip("전투 캐릭터가 복잡한 바닥 타일에 묻히지 않도록 발밑에 부드러운 그림자를 만듭니다.")]
+        [SerializeField] private bool createCharacterShadows = true;
+        [SerializeField] private Color characterShadowColor = new(0f, 0f, 0f, 0.42f);
+        [Tooltip("원본 캐릭터 실루엣을 바닥 방향으로 얼마나 눌러 투영할지 결정합니다.")]
+        [SerializeField, Range(0.1f, 1f)] private float shadowProjectionScale = 0.45f;
+        [Tooltip("그림자가 캐릭터 발에서 오른쪽으로 뻗는 기울기입니다. 음수로 바꾸면 왼쪽으로 뻗습니다.")]
+        [SerializeField, Range(-2f, 2f)] private float shadowProjectionSkew = 0.55f;
+        [SerializeField] private float playerShadowVerticalOffset = 0.05f;
+        [SerializeField] private float bossShadowVerticalOffset = 0.08f;
+        [SerializeField] private int shadowSortingOrderOffset = -1;
+
+        [Header("Impact")]
+        [SerializeField, Min(0f)] private float attackShakeStrength = 0.10f;
+        [SerializeField, Min(0f)] private float attackShakeDuration = 0.10f;
+        [SerializeField, Min(0f)] private float damagedShakeStrength = 0.24f;
+        [SerializeField, Min(0f)] private float damagedShakeDuration = 0.20f;
+        [SerializeField, Range(0f, 0.2f)] private float attackHitStop = 0.035f;
+        [SerializeField, Range(0f, 0.2f)] private float damagedHitStop = 0.075f;
+
+        [Header("VFX")]
+        [Tooltip("플레이어 공격 시 Slash Inner/Outer Color를 사용하는 베기 궤적과 파편을 표시합니다.")]
+        [SerializeField] private bool enableSlashVfx = true;
+        [Tooltip("보스가 피격될 때 Hit Spark Color를 사용하는 파편을 표시합니다.")]
+        [SerializeField] private bool enableBossHitSparkVfx = true;
+        [Tooltip("플레이어가 피격될 때 붉은 파편을 표시합니다.")]
+        [SerializeField] private bool enablePlayerDamagedSparkVfx = true;
+        [SerializeField] private Color slashInnerColor = new(1f, 0.96f, 0.86f, 1f);
+        [SerializeField] private Color slashOuterColor = new(0.95f, 0.04f, 0.08f, 1f);
+        [SerializeField] private Color hitSparkColor = new(1f, 0.12f, 0.08f, 1f);
+
+        private Camera combatCamera;
+        private Player player;
+        private HealthModule bossHealth;
+        private Material effectMaterial;
+        private Coroutine bindRoutine;
+        private Coroutine hitStopRoutine;
+        private float originalFixedDeltaTime;
+        private float shakeEndRealtime;
+        private float shakeStrength;
+        private float shakeDuration;
+        private float cameraZ;
+        private float timeScaleBeforeHitStop = 1f;
+        private bool subscribed;
+        private bool playerWasEnabledBeforeIntro;
+        private bool bossBehaviourWasEnabledBeforeIntro;
+        private Animator playerAnimator;
+        private float playerAnimatorSpeedBeforeIntro = 1f;
+        private bool playerAnimatorFrozenForIntro;
+        private bool playerLockedForIntro;
+        private bool bossSuspendedForIntro;
+        private bool previewAnimatorIsolated;
+        private CameraMode cameraMode;
+        private Coroutine battleIntroRoutine;
+        private Vector3 approachCameraOffset;
+        private float approachCameraZoom;
+        private readonly Dictionary<Transform, Vector2> previousTargetPositions = new();
+        private readonly Dictionary<int, bool> previewAnimatorBoolSnapshot = new();
+        private static readonly int ShadowPivotYId = Shader.PropertyToID("_ShadowPivotY");
+        private static readonly int ShadowProjectionScaleId = Shader.PropertyToID("_ShadowProjectionScale");
+        private static readonly int ShadowProjectionSkewId = Shader.PropertyToID("_ShadowProjectionSkew");
+        private MaterialPropertyBlock shadowPropertyBlock;
+        private Material characterShadowMaterial;
+        private SpriteRenderer playerShadowRenderer;
+        private SpriteRenderer bossShadowRenderer;
+        private int combatantSortingLayerId;
+
+        private void Awake()
+        {
+            combatCamera = GetComponent<Camera>();
+            cameraZ = transform.position.z;
+            originalFixedDeltaTime = Time.fixedDeltaTime;
+            shadowPropertyBlock = new MaterialPropertyBlock();
+            combatantSortingLayerId = SortingLayer.NameToID(combatantSortingLayerName);
+
+            Shader spriteShader = Shader.Find("Sprites/Default");
+            if (spriteShader != null)
+                effectMaterial = new Material(spriteShader) { name = "Runtime Combat Effect Material" };
+
+            Shader shadowShader = Shader.Find("Chehy/Character Silhouette Shadow");
+            if (shadowShader != null)
+                characterShadowMaterial = new Material(shadowShader) { name = "Runtime Character Silhouette Shadow Material" };
+
+            ResolveIntroReferences();
+            cameraMode = playBattleIntro ? CameraMode.Approach : CameraMode.Combat;
+
+            if (playBattleIntro && bossCombatBehaviour != null)
+            {
+                bossBehaviourWasEnabledBeforeIntro = bossCombatBehaviour.enabled;
+                bossCombatBehaviour.enabled = false;
+                bossSuspendedForIntro = true;
+            }
+        }
+
+        private void OnEnable()
+        {
+            previousTargetPositions.Clear();
+            bindRoutine = StartCoroutine(BindWhenReady());
+        }
+
+        private IEnumerator BindWhenReady()
+        {
+            while (GameSession.Instance == null || GameSession.Instance.player == null)
+                yield return null;
+
+            player = GameSession.Instance.player;
+
+            if (playerFramingRenderer == null)
+                playerFramingRenderer = player.GetComponentInChildren<SpriteRenderer>(true);
+
+            while (!player.gameObject.activeInHierarchy ||
+                   player.InputCompo == null ||
+                   !HasActiveBossCameraTarget() ||
+                   !IsBossDamageSourceReady())
+            {
+                yield return null;
+            }
+
+            bossHealth = ResolveBossHealth();
+            CreateCharacterShadows();
+            approachCameraOffset = transform.position - player.transform.position;
+            approachCameraOffset.z = cameraZ;
+            approachCameraZoom = combatCamera.orthographicSize;
+
+            player.InputCompo.OnAttacked += HandleAttackInput;
+            player.OnDamaged += HandlePlayerDamaged;
+            if (bossHealth != null)
+                bossHealth.OnDamaged += HandleBossDamaged;
+            subscribed = true;
+            bindRoutine = null;
+
+            if (!playBattleIntro)
+                EnableCombatants();
+        }
+
+        private void LateUpdate()
+        {
+            if (player == null)
+                return;
+
+            UpdateCombatantSorting();
+            UpdateCharacterShadows();
+
+            float unscaledDelta = Time.unscaledDeltaTime;
+            if (unscaledDelta <= 0f)
+                return;
+
+            switch (cameraMode)
+            {
+                case CameraMode.Approach:
+                    FollowPlayerApproach(unscaledDelta);
+                    TryStartBattleIntro();
+                    break;
+
+                case CameraMode.Combat:
+                    FollowCombat(unscaledDelta);
+                    break;
+            }
+        }
+
+        private void FollowPlayerApproach(float unscaledDelta)
+        {
+            float positionBlend = 1f - Mathf.Exp(-followSharpness * unscaledDelta);
+            Vector3 playerPosition = player.transform.position;
+            Vector3 desiredPosition = playerPosition + approachCameraOffset;
+            desiredPosition.z = cameraZ;
+
+            transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+            combatCamera.orthographicSize = Mathf.Lerp(
+                combatCamera.orthographicSize,
+                approachCameraZoom,
+                1f - Mathf.Exp(-zoomSharpness * unscaledDelta));
+        }
+
+        private void FollowCombat(float unscaledDelta)
+        {
+            if (!TryCalculateCombatFraming(unscaledDelta, true,
+                    out Vector3 desiredPosition, out float desiredZoom))
+                return;
+
+            float positionBlend = 1f - Mathf.Exp(-followSharpness * unscaledDelta);
+            float currentZoom = combatCamera.orthographicSize;
+            if (Mathf.Abs(desiredZoom - currentZoom) <= zoomDeadZone)
+                desiredZoom = currentZoom;
+
+            float activeZoomSharpness = desiredZoom > currentZoom
+                ? zoomOutSharpness
+                : zoomInSharpness;
+            float zoomBlend = 1f - Mathf.Exp(-activeZoomSharpness * unscaledDelta);
+            Vector3 followedPosition = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+
+            if (Time.realtimeSinceStartup < shakeEndRealtime)
+            {
+                float remaining = Mathf.InverseLerp(shakeEndRealtime, shakeEndRealtime - shakeDuration,
+                    Time.realtimeSinceStartup);
+                float falloff = Mathf.Clamp01(remaining);
+                Vector2 offset = Random.insideUnitCircle * shakeStrength * falloff;
+                followedPosition += new Vector3(offset.x, offset.y, 0f);
+            }
+
+            transform.position = followedPosition;
+            combatCamera.orthographicSize = Mathf.Lerp(combatCamera.orthographicSize, desiredZoom, zoomBlend);
+        }
+
+        private bool TryCalculateCombatFraming(float unscaledDelta, bool predictMovement,
+            out Vector3 desiredPosition, out float desiredZoom)
+        {
+            desiredPosition = transform.position;
+            desiredZoom = combatCamera.orthographicSize;
+
+            Transform resolvedBossTarget = GetCameraBossTarget();
+            if (!IsValidCameraTarget(resolvedBossTarget))
+                return false;
+
+            Vector2 playerPosition = predictMovement
+                ? PredictTargetPosition(player.transform, unscaledDelta)
+                : player.transform.position;
+            Vector2 bossPosition = predictMovement
+                ? PredictTargetPosition(resolvedBossTarget, unscaledDelta)
+                : resolvedBossTarget.position;
+
+            GetFramingBounds(player.transform, playerFramingRenderer, playerPosition,
+                out Vector2 playerMinimum, out Vector2 playerMaximum);
+            GetFramingBounds(resolvedBossTarget, bossRevealRenderer, bossPosition,
+                out Vector2 bossMinimum, out Vector2 bossMaximum);
+
+            Vector2 minimumTargetPosition = Vector2.Min(playerMinimum, bossMinimum);
+            Vector2 maximumTargetPosition = Vector2.Max(playerMaximum, bossMaximum);
+            Vector2 playerCenter = (playerMinimum + playerMaximum) * 0.5f;
+            Vector2 bossCenter = (bossMinimum + bossMaximum) * 0.5f;
+            Vector2 framingPoint = Vector2.Lerp(playerCenter, bossCenter, bossScreenWeight)
+                                   + combatFramingOffset;
+
+            desiredPosition = new Vector3(framingPoint.x, framingPoint.y, cameraZ);
+
+            float horizontalRadius = Mathf.Max(
+                Mathf.Abs(framingPoint.x - minimumTargetPosition.x),
+                Mathf.Abs(maximumTargetPosition.x - framingPoint.x));
+            float verticalRadius = Mathf.Max(
+                Mathf.Abs(framingPoint.y - minimumTargetPosition.y),
+                Mathf.Abs(maximumTargetPosition.y - framingPoint.y));
+
+            float aspect = Mathf.Max(0.01f, combatCamera.aspect);
+            float requiredZoom = Mathf.Max(verticalRadius, horizontalRadius / aspect) + framingPadding;
+            float targetSpread = Mathf.Max(
+                maximumTargetPosition.y - minimumTargetPosition.y,
+                (maximumTargetPosition.x - minimumTargetPosition.x) / aspect);
+            float distanceZoom = minimumZoom + targetSpread * zoomPerDistance;
+            float preferredZoom = Mathf.Clamp(distanceZoom, minimumZoom, maximumZoom);
+
+            if (useManualCombatZoom)
+            {
+                float safeManualZoom = keepCombatantsFullyVisible
+                    ? Mathf.Max(manualCombatZoom, requiredZoom)
+                    : manualCombatZoom;
+                desiredZoom = Mathf.Clamp(safeManualZoom, minimumZoom, maximumZoom);
+            }
+            else
+            {
+                // 자동 모드에서는 두 대상의 실제 Renderer Bounds가 잘리지 않는 크기를 우선한다.
+                // 두 대상이 아주 멀어져도 Inspector의 Maximum Zoom보다 더 축소되지 않게 제한한다.
+                desiredZoom = Mathf.Clamp(
+                    Mathf.Max(requiredZoom, preferredZoom),
+                    minimumZoom,
+                    maximumZoom);
+            }
+            return true;
+        }
+
+        private void CreateCharacterShadows()
+        {
+            ClearCharacterShadows();
+
+            if (!createCharacterShadows || player == null)
+                return;
+
+            playerShadowRenderer = CreateShadowRenderer("Player Combat Shadow", playerFramingRenderer);
+            bossShadowRenderer = CreateShadowRenderer("Boss Combat Shadow", bossRevealRenderer);
+            UpdateCharacterShadows();
+        }
+
+        private void UpdateCombatantSorting()
+        {
+            if (!sortCombatantsByVerticalPosition)
+                return;
+
+            ApplyVerticalSorting(playerFramingRenderer, player.transform);
+            ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget());
+        }
+
+        private void ApplyVerticalSorting(Renderer targetRenderer, Transform characterRoot)
+        {
+            if (targetRenderer == null || characterRoot == null)
+                return;
+
+            targetRenderer.sortingLayerID = combatantSortingLayerId;
+            targetRenderer.sortingOrder = -Mathf.RoundToInt(
+                characterRoot.position.y * combatantSortingPrecision);
+        }
+
+        private SpriteRenderer CreateShadowRenderer(string objectName, Renderer targetRenderer)
+        {
+            if (targetRenderer is not SpriteRenderer targetSpriteRenderer || characterShadowMaterial == null)
+                return null;
+
+            GameObject shadowObject = new(objectName);
+            SpriteRenderer shadowRenderer = shadowObject.AddComponent<SpriteRenderer>();
+            shadowRenderer.sharedMaterial = characterShadowMaterial;
+            shadowRenderer.color = characterShadowColor;
+            shadowRenderer.sortingLayerID = targetSpriteRenderer.sortingLayerID;
+            shadowRenderer.sortingOrder = targetSpriteRenderer.sortingOrder + shadowSortingOrderOffset;
+
+            return shadowRenderer;
+        }
+
+        private void UpdateCharacterShadows()
+        {
+            PositionShadow(playerShadowRenderer, playerFramingRenderer,
+                playerShadowVerticalOffset);
+            PositionShadow(bossShadowRenderer, bossRevealRenderer,
+                bossShadowVerticalOffset);
+        }
+
+        private void PositionShadow(SpriteRenderer shadowRenderer, Renderer targetRenderer,
+            float verticalOffset)
+        {
+            if (shadowRenderer == null || targetRenderer is not SpriteRenderer targetSpriteRenderer)
+                return;
+
+            bool shouldShow = targetSpriteRenderer.gameObject.activeInHierarchy &&
+                              targetSpriteRenderer.enabled && targetSpriteRenderer.sprite != null;
+            shadowRenderer.enabled = shouldShow;
+            if (!shouldShow)
+                return;
+
+            shadowRenderer.sprite = targetSpriteRenderer.sprite;
+            shadowRenderer.color = characterShadowColor;
+            shadowRenderer.sortingLayerID = targetSpriteRenderer.sortingLayerID;
+            shadowRenderer.sortingOrder = targetSpriteRenderer.sortingOrder + shadowSortingOrderOffset;
+            shadowRenderer.maskInteraction = targetSpriteRenderer.maskInteraction;
+
+            Transform sourceTransform = targetSpriteRenderer.transform;
+            Vector3 sourceScale = sourceTransform.lossyScale;
+            shadowRenderer.flipX = targetSpriteRenderer.flipX ^ (sourceScale.x < 0f);
+            shadowRenderer.flipY = targetSpriteRenderer.flipY ^ (sourceScale.y < 0f);
+            shadowRenderer.transform.SetPositionAndRotation(
+                sourceTransform.position + Vector3.up * verticalOffset,
+                sourceTransform.rotation);
+            shadowRenderer.transform.localScale = new Vector3(
+                Mathf.Abs(sourceScale.x),
+                Mathf.Abs(sourceScale.y),
+                Mathf.Abs(sourceScale.z));
+
+            shadowPropertyBlock.Clear();
+            shadowPropertyBlock.SetFloat(ShadowPivotYId, targetSpriteRenderer.sprite.bounds.min.y);
+            shadowPropertyBlock.SetFloat(ShadowProjectionScaleId, -Mathf.Abs(shadowProjectionScale));
+            shadowPropertyBlock.SetFloat(ShadowProjectionSkewId, shadowProjectionSkew);
+            shadowRenderer.SetPropertyBlock(shadowPropertyBlock);
+        }
+
+        private void ClearCharacterShadows()
+        {
+            DestroyRuntimeObject(playerShadowRenderer != null ? playerShadowRenderer.gameObject : null);
+            DestroyRuntimeObject(bossShadowRenderer != null ? bossShadowRenderer.gameObject : null);
+
+            playerShadowRenderer = null;
+            bossShadowRenderer = null;
+        }
+
+        private static void DestroyRuntimeObject(Object target)
+        {
+            if (target != null)
+                Destroy(target);
+        }
+
+        private static void GetFramingBounds(Transform target, Renderer targetRenderer,
+            Vector2 predictedRootPosition, out Vector2 minimum, out Vector2 maximum)
+        {
+            if (targetRenderer == null || !targetRenderer.gameObject.activeInHierarchy)
+            {
+                minimum = predictedRootPosition;
+                maximum = predictedRootPosition;
+                return;
+            }
+
+            Bounds rendererBounds = targetRenderer.bounds;
+            Vector2 predictionOffset = predictedRootPosition - (Vector2)target.position;
+            minimum = (Vector2)rendererBounds.min + predictionOffset;
+            maximum = (Vector2)rendererBounds.max + predictionOffset;
+        }
+
+        private bool IsValidCameraTarget(Transform target)
+        {
+            return target != null && target.gameObject.activeInHierarchy;
+        }
+
+        private void ResolveIntroReferences()
+        {
+            if (bossCombatBehaviour == null && boss != null)
+                bossCombatBehaviour = boss;
+
+            Transform target = GetCameraBossTarget();
+            if (target == null)
+                return;
+
+            if (bossAnimator == null)
+                bossAnimator = target.GetComponentInChildren<Animator>(true);
+
+            if (bossRevealRenderer == null)
+                bossRevealRenderer = target.GetComponentInChildren<SpriteRenderer>(true);
+        }
+
+        private void TryStartBattleIntro()
+        {
+            if (!playBattleIntro || battleIntroRoutine != null || !IsBossBeginningToAppear())
+                return;
+
+            cameraMode = CameraMode.IntroCinematic;
+            battleIntroRoutine = StartCoroutine(BattleIntroRoutine());
+        }
+
+        private bool IsBossBeginningToAppear()
+        {
+            if (bossRevealRenderer == null)
+            {
+                Transform target = GetCameraBossTarget();
+                if (target == null)
+                    return false;
+
+                Vector3 viewportPoint = combatCamera.WorldToViewportPoint(target.position);
+                return viewportPoint.z > 0f &&
+                       viewportPoint.x >= 0f && viewportPoint.x <= 1f &&
+                       viewportPoint.y >= 0f && viewportPoint.y <= 1f;
+            }
+
+            Bounds bounds = bossRevealRenderer.bounds;
+            Vector3 bottomLeft = combatCamera.WorldToViewportPoint(
+                new Vector3(bounds.min.x, bounds.min.y, bounds.center.z));
+            Vector3 topRight = combatCamera.WorldToViewportPoint(
+                new Vector3(bounds.max.x, bounds.max.y, bounds.center.z));
+
+            if (bottomLeft.z <= 0f && topRight.z <= 0f)
+                return false;
+
+            float minimumX = Mathf.Min(bottomLeft.x, topRight.x);
+            float maximumX = Mathf.Max(bottomLeft.x, topRight.x);
+            float minimumY = Mathf.Min(bottomLeft.y, topRight.y);
+            float maximumY = Mathf.Max(bottomLeft.y, topRight.y);
+
+            return maximumX >= 0f && minimumX <= 1f &&
+                   maximumY >= 0f && minimumY <= 1f;
+        }
+
+        private IEnumerator BattleIntroRoutine()
+        {
+            FreezePlayerForIntro();
+
+            Vector3 cameraPositionBeforeFocus = transform.position;
+            Transform bossTarget = GetCameraBossTarget();
+
+            GetFramingBounds(bossTarget, bossRevealRenderer, bossTarget.position,
+                out Vector2 bossMinimum, out Vector2 bossMaximum);
+            Vector2 focusPoint = (bossMinimum + bossMaximum) * 0.5f + bossFocusOffset;
+            Vector3 focusPosition = new(focusPoint.x, focusPoint.y, cameraZ);
+            float focusHorizontalRadius = (bossMaximum.x - bossMinimum.x) * 0.5f;
+            float focusVerticalRadius = (bossMaximum.y - bossMinimum.y) * 0.5f;
+            float focusRequiredZoom = Mathf.Max(
+                focusVerticalRadius,
+                focusHorizontalRadius / Mathf.Max(0.01f, combatCamera.aspect)) + bossFocusPadding;
+            float safeBossFocusZoom = Mathf.Max(bossFocusZoom, focusRequiredZoom);
+            yield return MoveCameraUnscaled(focusPosition, safeBossFocusZoom, bossFocusDuration);
+
+            if (beforeBossAnimationDelay > 0f)
+                yield return new WaitForSecondsRealtime(beforeBossAnimationDelay);
+
+            if (IsolateBossPreviewAnimator())
+                yield return PlayBossPreviewAnimationAndWait();
+
+            if (afterBossAnimationDelay > 0f)
+                yield return new WaitForSecondsRealtime(afterBossAnimationDelay);
+
+            // 공격 Bool을 유지하면 비루프 공격 State가 마지막 프레임에서 멈춘다.
+            // 플레이어 화면으로 복귀하고 잠시 대기하는 동안까지 이 자세를 그대로 보여준다.
+            yield return MoveCameraUnscaled(
+                cameraPositionBeforeFocus,
+                playerReturnZoom,
+                returnToPlayerDuration);
+
+            if (beforeCombatDelay > 0f)
+                yield return new WaitForSecondsRealtime(beforeCombatDelay);
+
+            // 플레이어 화면에 머무는 동안에는 공격 마지막 프레임을 유지한다.
+            // 전투 프레이밍이 시작되기 직전에 Idle로 전환해, 보스가 다시 보일 때는 Idle 상태가 되게 한다.
+            RestoreBossPreviewAnimatorBools();
+            TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
+
+            if (TryCalculateCombatFraming(Mathf.Max(Time.unscaledDeltaTime, 0.0001f), false,
+                    out Vector3 combatPosition, out float combatZoom))
+            {
+                yield return MoveCameraUnscaled(combatPosition, combatZoom, combatFramingDuration);
+            }
+
+            previousTargetPositions.Clear();
+            EnableCombatants();
+            cameraMode = CameraMode.Combat;
+            battleIntroRoutine = null;
+        }
+
+        private IEnumerator MoveCameraUnscaled(Vector3 targetPosition, float targetZoom, float duration)
+        {
+            Vector3 startPosition = transform.position;
+            float startZoom = combatCamera.orthographicSize;
+
+            if (duration <= 0f)
+            {
+                transform.position = targetPosition;
+                combatCamera.orthographicSize = targetZoom;
+                yield break;
+            }
+
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+                transform.position = Vector3.LerpUnclamped(startPosition, targetPosition, progress);
+                combatCamera.orthographicSize = Mathf.LerpUnclamped(startZoom, targetZoom, progress);
+                yield return null;
+            }
+
+            transform.position = targetPosition;
+            combatCamera.orthographicSize = targetZoom;
+        }
+
+        private IEnumerator PlayBossPreviewAnimationAndWait()
+        {
+            if (!TryPlayBossAnimation(bossPreviewAnimationState,
+                    out int fullPathHash, out int shortNameHash))
+                yield break;
+
+            float elapsed = 0f;
+            bool enteredPreviewState = false;
+
+            while (elapsed < bossAnimationMaximumWait)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                AnimatorStateInfo stateInfo = bossAnimator.GetCurrentAnimatorStateInfo(0);
+                bool isPreviewState = stateInfo.fullPathHash == fullPathHash ||
+                                      stateInfo.shortNameHash == shortNameHash;
+
+                if (isPreviewState)
+                {
+                    enteredPreviewState = true;
+                    if (stateInfo.normalizedTime >= 1f && !bossAnimator.IsInTransition(0))
+                        yield break;
+                }
+                else if (enteredPreviewState)
+                {
+                    yield break;
+                }
+
+                yield return null;
+            }
+
+            Debug.LogWarning($"보스 미리보기 애니메이션 '{bossPreviewAnimationState}' 종료를 제한 시간 안에 확인하지 못했습니다.", this);
+        }
+
+        private bool IsolateBossPreviewAnimator()
+        {
+            if (bossAnimator == null || string.IsNullOrWhiteSpace(bossPreviewAnimationBool))
+                return false;
+
+            int previewBoolHash = Animator.StringToHash(bossPreviewAnimationBool);
+            bool hasBoolParameter = false;
+            foreach (AnimatorControllerParameter parameter in bossAnimator.parameters)
+            {
+                if (parameter.nameHash != previewBoolHash || parameter.type != AnimatorControllerParameterType.Bool)
+                    continue;
+
+                hasBoolParameter = true;
+                break;
+            }
+
+            if (!hasBoolParameter)
+            {
+                Debug.LogWarning(
+                    $"Animator에 Bool 파라미터 '{bossPreviewAnimationBool}'가 없어 보스 연출 유지 기능을 사용할 수 없습니다.",
+                    this);
+                return false;
+            }
+
+            previewAnimatorBoolSnapshot.Clear();
+
+            foreach (AnimatorControllerParameter parameter in bossAnimator.parameters)
+            {
+                if (parameter.type != AnimatorControllerParameterType.Bool)
+                    continue;
+
+                int parameterHash = parameter.nameHash;
+                previewAnimatorBoolSnapshot[parameterHash] = bossAnimator.GetBool(parameterHash);
+
+                if (parameterHash == previewBoolHash || IsPreservedPreviewBool(parameter.name))
+                    continue;
+
+                // Idle/Walk/다른 공격 Bool을 끄면 Any State가 미리보기 State를 방해할 수 없습니다.
+                bossAnimator.SetBool(parameterHash, false);
+            }
+
+            bossAnimator.SetBool(previewBoolHash, true);
+            previewAnimatorIsolated = true;
+            return true;
+        }
+
+        private bool IsPreservedPreviewBool(string parameterName)
+        {
+            if (bossPreviewPreservedBools == null)
+                return false;
+
+            foreach (string preservedBool in bossPreviewPreservedBools)
+            {
+                if (string.Equals(parameterName, preservedBool, System.StringComparison.Ordinal))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private void RestoreBossPreviewAnimatorBools()
+        {
+            if (!previewAnimatorIsolated)
+                return;
+
+            if (bossAnimator != null)
+            {
+                foreach (KeyValuePair<int, bool> boolState in previewAnimatorBoolSnapshot)
+                    bossAnimator.SetBool(boolState.Key, boolState.Value);
+            }
+
+            previewAnimatorBoolSnapshot.Clear();
+            previewAnimatorIsolated = false;
+        }
+
+        private bool TryPlayBossAnimation(string stateName,
+            out int fullPathHash, out int shortNameHash)
+        {
+            fullPathHash = 0;
+            shortNameHash = 0;
+
+            if (bossAnimator == null || string.IsNullOrWhiteSpace(stateName))
+                return false;
+
+            fullPathHash = Animator.StringToHash($"Base Layer.{stateName}");
+            shortNameHash = Animator.StringToHash(stateName);
+            if (bossAnimator.HasState(0, fullPathHash))
+            {
+                // CrossFade 중에도 Any State 전이가 평가되므로, 격리된 Bool 상태에서 첫 프레임부터 직접 재생합니다.
+                bossAnimator.Play(fullPathHash, 0, 0f);
+                bossAnimator.Update(0f);
+                return true;
+            }
+
+            if (bossAnimator.HasState(0, shortNameHash))
+            {
+                bossAnimator.Play(shortNameHash, 0, 0f);
+                bossAnimator.Update(0f);
+                return true;
+            }
+
+            Debug.LogWarning($"Animator에서 보스 연출 상태 '{stateName}'을 찾지 못했습니다.", this);
+            return false;
+        }
+
+        private void FreezePlayerForIntro()
+        {
+            if (player == null || playerLockedForIntro)
+                return;
+
+            playerWasEnabledBeforeIntro = player.enabled;
+            if (player.MoveCompo != null)
+            {
+                player.MoveCompo.SetMoveDir(Vector2.zero);
+                player.MoveCompo.StopMove();
+            }
+
+            playerAnimator = player.GetComponentInChildren<Animator>(true);
+            if (playerAnimator != null)
+            {
+                playerAnimatorSpeedBeforeIntro = playerAnimator.speed;
+                PlayPlayerIdlePose();
+                playerAnimator.speed = 0f;
+                playerAnimatorFrozenForIntro = true;
+            }
+
+            player.enabled = false;
+            playerLockedForIntro = true;
+        }
+
+        private void PlayPlayerIdlePose()
+        {
+            if (playerAnimator == null)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(playerMovingAnimationBool))
+            {
+                int movingBoolHash = Animator.StringToHash(playerMovingAnimationBool);
+                foreach (AnimatorControllerParameter parameter in playerAnimator.parameters)
+                {
+                    if (parameter.nameHash != movingBoolHash ||
+                        parameter.type != AnimatorControllerParameterType.Bool)
+                        continue;
+
+                    playerAnimator.SetBool(movingBoolHash, false);
+                    break;
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(playerIdleAnimationState))
+            {
+                playerAnimator.Update(0f);
+                return;
+            }
+
+            int fullPathHash = Animator.StringToHash($"Base Layer.{playerIdleAnimationState}");
+            int shortNameHash = Animator.StringToHash(playerIdleAnimationState);
+
+            if (playerAnimator.HasState(0, fullPathHash))
+                playerAnimator.Play(fullPathHash, 0, 0f);
+            else if (playerAnimator.HasState(0, shortNameHash))
+                playerAnimator.Play(shortNameHash, 0, 0f);
+            else
+                Debug.LogWarning(
+                    $"플레이어 Animator에서 Idle State '{playerIdleAnimationState}'를 찾지 못했습니다.",
+                    this);
+
+            // Idle 전환을 즉시 평가한 뒤 속도를 0으로 만들어 Idle 첫 프레임을 고정한다.
+            playerAnimator.Update(0f);
+        }
+
+        private void EnableCombatants()
+        {
+            if (playerAnimatorFrozenForIntro)
+            {
+                if (playerAnimator != null)
+                    playerAnimator.speed = playerAnimatorSpeedBeforeIntro;
+
+                playerAnimatorFrozenForIntro = false;
+                playerAnimator = null;
+            }
+
+            if (playerLockedForIntro && player != null)
+            {
+                player.enabled = playerWasEnabledBeforeIntro;
+                playerLockedForIntro = false;
+            }
+
+            if (bossSuspendedForIntro && bossCombatBehaviour != null)
+            {
+                bossCombatBehaviour.enabled = bossBehaviourWasEnabledBeforeIntro;
+                bossSuspendedForIntro = false;
+            }
+        }
+
+        private bool HasActiveBossCameraTarget()
+        {
+            return IsValidCameraTarget(GetCameraBossTarget());
+        }
+
+        private Transform GetCameraBossTarget()
+        {
+            if (cameraBossTarget != null)
+                return cameraBossTarget;
+
+            if (boss != null)
+                return boss.transform;
+
+            return bossDamageSource != null ? bossDamageSource.transform : null;
+        }
+
+        private HealthModule ResolveBossHealth()
+        {
+            if (bossDamageSource != null)
+                return bossDamageSource;
+
+            return boss != null ? boss.healthMd : null;
+        }
+
+        private bool IsBossDamageSourceReady()
+        {
+            HealthModule health = ResolveBossHealth();
+
+            // 체력 모듈을 연결하지 않은 경우에도 카메라 추적 기능은 사용할 수 있습니다.
+            if (health == null)
+                return boss == null && bossDamageSource == null;
+
+            return health.MaxHp > 0f;
+        }
+
+        private Vector2 PredictTargetPosition(Transform target, float unscaledDelta)
+        {
+            Vector2 currentPosition = target.position;
+
+            if (!previousTargetPositions.TryGetValue(target, out Vector2 previousPosition))
+            {
+                previousTargetPositions[target] = currentPosition;
+                return currentPosition;
+            }
+
+            Vector2 velocity = (currentPosition - previousPosition) / unscaledDelta;
+            Vector2 lookAhead = Vector2.ClampMagnitude(
+                velocity * movementLookAheadTime,
+                maximumMovementLookAhead);
+
+            previousTargetPositions[target] = currentPosition;
+            return currentPosition + lookAhead;
+        }
+
+        private void HandleAttackInput()
+        {
+            if (player == null || cameraMode == CameraMode.IntroCinematic)
+                return;
+
+            Transform attackTransform = player.AttackCompo != null
+                ? player.AttackCompo.transform
+                : player.transform;
+
+            Vector2 direction = attackTransform.right;
+            if (direction.sqrMagnitude < 0.01f)
+                direction = Vector2.right;
+
+            if (enableSlashVfx)
+            {
+                StartCoroutine(PlaySlashArc(player.transform.position, direction.normalized));
+                EmitSparks(player.transform.position + (Vector3)(direction.normalized * 0.55f),
+                    direction.normalized, 7, slashOuterColor, 2.5f);
+            }
+        }
+
+        private void HandleBossDamaged()
+        {
+            if (player == null)
+                return;
+
+            Transform damagedBoss = bossHealth != null ? bossHealth.transform : GetCameraBossTarget();
+            if (damagedBoss == null)
+                return;
+
+            Vector2 direction = (damagedBoss.position - player.transform.position).normalized;
+            AddShake(attackShakeStrength, attackShakeDuration);
+            if (enableBossHitSparkVfx)
+                EmitSparks(damagedBoss.position, direction, 16, hitSparkColor, 4.8f);
+            StartHitStop(attackHitStop);
+        }
+
+        private void HandlePlayerDamaged()
+        {
+            if (player == null || !TryGetBossCenter(out Vector2 bossCenter))
+                return;
+
+            Vector2 direction = ((Vector2)player.transform.position - bossCenter).normalized;
+            AddShake(damagedShakeStrength, damagedShakeDuration);
+            if (enablePlayerDamagedSparkVfx)
+                EmitSparks(player.transform.position, direction, 22,
+                    new Color(0.72f, 0.01f, 0.02f, 1f), 5.5f);
+            StartHitStop(damagedHitStop);
+        }
+
+        private bool TryGetBossCenter(out Vector2 bossCenter)
+        {
+            Transform target = GetCameraBossTarget();
+            if (!IsValidCameraTarget(target))
+            {
+                bossCenter = Vector2.zero;
+                return false;
+            }
+
+            bossCenter = target.position;
+            return true;
+        }
+
+        private void AddShake(float strength, float duration)
+        {
+            shakeStrength = Mathf.Max(shakeStrength, strength);
+            shakeDuration = Mathf.Max(0.01f, duration);
+            shakeEndRealtime = Mathf.Max(shakeEndRealtime, Time.realtimeSinceStartup + duration);
+        }
+
+        private void StartHitStop(float duration)
+        {
+            if (duration <= 0f || Time.timeScale <= 0f)
+                return;
+
+            if (hitStopRoutine != null)
+                StopCoroutine(hitStopRoutine);
+
+            hitStopRoutine = StartCoroutine(HitStopRoutine(duration));
+        }
+
+        private IEnumerator HitStopRoutine(float duration)
+        {
+            timeScaleBeforeHitStop = Time.timeScale;
+            Time.timeScale = 0f;
+
+            float endTime = Time.realtimeSinceStartup + duration;
+            while (Time.realtimeSinceStartup < endTime)
+                yield return null;
+
+            Time.timeScale = timeScaleBeforeHitStop;
+            Time.fixedDeltaTime = originalFixedDeltaTime * timeScaleBeforeHitStop;
+            hitStopRoutine = null;
+        }
+
+        private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction)
+        {
+            GameObject slashObject = new("Player Slash VFX");
+            LineRenderer line = slashObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.positionCount = 15;
+            line.sortingOrder = 100;
+            line.numCapVertices = 3;
+            line.numCornerVertices = 2;
+            line.widthCurve = new AnimationCurve(
+                new Keyframe(0f, 0f),
+                new Keyframe(0.2f, 1f),
+                new Keyframe(0.8f, 0.7f),
+                new Keyframe(1f, 0f));
+            line.widthMultiplier = 0.15f;
+
+            if (effectMaterial != null)
+                line.sharedMaterial = effectMaterial;
+
+            Gradient gradient = new();
+            gradient.SetKeys(
+                new[]
+                {
+                    new GradientColorKey(slashOuterColor, 0f),
+                    new GradientColorKey(slashInnerColor, 0.48f),
+                    new GradientColorKey(slashOuterColor, 1f)
+                },
+                new[]
+                {
+                    new GradientAlphaKey(0f, 0f),
+                    new GradientAlphaKey(1f, 0.12f),
+                    new GradientAlphaKey(1f, 0.82f),
+                    new GradientAlphaKey(0f, 1f)
+                });
+            line.colorGradient = gradient;
+
+            float baseAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+            Vector3 arcCenter = center + (Vector3)(direction * 0.33f);
+            for (int i = 0; i < line.positionCount; i++)
+            {
+                float t = i / (line.positionCount - 1f);
+                float angle = baseAngle + Mathf.Lerp(-72f, 72f, t);
+                Vector2 radial = Quaternion.Euler(0f, 0f, angle) * Vector2.right;
+                line.SetPosition(i, arcCenter + (Vector3)(radial * 0.72f));
+            }
+
+            float lifetime = 0.12f;
+            float elapsed = 0f;
+            while (elapsed < lifetime)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                line.widthMultiplier = Mathf.Lerp(0.15f, 0f, elapsed / lifetime);
+                yield return null;
+            }
+
+            Destroy(slashObject);
+        }
+
+        private void EmitSparks(Vector3 position, Vector2 direction, int count, Color color, float speed)
+        {
+            GameObject particleObject = new("Combat Hit Sparks");
+            particleObject.transform.position = position;
+
+            // 활성 오브젝트에 ParticleSystem을 추가하면 Unity가 즉시 재생을 시작할 수 있다.
+            // 재생 중 duration을 변경하면 오류가 발생하므로 모든 설정이 끝날 때까지 비활성화한다.
+            particleObject.SetActive(false);
+
+            ParticleSystem particles = particleObject.AddComponent<ParticleSystem>();
+            ParticleSystem.MainModule main = particles.main;
+            main.loop = false;
+            main.playOnAwake = false;
+            main.duration = 0.2f;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.12f, 0.32f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.45f, speed);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.11f);
+            main.startColor = color;
+            main.gravityModifier = 0.35f;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            ParticleSystem.EmissionModule emission = particles.emission;
+            emission.enabled = false;
+
+            ParticleSystem.ShapeModule shape = particles.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 28f;
+            shape.radius = 0.04f;
+            particleObject.transform.right = direction.sqrMagnitude > 0.01f ? direction : Vector2.right;
+
+            ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
+            renderer.sortingOrder = 101;
+            renderer.renderMode = ParticleSystemRenderMode.Stretch;
+            renderer.lengthScale = 2.2f;
+            renderer.velocityScale = 0.22f;
+            if (effectMaterial != null)
+                renderer.sharedMaterial = effectMaterial;
+
+            particleObject.SetActive(true);
+            particles.Emit(count);
+            particles.Play();
+            Destroy(particleObject, 1f);
+        }
+
+        private void Unsubscribe()
+        {
+            if (!subscribed)
+                return;
+
+            if (player != null)
+            {
+                if (player.InputCompo != null)
+                    player.InputCompo.OnAttacked -= HandleAttackInput;
+                player.OnDamaged -= HandlePlayerDamaged;
+            }
+
+            if (bossHealth != null)
+                bossHealth.OnDamaged -= HandleBossDamaged;
+
+            subscribed = false;
+        }
+
+        private void OnDisable()
+        {
+            if (bindRoutine != null)
+                StopCoroutine(bindRoutine);
+
+            if (battleIntroRoutine != null)
+            {
+                StopCoroutine(battleIntroRoutine);
+                battleIntroRoutine = null;
+            }
+
+            RestoreBossPreviewAnimatorBools();
+            EnableCombatants();
+            ClearCharacterShadows();
+
+            Unsubscribe();
+
+            if (hitStopRoutine != null)
+            {
+                StopCoroutine(hitStopRoutine);
+                Time.timeScale = timeScaleBeforeHitStop;
+                Time.fixedDeltaTime = originalFixedDeltaTime * timeScaleBeforeHitStop;
+                hitStopRoutine = null;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            Unsubscribe();
+            ClearCharacterShadows();
+            if (effectMaterial != null)
+                Destroy(effectMaterial);
+            if (characterShadowMaterial != null)
+                Destroy(characterShadowMaterial);
+        }
+    }
+}

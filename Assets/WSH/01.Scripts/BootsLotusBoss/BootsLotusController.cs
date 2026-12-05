@@ -18,13 +18,16 @@ namespace WSH._01.Scripts.BootsLotusBoss
         void Awake()
         {
             InitializeCompo();
-            
-            StartCoroutine(OnAttack());
         }
 
         public override void Initialize(Transform playerTrm)
         {
-            base.Initialize(playerTrm);
+            if (playerTrm == null) return;
+            
+            InitializeCompo();
+            _attack.lotusGrudge.SetPlayer(playerTrm);
+            _attack.pondHand.SetPlayer(playerTrm);
+            StartCoroutine(OnAttack());
         }
 
         void InitializeCompo()

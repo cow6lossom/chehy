@@ -10,7 +10,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
     [SerializeField] private BossAnimation _animation;
     [SerializeField] private Transform _myself;
-    [SerializeField] private Transform _playerTrm;
+    private Transform _playerTrm;
 
     [Header("Stat")]
     [SerializeField] private float _damage; // 공격력
@@ -31,6 +31,11 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
     [SerializeField] private bool _targeting;
 
     [SerializeField] private LayerMask _whatIsPlayer;
+
+    public void SetPlayer(Transform player)
+    {
+        _playerTrm = player;
+    }
     
     void SettingValue()
     {

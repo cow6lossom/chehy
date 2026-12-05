@@ -8,7 +8,7 @@ public class BLPondHand : MonoBehaviour
     [Header("StatSO")]
     [SerializeField] private BLBossStatDataSO blBossStat;
     
-    [SerializeField] private Transform _player;
+    private Transform _player;
     
     [Header("Stat")]
     [SerializeField] private float _damage; // 공격력
@@ -23,6 +23,11 @@ public class BLPondHand : MonoBehaviour
     [SerializeField] private bool _passiving;
     
     [SerializeField] private LayerMask _whatIsPlayer;
+    
+    public void SetPlayer(Transform player)
+    {
+        _player = player;
+    }
     
     void SettingValue()
     {
