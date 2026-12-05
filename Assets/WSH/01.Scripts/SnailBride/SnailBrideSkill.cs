@@ -132,7 +132,7 @@ namespace WSH._01.Scripts.SnailBride
             _rotation.StartAttack();
             _attacking = true;
             _threeCurrentAttackTime = _threeAttackCoolTime;
-            yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoverlyTime);
+            yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoveryTime);
             _attacking = false;
         }
 
