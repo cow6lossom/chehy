@@ -29,10 +29,12 @@ namespace Tyu.Scripts
 
         public void UseTween(AttackMoveSO data, Vector2 dir)
         {
+            Debug.Log(data.Distance);
             dir.Normalize();
             var twData = data.Setting;
             twData.startFromCurrent = true;
-            twData.endValue = RbCompo.position + dir * data.Distance;
+            twData.endValue = (RbCompo.position + dir * data.Distance);
+            Debug.Log($"pos={RbCompo.position}, dir={dir}, distance={data.Distance}, end={twData.endValue}");
             Tween.RigidbodyMovePosition(RbCompo, twData).OnComplete(()=> OnTweenEnd?.Invoke());
         }
     }
