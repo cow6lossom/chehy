@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Net.NetworkInformation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 public enum Skill
@@ -16,6 +17,11 @@ public class PlayerSkill : MonoBehaviour
     private PlayerAttack attackCompo;
 
     private bool isPlayingSkill = false;
+
+    private bool canUsed = false;
+
+    [SerializeField] private GameObject bullet;
+
     public void Init(PlayerMovment moveCom, PlayerAttack attackCom)
     {
         moveCompo = moveCom;
@@ -55,11 +61,15 @@ public class PlayerSkill : MonoBehaviour
     #endregion
 
 
+
     public void UseSkill()
     //Q클릭
     {
         if (isPlayingSkill) return;
+
         isPlayingSkill = true;
+        PassiveEvents.RaiseSkillUsed();
+
         switch (currentskill)
         {
             case Skill.A1:
@@ -89,6 +99,7 @@ public class PlayerSkill : MonoBehaviour
         }
     }
 
+
     public void SkillChange(Skill skill)
     {
         currentskill = skill;
@@ -103,7 +114,7 @@ public class PlayerSkill : MonoBehaviour
     {
         moveCompo.StopMove();
 
-        attackCompo.Attack();
+        attackCompo.Attack(true);
 
         //적 피격확인
         yield return new WaitForSeconds(5f);
@@ -120,6 +131,13 @@ public class PlayerSkill : MonoBehaviour
     public void SkillSecound()
     {
 
+    }
+
+    IEnumerator SkillSecondCortine()
+    {
+        yield return new WaitForSeconds(5f);
+        if (canUsed)
+            Instantiate(bullet);
     }
 
     public void SkillTread()

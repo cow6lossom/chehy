@@ -19,10 +19,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private BachelorNormalAttack _normalAttack;
         [SerializeField] private BachelorWithLive _withLive;
 
-        [Header("OneSkill")]
-        [SerializeField] private float _oneAttackCoolTime;
-        [SerializeField] private float _oneCurrentAttackTime;
-        
         [Header("TwoSKill")]
         [SerializeField] private float _twoAttackCoolTime;
         [SerializeField] private float _twoCurrentAttackTime;
@@ -60,7 +56,19 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             
             if (target != null)
             {
-                StartCoroutine(OneSkill());
+                if (target.TryGetComponent<HealthModule>(out HealthModule health))
+                {
+                    StartCoroutine(OneSkill());
+                }
+            }
+
+            if (_twoCurrentAttackTime > 0)
+            {
+                _twoCurrentAttackTime -= Time.deltaTime;
+            }
+            else
+            {
+                StartCoroutine(TwoSkill());
             }
         }
 
@@ -75,6 +83,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         IEnumerator TwoSkill() // 돌진
         {
             _attacking = true;
+            _twoCurrentAttackTime = _twoAttackCoolTime;
             _withLive.StartAttack();
             yield return new WaitForSeconds(_withLive._readyTime + _withLive._dealTime);
             _attacking = false;
@@ -95,8 +104,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         { 
             _normalAttack.GetStat(_list.BachelorList[0]);
             _withLive.GetStat(_list.BachelorList[1]);
-            
-            _oneAttackCoolTime = _list.BachelorList[0].CoolTime;
+
+            _twoAttackCoolTime = _list.BachelorList[1].CoolTime;
         }
     }
 }

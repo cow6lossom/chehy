@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e836a5cd0786b4fb18ea2eb3e0179a, type: 3}
+  m_Name: 15
+  m_EditorClassIdentifier: Assembly-CSharp::PassiveData
+  Id: 15
+  PassiveName: "\uBD88\uB098\uBC29"
+  Description: "\uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uACBD\uC6B0 \uCCB4\uB825\uC774 15 \uAC10\uC18C\uD55C\uB2E4. \uC2A4\uD0AC\uC774 \uBC1C\uB3D9\uD55C \uD6C4 5\uCD08\uAC04 \uC77C\uBC18 \uACF5\uACA9\uC774 \uBA85\uC911\uD560 \uB54C \uCD94\uAC00\uB85C 15\uC758 \uD53C\uD574\uB97C \uC900\uB2E4."
+  Icon: {fileID: 0}
+  Type: 1
+  ActivationCondition: 1
+  Effects:
+  - EffectName: "\uC790\uD574"
+    EffectType: 4
+    BaseValue: 0
+    Level1Value: -15
+    Level2Value: -15
+    Level3Value: -15
+    Duration: 0
+    Range: {x: 0, y: 0}
+  - EffectName: "\uC77C\uACF5\uD53C"
+    EffectType: 1
+    BaseValue: 0
+    Level1Value: 15
+    Level2Value: 30
+    Level3Value: 45
+    Duration: 0
+    Range: {x: 0, y: 0}
+  levelUpDescription:
+  - "\uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uACBD\uC6B0 \uCCB4\uB825\uC774 15 \uAC10\uC18C\uD55C\uB2E4.\uC2A4\uD0AC \uBC1C\uB3D9 \uD6C4 5\uCD08\uAC04 \uC77C\uBC18\uACF5\uACA9\uC774 \uBA85\uC911\uD560 \uB54C\uB9C8\uB2E4 \uCD94\uAC00\uB85C 15\uC758 \uD53C\uD574\uB97C \uC900\uB2E4."
+  - "\uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uACBD\uC6B0 \uCCB4\uB825\uC774 15 \uAC10\uC18C\uD55C\uB2E4.\uC2A4\uD0AC \uBC1C\uB3D9 \uD6C4 5\uCD08\uAC04 \uC77C\uBC18\uACF5\uACA9\uC774 \uBA85\uC911\uD560 \uB54C\uB9C8\uB2E4 \uCD94\uAC00\uB85C 30\uC758 \uD53C\uD574\uB97C \uC900\uB2E4."
+  - "\uC2A4\uD0AC\uC744 \uC0AC\uC6A9\uD560 \uACBD\uC6B0 \uCCB4\uB825\uC774 15 \uAC10\uC18C\uD55C\uB2E4.\uC2A4\uD0AC \uBC1C\uB3D9 \uD6C4 5\uCD08\uAC04 \uC77C\uBC18\uACF5\uACA9\uC774 \uBA85\uC911\uD560 \uB54C\uB9C8\uB2E4 \uCD94\uAC00\uB85C 45\uC758 \uD53C\uD574\uB97C \uC900\uB2E4."
+  Duration: 5
+  Range: 0

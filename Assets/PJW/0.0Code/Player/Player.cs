@@ -35,10 +35,15 @@ public class Player : HealthModule, IDamageable
         SkillCompp = GetComponentInChildren<PlayerSkill>();
 
         SkillCompp.Init(MoveCompo, AttackCompo);
+
+        // 플레이어도 공용 HealthModule 이벤트/체력바를 사용한다.
+        if (MaxHp <= 0f)
+            MaxHp = Mathf.Max(1f, health);
+        _currentHp = MaxHp;
     }
 
 
-    private void Start()
+    private void OnEnable()
     {
         InputCompo.OnMoved += MoveCompo.SetMoveDir;
 
@@ -71,11 +76,25 @@ public class Player : HealthModule, IDamageable
 
     public override void GetDamage(float damage)
     {
-        health -= damage;
-        if (health <= 0)
+        float previousHp = _currentHp;
+
+        base.GetDamage(damage);
+
+        float actualDamage = previousHp - _currentHp;
+
+        health = _currentHp;
+
+        if (actualDamage > 0)
         {
-            health = 0;
-            Destroy(gameObject);
+            PassiveEvents.RaiseBeingHit(actualDamage);
+            PassiveEvents.RaiseHealthLost(actualDamage);
+        }
+
+        if (_currentHp <= 0f)
+        {
+            // 씬을 유지하는 플레이어이므로 여기서 오브젝트를 파괴하지 않는다.
+            // 게임 오버 흐름에서 입력/화면 전환을 담당한다.
+            enabled = false;
         }
     }
 
@@ -97,6 +116,9 @@ public class Player : HealthModule, IDamageable
         InputCompo.OnMoved -= MoveCompo.SetMoveDir;
 
         InputCompo.OnAttacked -= AttackCompo.Attack;
+
+        InputCompo.Dashed -= SkillCompp.Dash;
+        InputCompo.OnSkillUsed -= SkillCompp.UseSkill;
 
         //PlayerDeadCountManger.instance.Count();
     }

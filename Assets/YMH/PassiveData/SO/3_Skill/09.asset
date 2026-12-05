@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7e836a5cd0786b4fb18ea2eb3e0179a, type: 3}
+  m_Name: 09
+  m_EditorClassIdentifier: Assembly-CSharp::PassiveData
+  Id: 9
+  PassiveName: "\uC5F0\uD658"
+  Description: "2\uCD08 \uC774\uB0B4\uB85C \uC2A4\uD0AC\uC774 2\uBC88 \uC774\uC0C1 \uBA85\uC911 \uC2DC \uC2A4\uD0AC\uC758 \uCFE8\uD0C0\uC784\uC774 3\uCD08 \uC904\uC5B4\uB4E0\uB2E4. "
+  Icon: {fileID: 0}
+  Type: 2
+  ActivationCondition: 2
+  Effects:
+  - EffectName: "\uC2A4\uCFE8\uAC10"
+    EffectType: 9
+    Level1Value: 3
+    Level2Value: 4
+    Level3Value: 5
+    Duration: 2
+    Range: {x: 0, y: 0}
+  levelUpDescription:
+  - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uD6C4 2\uC548\uC5D0 \uC2A4\uD0AC\uC774 \uD55C\uBC88 \uB354 \uBA85\uC911 \uD560 \uC2DC \uC2A4\uD0AC \uCFE8\uD0C0\uC784\uC774 3\uCD08 \uAC10\uC18C\uD55C\uB2E4."
+  - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uD6C4 2\uC548\uC5D0 \uC2A4\uD0AC\uC774 \uD55C\uBC88 \uB354 \uBA85\uC911 \uD560 \uC2DC \uC2A4\uD0AC \uCFE8\uD0C0\uC784\uC774 4\uCD08 \uAC10\uC18C\uD55C\uB2E4."
+  - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uD6C4 2\uC548\uC5D0 \uC2A4\uD0AC\uC774 \uD55C\uBC88 \uB354 \uBA85\uC911 \uD560 \uC2DC \uC2A4\uD0AC \uCFE8\uD0C0\uC784\uC774 5\uCD08 \uAC10\uC18C\uD55C\uB2E4."
+  Duration: 0
+  Range: 0

@@ -11,6 +11,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private BachelorMovement _movement;
         
         [SerializeField] private Transform _playerTrm;
+
+        [SerializeField] private Vector2 _moveDir;
         
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
@@ -27,6 +29,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         private void Awake()
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
+            _playerTrm = GameObject.FindWithTag("Player").transform;
+            _rushSpeed = 10f;
         }
         
         private void Update()
@@ -34,17 +38,16 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             if (!_attacking)
                 return;
 
-            // _movement.Rush();
-        }
-
-        private void OnCollisionEnter2D(Collision2D other)
-        {
             Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
-
+            
             if (wall != null)
             {
                 StartCoroutine(DealTimeLogic());
+
+                return;
             }
+
+            _movement.Rush(_moveDir, _rushSpeed);
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -59,7 +62,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             }
         }
 
-
         public void StartAttack()
         {
             StartCoroutine(AttackLogic());
@@ -67,21 +69,22 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         
         public void StopAttack()
         {
-            StopCoroutine(AttackLogic());
+            StopCoroutine(DealTimeLogic());
         }
 
         IEnumerator AttackLogic()
         {
             _movement.StopMove();
             yield return new WaitForSeconds(_readyTime);
+            GetDirection();
             _attacking = true;
-            _movement.Rush((_playerTrm.position - transform.position).normalized , _rushSpeed);
         }
 
         IEnumerator DealTimeLogic()
         {
             _attacking = false;
             _attackComplete = false;
+            _movement.StopMove();
             yield return new WaitForSeconds(_dealTime);
             _movement.StartMove();
         }
@@ -98,6 +101,11 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         {
             Gizmos.color = Color.blue;
             Gizmos.DrawWireSphere(transform.position, _range);
+        }
+
+        void GetDirection()
+        {
+            _moveDir = (_playerTrm.position - transform.position).normalized;
         }
     }
 }
