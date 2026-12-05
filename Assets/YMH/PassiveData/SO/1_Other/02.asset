@@ -20,10 +20,17 @@ MonoBehaviour:
   ActivationCondition: 0
   Effects:
   - EffectName: "\uCCB4\uB825 \uC99D\uAC00"
-    EffectType: 3
+    EffectType: 5
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
     Level1Value: 8
     Level2Value: 12
     Level3Value: 16
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 0
+    Cooldown: 0
+    Range: {x: 0, y: 0}
   levelUpDescription:
   - "\uCCB4\uB825\uC774 8% \uC99D\uAC00\uD55C\uB2E4."
   - "\uCCB4\uB825\uC774 12% \uC99D\uAC00\uD55C\uB2E4."
