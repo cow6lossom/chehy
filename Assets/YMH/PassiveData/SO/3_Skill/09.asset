@@ -20,11 +20,16 @@ MonoBehaviour:
   ActivationCondition: 2
   Effects:
   - EffectName: "\uC2A4\uCFE8\uAC10"
-    EffectType: 9
+    EffectType: 11
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
     Level1Value: 3
     Level2Value: 4
     Level3Value: 5
+    BaseValue: 0
+    MaxValue: 0
     Duration: 2
+    Cooldown: 0
     Range: {x: 0, y: 0}
   levelUpDescription:
   - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uD6C4 2\uC548\uC5D0 \uC2A4\uD0AC\uC774 \uD55C\uBC88 \uB354 \uBA85\uC911 \uD560 \uC2DC \uC2A4\uD0AC \uCFE8\uD0C0\uC784\uC774 3\uCD08 \uAC10\uC18C\uD55C\uB2E4."

@@ -256,6 +256,54 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!1 &176532000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 176532001}
+  - component: {fileID: 176532002}
+  m_Layer: 0
+  m_Name: FlowerHairpin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &176532001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 176532000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 636660047}
+  m_Father: {fileID: 1269241959}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &176532002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 176532000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f1d3eac731e4d279269e9d4840804a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Key._00.Scripts.Skill.FlowerHairpin
+  ps: {fileID: 636660048}
+  delay: 0
+  warningDuration: 1.5
 --- !u!1 &339795807
 GameObject:
   m_ObjectHideFlags: 0
@@ -300,7 +348,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 568850027dce47ceaaa894581fcecf75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Test.AttackRangeViewer
-  settingSo: {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
+  settingSo: {fileID: 11400000, guid: f1bdf00d77b21f04ea26139aba029e85, type: 2}
   debug: 1
   isPlayer: 0
 --- !u!1 &391545723
@@ -349,6 +397,85 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Boss.RedbeanMouse.RedBeanLotusMaker
   lotusOneBase: {fileID: 1621842447, guid: dd46b17c6ebe4bb6afa67f3647560e5c, type: 3}
   lotusTwoBase: {fileID: 703807405, guid: c3258c4710ce47d89d47fac2442d96a7, type: 3}
+--- !u!1001 &636660046
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 176532001}
+    m_Modifications:
+    - target: {fileID: 2390874107945291080, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2523660313406725453, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4644424869574044057, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: m_Name
+      value: 6-Flowers Blooming Particle Boom!!!!
+      objectReference: {fileID: 0}
+    - target: {fileID: 6015034937423781025, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+      propertyPath: playOnAwake
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+--- !u!4 &636660047 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3508622679320441557, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+  m_PrefabInstance: {fileID: 636660046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &636660048 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 2390874107945291080, guid: 6089b8c9e7f93354a9b91c6ae047ffa3, type: 3}
+  m_PrefabInstance: {fileID: 636660046}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &800137847 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 766778522863151783, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
@@ -420,7 +547,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1211571302
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -469,7 +596,7 @@ MonoBehaviour:
       useUnscaledTime: 0
       _useFixedUpdate: 0
       _updateType: 0
-  ShootingDistance: 9
+  ShootingDistance: 15
   GetSetting:
     startFromCurrent: 0
     startValue: {x: 0, y: 0}
@@ -605,7 +732,7 @@ Transform:
   m_GameObject: {fileID: 1211571301}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 3.31, y: 1.18, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -619,7 +746,7 @@ LineRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1211571301}
-  m_Enabled: 0
+  m_Enabled: 1
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -669,16 +796,7 @@ LineRenderer:
       m_Curve:
       - serializedVersion: 3
         time: 0
-        value: 0.055
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0.33333334
-        outWeight: 0.33333334
-      - serializedVersion: 3
-        time: 1
-        value: 0.055
+        value: 0.040017664
         inSlope: 0
         outSlope: 0
         tangentMode: 0
@@ -690,8 +808,8 @@ LineRenderer:
       m_RotationOrder: 4
     colorGradient:
       serializedVersion: 2
-      key0: {r: 1, g: 0.7490196, b: 0.34901962, a: 0.8509804}
-      key1: {r: 1, g: 0.7490196, b: 0.34901962, a: 0.8509804}
+      key0: {r: 1, g: 0.015723169, b: 0.03680509, a: 0.8509804}
+      key1: {r: 1, g: 0.015723169, b: 0.03680509, a: 0.8509804}
       key2: {r: 0, g: 0, b: 0, a: 0}
       key3: {r: 0, g: 0, b: 0, a: 0}
       key4: {r: 0, g: 0, b: 0, a: 0}
@@ -715,7 +833,7 @@ LineRenderer:
       atime6: 0
       atime7: 0
       m_Mode: 0
-      m_ColorSpace: -1
+      m_ColorSpace: 0
       m_NumColorKeys: 2
       m_NumAlphaKeys: 2
     numCornerVertices: 0
@@ -764,8 +882,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1269241959}
-  - component: {fileID: 1269241960}
   - component: {fileID: 1269241961}
+  - component: {fileID: 1269241962}
   m_Layer: 0
   m_Name: RedbeanMouse
   m_TagString: Untagged
@@ -793,41 +911,9 @@ Transform:
   - {fileID: 1566364562}
   - {fileID: 391545724}
   - {fileID: 1211571305}
+  - {fileID: 176532001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1269241960
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1269241958}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 878ba8bd80f64b9f82810cd5143c76d8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Boss.RedbeanMouse.RedbeanController
-  <attackMd>k__BackingField: {fileID: 1925413074}
-  <healthMd>k__BackingField: {fileID: 912615903}
-  <bossStat>k__BackingField: {fileID: 11400000, guid: bab5f82d17aa1f744865f9984dcf6e61, type: 2}
-  <renderMd>k__BackingField: {fileID: 1698008033}
-  <moveMd>k__BackingField: {fileID: 1566364561}
-  dealTimeList: {fileID: 11400000, guid: a3085bdae70aff541ac79d37589d2798, type: 2}
-  firAttacks:
-  - {fileID: 11400000, guid: 97d535ad637d6d448b5962832688ef79, type: 2}
-  - {fileID: 11400000, guid: 20cd4cc569d0a8546beeae51b54d34da, type: 2}
-  - {fileID: 11400000, guid: 94b27fdc1402eed44a947631b9b9ef06, type: 2}
-  secAttacks:
-  - {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
-  - {fileID: 11400000, guid: 81698d1892962114fb84dd254e660b1a, type: 2}
-  attackMoves:
-  - {fileID: 11400000, guid: 9bd9ec710f676cd41af06599130dd388, type: 2}
-  - {fileID: 11400000, guid: c76100602bde1f74ab04da3f78f69a8f, type: 2}
-  lotusMaker: {fileID: 391545725}
-  shopFlowController: {fileID: 0}
-  stage: {fileID: 0}
-  hairpin: {fileID: 1211571302}
-  player: {fileID: 1504167704}
 --- !u!50 &1269241961
 Rigidbody2D:
   serializedVersion: 5
@@ -855,6 +941,42 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &1269241962
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269241958}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb207735f3124c02ae923a13a355ef3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Boss.RedbeanMouse.TestPPP
+  <attackMd>k__BackingField: {fileID: 1925413074}
+  <healthMd>k__BackingField: {fileID: 912615903}
+  <bossStat>k__BackingField: {fileID: 11400000, guid: bab5f82d17aa1f744865f9984dcf6e61, type: 2}
+  <renderMd>k__BackingField: {fileID: 1698008033}
+  <moveMd>k__BackingField: {fileID: 1566364561}
+  dealTimeList: {fileID: 11400000, guid: a3085bdae70aff541ac79d37589d2798, type: 2}
+  firAttacks:
+  - {fileID: 11400000, guid: 97d535ad637d6d448b5962832688ef79, type: 2}
+  - {fileID: 11400000, guid: 20cd4cc569d0a8546beeae51b54d34da, type: 2}
+  - {fileID: 11400000, guid: 94b27fdc1402eed44a947631b9b9ef06, type: 2}
+  secAttacks:
+  - {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
+  - {fileID: 11400000, guid: 81698d1892962114fb84dd254e660b1a, type: 2}
+  - {fileID: 11400000, guid: f1bdf00d77b21f04ea26139aba029e85, type: 2}
+  - {fileID: 11400000, guid: 78b1fe5be54dfd9408daa16478e3bf9f, type: 2}
+  attackMoves:
+  - {fileID: 11400000, guid: 9bd9ec710f676cd41af06599130dd388, type: 2}
+  - {fileID: 11400000, guid: c76100602bde1f74ab04da3f78f69a8f, type: 2}
+  lotusMaker: {fileID: 391545725}
+  shopFlowController: {fileID: 0}
+  stage: {fileID: 0}
+  hairpin: {fileID: 1211571302}
+  flowerHairpin: {fileID: 176532002}
+  player: {fileID: 1504167704}
 --- !u!1001 &1504167703
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -873,6 +995,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5049862208996089956, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
       propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5823371231116767961, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}
+      propertyPath: m_BodyType
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6959897881376990732, guid: be9b9ea8b7fbcb44a9f217617a08334b, type: 3}

@@ -20,13 +20,16 @@ MonoBehaviour:
   ActivationCondition: 8
   Effects:
   - EffectName: 
-    EffectType: 15
+    EffectType: 16
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
     Level1Value: 1
     Level2Value: 1.2
     Level3Value: 1.4
     BaseValue: 25
     MaxValue: 48
     Duration: 0
+    Cooldown: 0
     Range: {x: 0, y: 0}
   levelUpDescription:
   - "\uD68D\uB4DD\uD55C \uC5FD\uC804 25\uB2F9 \uC2A4\uD0AC\uB85C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 1% \uC99D\uAC00\uD55C\uB2E4. \uD574\uB2F9 \uD328\uC2DC\uBE0C\uB85C \uC2A4\uD0AC\uC758 \uD53C\uD574\uAC00 \uCD5C\uB300 48% \uAE4C\uC9C0 \uC99D\uAC00\uD55C\uB2E4."

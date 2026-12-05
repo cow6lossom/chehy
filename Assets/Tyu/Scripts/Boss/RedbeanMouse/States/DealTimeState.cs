@@ -44,7 +44,6 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             if (_startTime + _dealTime < Time.time)
             {
                 _isDealTime = false;
-                _renderMd.ChangeAnimBool(_currentHash, false);
             }
         }
 
@@ -55,6 +54,12 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             {
                 stateMachine.ChangeState(StateEnum.Idle);
             }
+        }
+
+        public override void Exit()
+        {
+            _renderMd.ChangeAnimBool(_currentHash, false);
+            base.Exit();
         }
     }
 }

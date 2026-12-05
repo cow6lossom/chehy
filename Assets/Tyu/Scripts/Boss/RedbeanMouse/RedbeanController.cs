@@ -1,5 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
+using System.Security;
 using Chahn._00.Scripts.Shop;
 using Key._00.Scripts.Skill;
 using Tyu.Scripts.Boss.FSM;
@@ -19,7 +20,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private ShopFlowController shopFlowController;
         [SerializeField] private Stage stage;
         [SerializeField] private RedbeanMouseHairpin hairpin;
-
+        [SerializeField] private FlowerHairpin flowerHairpin;
 
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
@@ -54,9 +55,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             
             _behaviourStateMachine.AddState(StateEnum.Stab, new RedbeanMouseManyStab(_behaviourStateMachine, "Jirugi", renderMd, this, secAttacks, attackMoves));
             _behaviourStateMachine.AddState(StateEnum.HairpinShoot, new RedbeanMouseHairpinState(_behaviourStateMachine, "HairpinShoot", renderMd, secAttacks, this,hairpin));
-            
-            
-            
+            var flowerAttack = secAttacks.Find(data => data != null && data.AttackType == AttackEnum.FlowerHairpin);
+            if (flowerHairpin != null && flowerAttack != null)
+            {
+                _behaviourStateMachine.AddState(StateEnum.FlowerHairpin,
+                    new RedbeanMouseFlowerHairpin(_behaviourStateMachine, "FlowerHairpin", renderMd, this, flowerAttack, flowerHairpin));
+            }
+
             var dealTime = new DealTimeState(_behaviourStateMachine, renderMd, moveMd, dealTimeList);
 
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);

@@ -9,6 +9,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     public class BachelorWithLive : MonoBehaviour
     {
         [SerializeField] private BachelorMovement _movement;
+        [SerializeField] private BachelorHealth _health;
         
         [SerializeField] private Transform _playerTrm;
 
@@ -29,10 +30,22 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         private void Awake()
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
+            _health = transform.parent.GetComponentInChildren<BachelorHealth>();
+            
             _playerTrm = GameObject.FindWithTag("Player").transform;
             _rushSpeed = 10f;
         }
-        
+
+        private void OnEnable()
+        {
+            _health.OnDeath += Dead;
+        }
+
+        private void OnDisable()
+        {
+            _health.OnDeath -= Dead;
+        }
+
         private void Update()
         {
             if (!_attacking)
@@ -47,7 +60,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
                 return;
             }
 
-            _movement.Rush(_moveDir, _rushSpeed);
+            _movement.Skill(_moveDir, _rushSpeed);
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -95,6 +108,12 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _range = stat.Range;
             _readyTime = stat.ReadyTime;
             _dealTime = stat.RecoveryTime;
+        }
+
+        void Dead()
+        {
+            StopCoroutine(AttackLogic());
+            StopCoroutine(DealTimeLogic());
         }
 
         private void OnDrawGizmos()

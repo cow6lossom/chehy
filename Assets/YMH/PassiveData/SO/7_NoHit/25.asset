@@ -14,10 +14,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PassiveData
   Id: 25
   PassiveName: "\uBD88\uAC10\uBC94"
-  Description: "\uBD88\uAC10\uBC94\t\uCCB4\uB825\uC774 100 \uC774\uC0C1\uC77C \uACBD\uC6B0 \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 25% \uC99D\uAC00\uD55C\uB2E4."
+  Description: "\uBD88\uAC10\uBC94 \uCCB4\uB825\uC774 100 \uC774\uC0C1\uC77C \uACBD\uC6B0 \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 25% \uC99D\uAC00\uD55C\uB2E4."
   Icon: {fileID: 0}
   Type: 0
   ActivationCondition: 7
-  Effects: []
+  Effects:
+  - EffectName: 
+    EffectType: 8
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
+    Level1Value: 25
+    Level2Value: 30
+    Level3Value: 45
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 0
+    Cooldown: 0
+    Range: {x: 0, y: 0}
+  levelUpDescription:
+  - "\uCCB4\uB825\uC774 100 \uC774\uC0C1\uC77C \uACBD\uC6B0 \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 25% \uC99D\uAC00\uD55C\uB2E4."
+  - "\uCCB4\uB825\uC774 100 \uC774\uC0C1\uC77C \uACBD\uC6B0 \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 35% \uC99D\uAC00\uD55C\uB2E4."
+  - "\uCCB4\uB825\uC774 100 \uC774\uC0C1\uC77C \uACBD\uC6B0 \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 45% \uC99D\uAC00\uD55C\uB2E4."
   Duration: 0
   Range: 0

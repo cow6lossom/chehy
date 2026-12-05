@@ -16,4 +16,4 @@ MonoBehaviour:
   <Range>k__BackingField: 0
   <ReadyTime>k__BackingField: 1
   <RecoveryTime>k__BackingField: 3
-  <CoolTime>k__BackingField: 10
+  <CoolTime>k__BackingField: 5
