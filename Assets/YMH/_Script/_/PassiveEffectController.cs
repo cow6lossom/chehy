@@ -207,6 +207,7 @@ public class PassiveEffectController : MonoBehaviour
 
     private void HandleBasicAttackHit(IDamageable target)
     {
+        durationHandler.HandleBasicAttackHit(activePassives);
         attackHandler.HandleBasicAttackHit(activePassives, target);
     }
 

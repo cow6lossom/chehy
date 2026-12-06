@@ -6,6 +6,7 @@ public class PassiveCoinHandler : MonoBehaviour
     #region 기본 설정
 
     [SerializeField] private PassiveManager passiveManager;
+    [SerializeField] private CurrencyWallet currencyWallet;
 
     private int currentCoin;
 
@@ -24,7 +25,13 @@ public class PassiveCoinHandler : MonoBehaviour
         PassiveEvents.OnPassiveEquipped += HandlePassiveChanged;
         PassiveEvents.OnPassiveUnequipped += HandlePassiveChanged;
 
-        UpdateCoinEffects();
+        if (currencyWallet != null)
+            currencyWallet.OnCoinChanged += HandleCoinCheck;
+
+        if (currencyWallet != null)
+            HandleCoinCheck(currencyWallet.CurrentCoins);
+        else
+            UpdateCoinEffects();
     }
 
     private void OnDisable()
@@ -33,6 +40,9 @@ public class PassiveCoinHandler : MonoBehaviour
         PassiveEvents.OnCalculateCoinReward -= CalculateCoinReward;
         PassiveEvents.OnPassiveEquipped -= HandlePassiveChanged;
         PassiveEvents.OnPassiveUnequipped -= HandlePassiveChanged;
+
+        if (currencyWallet != null)
+            currencyWallet.OnCoinChanged -= HandleCoinCheck;
 
         ResetEffects();
     }
@@ -84,7 +94,7 @@ public class PassiveCoinHandler : MonoBehaviour
             }
         }
 
-        return Mathf.RoundToInt(amount * (1f + rewardIncrease));
+        return Mathf.Max(0, Mathf.RoundToInt(amount * (1f + rewardIncrease)));
     }
 
     #endregion
