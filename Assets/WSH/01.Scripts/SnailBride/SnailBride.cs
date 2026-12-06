@@ -6,6 +6,7 @@ namespace WSH._01.Scripts.SnailBride
     public class SnailBride : MonoBehaviour
     {
         [SerializeField] private SnailBrideListSO _skillListSO;
+        [SerializeField] private Transform _playerTrm;
         
         [SerializeField] private SnailBrideSkill _skills;
         [SerializeField] private SnailBrideMovement _movement;
@@ -23,6 +24,7 @@ namespace WSH._01.Scripts.SnailBride
         private void Awake()
         {
             _isLiveBachelorCount = transform.GetChild(0).childCount;
+            _playerTrm = GameObject.FindWithTag("Player").transform;
 
             _skills = GetComponentInChildren<SnailBrideSkill>();
             _movement = GetComponentInChildren<SnailBrideMovement>();
@@ -36,6 +38,11 @@ namespace WSH._01.Scripts.SnailBride
         
         private void Update()
         {
+            _movement.SetMoveDir(_playerTrm.position - transform.position);
+            
+            if (_secondPage)
+                return;
+            
             if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
             {
                 AllDieBachelor();

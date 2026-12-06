@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using PrimeTween;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 using WSH._01.Scripts.SO;
@@ -25,13 +26,13 @@ namespace WSH._01.Scripts.SnailBride.Skills
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _attackComplete;
 
+        [SerializeField] private LayerMask _whatIsPlayer;
         [SerializeField] private LayerMask _whatIsWall;
 
         private void Awake()
         {
             _movement = transform.root.GetComponentInChildren<SnailBrideMovement>();
             _playerTrm = GameObject.FindWithTag("Player").transform;
-            _rushSpeed = 15f;
             _maxDashCount = 3;
         }
 
@@ -42,29 +43,26 @@ namespace WSH._01.Scripts.SnailBride.Skills
             
             _movement.Rush(_moveDir, _rushSpeed);
             
-            Collider2D target = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
-
-            if (target != null)
+            Collider2D target = Physics2D.OverlapCircle(transform.position, _range, _whatIsPlayer);
+            Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
+            
+            if (target != null && !_attackComplete)
             {
-                StartCoroutine(NextAttack());
-            }
-        }
-
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (!_attackComplete && other.gameObject.CompareTag("Player"))
-            {
-                if (other.TryGetComponent<HealthModule>(out HealthModule health))
+                if(target.TryGetComponent<HealthModule>(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
                     _attackComplete = true;
+                    health.GetDamage(_damage);
                 }
+            }
+
+            if (wall != null)
+            { 
+                StartCoroutine(NextAttack());
             }
         }
 
         public void Attack()
         {
-            Debug.Log(1);
             GetDirection();
             _dashCount = _maxDashCount;
             _attacking = true;
@@ -72,15 +70,16 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         IEnumerator NextAttack()
         {
+            _dashCount--;
             _movement.StopMove();
             _attacking = false;
+            yield return new WaitForSeconds(0.5f);
             _movement.StartMove();
-            yield return new WaitForSeconds(1);
+            yield return new WaitForSeconds(0.5f);
             _movement.StopMove();
             
             if (_dashCount > 0)
             {
-                _dashCount--;
                 yield return new WaitForSeconds(readyTime);
                 GetDirection();
                 _attacking = true;
@@ -90,7 +89,6 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 _attackComplete = false;
                 yield return new WaitForSeconds(recoveryTime);
-                _movement.StartMove();
             }
         }
 
@@ -112,6 +110,12 @@ namespace WSH._01.Scripts.SnailBride.Skills
         void GetDirection()
         {
             _moveDir = (_playerTrm.position - transform.position).normalized;
+        }
+
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = Color.blue;
+            Gizmos.DrawWireSphere(transform.position, _range);
         }
     }
 }

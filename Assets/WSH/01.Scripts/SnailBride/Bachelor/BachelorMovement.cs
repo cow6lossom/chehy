@@ -1,3 +1,4 @@
+using System;
 using Tyu.Scripts;
 using UnityEngine;
 
@@ -7,6 +8,11 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     {
         [SerializeField] private BachelorHealth _health;
         [SerializeField] private Transform _playerTrm;
+
+        private void Start()
+        {
+            _playerTrm = GameObject.FindWithTag("Player").transform;
+        }
 
         private void OnEnable()
         {
