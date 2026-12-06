@@ -1,12 +1,11 @@
-
 using System.Collections.Generic;
 using Tyu.Scripts;
-using Tyu.Scripts.Results;
 using UnityEngine;
 
 [RequireComponent(typeof(PassiveAttackHandler))]
 [RequireComponent(typeof(PassiveHealthHandler))]
 [RequireComponent(typeof(PassiveDurationHandler))]
+[RequireComponent(typeof(PassiveCoinHandler))]
 public class PassiveEffectController : MonoBehaviour
 {
     #region 기본 설정
@@ -18,6 +17,7 @@ public class PassiveEffectController : MonoBehaviour
     private PassiveAttackHandler attackHandler;
     private PassiveHealthHandler healthHandler;
     private PassiveDurationHandler durationHandler;
+    private PassiveCoinHandler coinHandler;
 
     public IReadOnlyList<PassiveBase> ActivePassives => activePassives;
 
@@ -35,10 +35,13 @@ public class PassiveEffectController : MonoBehaviour
         attackHandler = GetComponent<PassiveAttackHandler>();
         healthHandler = GetComponent<PassiveHealthHandler>();
         durationHandler = GetComponent<PassiveDurationHandler>();
+        coinHandler = GetComponent<PassiveCoinHandler>();
     }
 
     private void OnEnable()
     {
+        attackHandler.OnTriggerAllPassivesRequested += HandleTriggerAllPassivesRequested;
+
         PassiveEvents.OnPassiveEquipped += RegisterPassive;
         PassiveEvents.OnPassiveUnequipped += UnregisterPassive;
         PassiveEvents.OnCalculateAttackMultiplier += CalculateAttackMultiplier;
@@ -58,6 +61,8 @@ public class PassiveEffectController : MonoBehaviour
 
     private void OnDisable()
     {
+        attackHandler.OnTriggerAllPassivesRequested -= HandleTriggerAllPassivesRequested;
+
         PassiveEvents.OnPassiveEquipped -= RegisterPassive;
         PassiveEvents.OnPassiveUnequipped -= UnregisterPassive;
         PassiveEvents.OnCalculateAttackMultiplier -= CalculateAttackMultiplier;
@@ -94,6 +99,8 @@ public class PassiveEffectController : MonoBehaviour
             return;
 
         activePassives.Add(passive);
+
+        attackHandler.RegisterPassive(passive);
         ApplyPassiveStatEffects(passive);
     }
 
@@ -103,12 +110,16 @@ public class PassiveEffectController : MonoBehaviour
             return;
 
         RemovePassiveStatEffects(passive);
+
+        attackHandler.RemovePassive(passive);
+        healthHandler.RemovePassiveCooldown(passive);
+
         activePassives.Remove(passive);
     }
 
     #endregion
 
-    #region 공격력 효과 등록
+    #region 상시 능력치 효과
 
     private void ApplyPassiveStatEffects(PassiveBase passive)
     {
@@ -118,6 +129,9 @@ public class PassiveEffectController : MonoBehaviour
         foreach (PassiveEffectData effect in passive.Data.Effects)
         {
             if (effect == null)
+                continue;
+
+            if (effect.GetActivationCondition(passive.Data.ActivationCondition) != ActivationConditions.Always)
                 continue;
 
             float value = effect.GetValue(passive.Level) / 100f;
@@ -149,6 +163,9 @@ public class PassiveEffectController : MonoBehaviour
             if (effect == null)
                 continue;
 
+            if (effect.GetActivationCondition(passive.Data.ActivationCondition) != ActivationConditions.Always)
+                continue;
+
             float value = effect.GetValue(passive.Level) / 100f;
 
             switch (effect.EffectType)
@@ -171,7 +188,15 @@ public class PassiveEffectController : MonoBehaviour
     private void RemoveAllPassiveStatEffects()
     {
         foreach (PassiveBase passive in activePassives)
+        {
+            if (passive == null)
+                continue;
+
             RemovePassiveStatEffects(passive);
+
+            attackHandler.RemovePassive(passive);
+            healthHandler.RemovePassiveCooldown(passive);
+        }
 
         activePassives.Clear();
     }
@@ -197,6 +222,7 @@ public class PassiveEffectController : MonoBehaviour
 
     private void HandleBeingHit(float damage)
     {
+        attackHandler.HandleBeingHit();
         healthHandler.HandleBeingHit(activePassives, damage);
     }
 
@@ -208,7 +234,7 @@ public class PassiveEffectController : MonoBehaviour
     private void HandleParryTarget(IDamageable target)
     {
         attackHandler.HandleParry(activePassives, target);
-        attackHandler.HandleTriggerAllPassives(activePassives, null, target);
+        healthHandler.HandleParry(activePassives);
     }
 
     private void HandleParryFailed()
@@ -220,10 +246,18 @@ public class PassiveEffectController : MonoBehaviour
     {
         return attackHandler.CalculateDamageTakenMultiplier(target, damage);
     }
+
+    private void HandleTriggerAllPassivesRequested(PassiveBase triggerPassive, IDamageable target)
+    {
+        attackHandler.HandleTriggeredAttackEffects(activePassives, triggerPassive, target);
+        healthHandler.HandleTriggeredHealthEffects(activePassives, triggerPassive, durationHandler);
+    }
+
     public void HandleTriggerHealthPassives(PassiveBase triggerPassive, float damage)
     {
-        healthHandler.HandleTriggerHealthPassives(activePassives, triggerPassive, damage, durationHandler);
+        healthHandler.HandleTriggeredHealthEffects(activePassives, triggerPassive, durationHandler);
     }
+
     #endregion
 
     #region 공격 배율 계산
@@ -232,11 +266,17 @@ public class PassiveEffectController : MonoBehaviour
     {
         float increase = AttackDamageMultiplier - 1f;
         increase += DamageDealtMultiplier - 1f;
+        increase += coinHandler.AttackDamageIncrease;
 
         if (isSkill)
+        {
             increase += SkillDamageMultiplier - 1f;
+            increase += coinHandler.SkillDamageIncrease;
+        }
         else
+        {
             increase += BasicAttackDamageMultiplier - 1f;
+        }
 
         return 1f + increase;
     }

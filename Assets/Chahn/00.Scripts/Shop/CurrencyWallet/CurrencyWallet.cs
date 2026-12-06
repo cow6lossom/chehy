@@ -18,6 +18,10 @@ public class CurrencyWallet : MonoBehaviour //보유하고 있는 엽전과 엽�
     public void Add(int amount)
     {
         if (amount <= 0) return;
+
+        amount = PassiveEvents.RaiseCalculateCoinReward(amount);
+
+        PassiveEvents.RaiseCoinReward(amount);
         CurrentCoins += amount;
         OnCoinChanged?.Invoke(CurrentCoins);
     }

@@ -36,6 +36,7 @@ public static class PassiveEvents
 
     public static event Action<PassiveBase> OnPassiveEquipped;
     public static event Action<PassiveBase> OnPassiveUnequipped;
+    public static event Func<int, int> OnCalculateCoinReward;
 
     public static float RaiseCalculateAttackMultiplier(bool isSkill)
     {
@@ -89,6 +90,18 @@ public static class PassiveEvents
 
     public static void RaiseParryFailed()
         => OnParryFailed?.Invoke();
+    public static int RaiseCalculateCoinReward(int amount)
+    {
+        if (OnCalculateCoinReward == null)
+            return amount;
+
+        foreach (Delegate callback in OnCalculateCoinReward.GetInvocationList())
+        {
+            amount = ((Func<int, int>)callback).Invoke(amount);
+        }
+
+        return amount;
+    }
 
     public static void RaiseBeingHit(float damage)
         => OnBeingHit?.Invoke(damage);
