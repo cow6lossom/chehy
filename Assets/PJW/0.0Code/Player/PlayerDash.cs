@@ -12,12 +12,17 @@ public class PlayerDash : MonoBehaviour
 
     private int count;
 
-    public void Init(PlayerMovment moveCompo)
+    private PlayerAnimation animationCompo;
+
+    public bool IsDashing => dashRoutine != null;
+
+    public void Init(PlayerMovment moveCompo,PlayerAnimation animationn)
     {
-        this.moveCompo = moveCompo;   
+        this.moveCompo = moveCompo;
+        this.animationCompo = animationn;
     }
 
-    public void Dash()
+    public void Dash(Vector2 direction)
     {
         if (count >= 2) return;
 
@@ -25,6 +30,8 @@ public class PlayerDash : MonoBehaviour
             previousSpeed = moveCompo.Speed;
         else
             StopCoroutine(dashRoutine);
+
+        animationCompo.Play(direction);
 
         count++;
 
@@ -40,5 +47,17 @@ public class PlayerDash : MonoBehaviour
         moveCompo.Speed = previousSpeed;
         count = 0;
         dashRoutine = null;
+    }
+
+    public void CancelDash()
+    {
+        if (dashRoutine == null) return;
+
+        StopCoroutine(dashRoutine);
+
+        moveCompo.Speed = previousSpeed;
+
+        dashRoutine = null;
+        count = 0;
     }
 }

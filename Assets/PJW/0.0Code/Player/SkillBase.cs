@@ -3,6 +3,8 @@ using UnityEngine;
 
 public abstract class SkillBase : MonoBehaviour
 {
+    [field: SerializeField] public float CoolTime { get; private set; } = 3f;
+
     //해당 스킬의 종류 = 어떤 스킬인지 확인하기 위해서
     public abstract Skill SkillType { get; }
 

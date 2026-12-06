@@ -12,6 +12,13 @@ public class PlayerAnimation : MonoBehaviour
         spriteRenderer = GetComponent<SpriteRenderer>();
     }
 
+    private Vector2 GetFourDirection(Vector2 direction)
+    {
+        if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
+            return new Vector2(Mathf.Sign(direction.x), 0);
+
+        return new Vector2(0, Mathf.Sign(direction.y));
+    }
 
     //기본 이동 애니매이션 설정
     public void SetMoveAnimation(Vector2 direction,Vector2 lastDirection)
@@ -32,6 +39,8 @@ public class PlayerAnimation : MonoBehaviour
     //1타,2타 공격에 대한 애니매이션 설정 메서드
     public void PlayAttack(Vector2 direction,int count)
     {
+        direction = GetFourDirection(direction);
+
         _animator.SetFloat("ActionX", direction.x);
         _animator.SetFloat("ActionY", direction.y);
 
@@ -63,5 +72,12 @@ public class PlayerAnimation : MonoBehaviour
     {
         _animator.SetBool("IsDead", true);
         _animator.SetTrigger("Death");
+    }
+
+    private void LateUpdate()
+    {
+        var state = _animator.GetCurrentAnimatorStateInfo(0);
+
+        spriteRenderer.flipX =  _animator.GetFloat("ActionX") > 0;
     }
 }

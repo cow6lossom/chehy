@@ -1,5 +1,7 @@
-using MoreMountains.Tools;
+    using MoreMountains.Tools;
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Net.NetworkInformation;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,6 +22,11 @@ public class PlayerSkill : MonoBehaviour
     private SkillBase[] skills;
     //전체 스킬 저장
 
+    private Dictionary<Skill, float> coolTimes = new();
+    //스킬 별로 사용 가능한 시간 저장
+
+    private Coroutine skillRoutine;
+
     public void Init(Player player)
     {
         context = new SkillContext(player);
@@ -35,19 +42,30 @@ public class PlayerSkill : MonoBehaviour
 
         if (!context.State.CanUseSkill) return; //스킬 사용할 상태가 아니면 실행하지 않음
 
+        if(coolTimes.TryGetValue(currentskill,out float endTime))
+        {
+            if (Time.time < endTime) return;
+        }
+
         foreach(SkillBase skill in skills)
         {
             if (skill.SkillType != currentskill)
                 continue;
             //현제 내가 실행하고 싶은 타입이 아니라면 실행하지 않기
 
-            StartCoroutine(RunSkill(skill));
+            coolTimes[currentskill] = Time.time + skill.CoolTime;
+
+
+            skillRoutine = StartCoroutine(RunSkill(skill));
+            return;
             //코르팀으로 되어있는 스킬 실행하기
         }
     }
 
     private IEnumerator RunSkill(SkillBase skill)
     {
+        context.Heatlh.DashCompo.CancelDash();
+
         isPlayingSkill = true;
         //스킬 실행중이라고 변수에 값할당하기
 
@@ -60,11 +78,30 @@ public class PlayerSkill : MonoBehaviour
         yield return skill.Excute(context);
         //선택된 스킬 실행
 
+        EndSkill();
+    }
+
+    private void EndSkill()
+    {
+        if (!isPlayingSkill) return;
+
+        context.Move.EndSKillMove();
+
+        context.Heatlh.SetGurard(false);
+
         context.State.ResetState();
-        //행동 제한 해제 이동,공격,스킬 사용여부 true,true,true,true
 
         isPlayingSkill = false;
-        //다시 변수에 값에 할당하기
+
+        skillRoutine = null;
+    }
+
+    public void CancelSkill()
+    {
+        if(skillRoutine != null)
+            StopCoroutine(skillRoutine);
+
+        EndSkill();
     }
 
     public void SkillChange(Skill skill)
@@ -74,4 +111,9 @@ public class PlayerSkill : MonoBehaviour
         currentskill = skill;
     }
     //스킬 사용중이면 바꾸지못하게하고 현제 실행하려고하는 스킬 실행
+
+    private void OnDisable()
+    {
+        CancelSkill();
+    }
 }

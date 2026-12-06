@@ -52,7 +52,9 @@ public class Player : HealthModule, IDamageable
 
         DashCompo = GetComponentInChildren<PlayerDash>();
 
-        DashCompo.Init(MoveCompo);
+        DashCompo.Init(MoveCompo, AnimationCompo);
+
+        AttackCompo.Init(AnimationCompo);
 
         // 플레이어도 공용 HealthModule 이벤트/체력바를 사용한다.
         if (MaxHp <= 0f)
@@ -84,6 +86,16 @@ public class Player : HealthModule, IDamageable
         //아이템 버리기 구독
         //InputCompo.OnItemThrow += SkillCompp.ItemThrow;
     }
+    public Vector2 GetAttackDirection()
+    {
+        Vector2 mousePos = Mouse.current.position.ReadValue();
+
+        Vector2 worldPos = Camera.main.ScreenToWorldPoint(mousePos);
+
+        Vector2 direction = worldPos - (Vector2)transform.position;
+
+        return direction.normalized;
+    }
 
     //스킬 관련 메서드
     private void HandleAttack()
@@ -91,7 +103,7 @@ public class Player : HealthModule, IDamageable
     {
         if (!ActionState.CanAttack) return;
 
-        AttackCompo.Attack();
+        AttackCompo.Attack(GetAttackDirection());
     }
 
     private void HandleDash()
@@ -99,7 +111,7 @@ public class Player : HealthModule, IDamageable
     {
         if (!ActionState.CanDash) return;
 
-        DashCompo.Dash();
+        DashCompo.Dash(InputCompo.LastDir);
     }
 
     private void HandlSkill()
@@ -109,9 +121,6 @@ public class Player : HealthModule, IDamageable
 
         SkillCompo.UseSkill();
     }
-
-
-
 
 
     private void Update()
@@ -125,8 +134,12 @@ public class Player : HealthModule, IDamageable
         AttackCompo.transform.rotation = Quaternion.Euler(0, 0, InputCompo.mouseAngle);
     }
 
+
     public override void GetDamage(float damage)
     {
+        if (DashCompo.IsDashing) return;
+        //여기 패링
+
         if (IsGuarding)
         {
             damage *= 0.5f;// 방어상태라면 데미지 반으로 줄이기
@@ -142,6 +155,13 @@ public class Player : HealthModule, IDamageable
 
         if(_currentHp <= 0f)
         {
+            SkillCompo.CancelSkill();
+            DashCompo.CancelDash();
+
+            ActionState.SetState(false, false, false, false);
+
+            MoveCompo.StopMove();
+
             AnimationCompo.PlayDeath();
 
             // 씬을 유지하는 플레이어이므로 여기서 오브젝트를 파괴하지 않는다.

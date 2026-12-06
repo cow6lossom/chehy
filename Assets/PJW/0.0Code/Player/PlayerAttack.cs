@@ -10,11 +10,24 @@ public class PlayerAttack : AttackModule
     //일반 공격에 사용하는 공격 설정SO 직력화해서 받아오기
     [SerializeField]private AttackSettingSO _attackSettingSO;
 
-    //일반 공격 실행
-    public void Attack()
+    private PlayerAnimation animationCompo;
+
+    private int attackCount = 1;
+
+    public void Init(PlayerAnimation animation)
     {
+        animationCompo = animation;
+    }
+
+    //일반 공격 실행
+    public void Attack(Vector2 direction)
+    {
+        animationCompo.PlayAttack(direction, attackCount);
+
         //기존 공격 기능 재사용하기 AttackModule에서 상속받은거 사용하기
-        TryAttack(_attackSettingSO);    
+        TryAttack(_attackSettingSO);
+
+        attackCount = attackCount == 1 ? 2 : 1;
     }
 
     public void SkillAttack(AttackSettingSO setting)
