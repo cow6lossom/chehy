@@ -26,6 +26,11 @@ public class Player : HealthModule, IDamageable
 
     public PlayerSkill SkillCompo { get; private set; }
 
+    public PlayerDash DashCompo { get; private set; }
+
+    //방어상태인지 확인하는 메서드
+    public bool IsGuarding { get; private set; }
+
     private void Awake()
     {
         ActionState = new PlayerActionState();
@@ -43,7 +48,11 @@ public class Player : HealthModule, IDamageable
 
         SkillCompo = GetComponentInChildren<PlayerSkill>();
 
-        SkillCompo.Init(MoveCompo, AttackCompo);
+        SkillCompo.Init(this);
+
+        DashCompo = GetComponentInChildren<PlayerDash>();
+
+        DashCompo.Init(MoveCompo);
 
         // 플레이어도 공용 HealthModule 이벤트/체력바를 사용한다.
         if (MaxHp <= 0f)
@@ -90,7 +99,7 @@ public class Player : HealthModule, IDamageable
     {
         if (!ActionState.CanDash) return;
 
-        SkillCompo.Dash();
+        DashCompo.Dash();
     }
 
     private void HandlSkill()
@@ -118,6 +127,11 @@ public class Player : HealthModule, IDamageable
 
     public override void GetDamage(float damage)
     {
+        if (IsGuarding)
+        {
+            damage *= 0.5f;// 방어상태라면 데미지 반으로 줄이기
+        }
+
         float previousHp = _currentHp;
 
         base.GetDamage(damage);
@@ -141,6 +155,23 @@ public class Player : HealthModule, IDamageable
             // 피격 애니메이션 실행
             AnimationCompo.PlayHit(InputCompo.LastDir);
         }
+    }
+
+    public void SetGurard(bool value)
+    {
+        IsGuarding = value;
+    }
+
+    public void Heal(float amount)
+    {
+        //사망상태면 회복안함
+        if (_currentHp < 0f) return;
+
+        //최대 체력이면 회복 넘어서안함
+        _currentHp = Mathf.Min(_currentHp +  amount, MaxHp);
+
+        //기존 체력 변수에 동기화 하기
+        health = _currentHp;
     }
 
     private void OnDisable()
