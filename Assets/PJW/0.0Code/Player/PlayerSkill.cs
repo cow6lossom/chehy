@@ -114,7 +114,7 @@ public class PlayerSkill : MonoBehaviour
     {
         moveCompo.StopMove();
 
-        attackCompo.Attack(true);
+        attackCompo.Attack();
 
         //적 피격확인
         yield return new WaitForSeconds(5f);
