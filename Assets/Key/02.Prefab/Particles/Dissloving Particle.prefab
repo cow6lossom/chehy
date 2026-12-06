@@ -229,12 +229,30 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationX:
       serializedVersion: 3
-      minMaxState: 0
-      scalar: 0
+      minMaxState: 3
+      scalar: 3.1415925
       minScalar: 0
       maxCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -246,12 +264,30 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotationY:
       serializedVersion: 3
-      minMaxState: 0
-      scalar: 0
+      minMaxState: 3
+      scalar: 3.1415925
       minScalar: 0
       maxCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -263,12 +299,30 @@ ParticleSystem:
         m_RotationOrder: 4
     startRotation:
       serializedVersion: 3
-      minMaxState: 0
-      scalar: 0
+      minMaxState: 3
+      scalar: 3.1415925
       minScalar: 0
       maxCurve:
         serializedVersion: 2
-        m_Curve: []
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
+        - serializedVersion: 3
+          time: 1
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
@@ -827,7 +881,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: -0.33812714
+          value: 1
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -835,8 +889,8 @@ ParticleSystem:
           inWeight: 0.33333334
           outWeight: 0.33333334
         - serializedVersion: 3
-          time: 0.49470899
-          value: -0.35251954
+          time: 0.5079384
+          value: 0.93961
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -845,7 +899,7 @@ ParticleSystem:
           outWeight: 0.33333334
         - serializedVersion: 3
           time: 1
-          value: -0.30935287
+          value: 0.8142433
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -897,22 +951,22 @@ ParticleSystem:
           inWeight: 0.33333334
           outWeight: 0.26984125
         - serializedVersion: 3
-          time: 0.43406734
-          value: 1
-          inSlope: -0.6805891
-          outSlope: -0.6805891
+          time: 0.82826936
+          value: 0.869563
+          inSlope: -0.14961517
+          outSlope: -0.14961517
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.33333334
+          inWeight: 0.19857417
           outWeight: 0.33620825
         - serializedVersion: 3
           time: 1
-          value: -1
-          inSlope: -9.744596
-          outSlope: -9.744596
+          value: -0.3354187
+          inSlope: -2.7623167
+          outSlope: -2.7623167
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.06349212
+          inWeight: 0.15893607
           outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2
@@ -923,20 +977,29 @@ ParticleSystem:
         - serializedVersion: 3
           time: 0
           value: 1
-          inSlope: 0
-          outSlope: 0
+          inSlope: -0.7914015
+          outSlope: -0.7914015
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0.33333334
+          outWeight: 0.23544973
+        - serializedVersion: 3
+          time: 0.6420257
+          value: 0.59146214
+          inSlope: -1.496629
+          outSlope: -1.496629
           tangentMode: 0
           weightedMode: 0
           inWeight: 0.33333334
           outWeight: 0.33333334
         - serializedVersion: 3
           time: 1
-          value: -1
-          inSlope: -7.705036
-          outSlope: -7.705036
+          value: -0.34161377
+          inSlope: -5.44267
+          outSlope: -5.44267
           tangentMode: 0
           weightedMode: 0
-          inWeight: 0.09523809
+          inWeight: 0.058201075
           outWeight: 0.33333334
         m_PreInfinity: 2
         m_PostInfinity: 2

@@ -3,21 +3,17 @@ using UnityEngine;
 
 namespace Key._00.Scripts.Skill {
     public class ParticleDamage : MonoBehaviour {
-        [SerializeField] private float damage;
-        [SerializeField] private Player _player;
-
+        
+        private float _damage;
         private ParticleSystem _ps;
         private List<ParticleSystem.Particle> particles = new();
-
-        
-        
-        
-        private void Awake() {
-            
+        private Player _player;
+        public void Initialize(Transform player, float damage) {
+            _damage = damage;
             _ps = GetComponent<ParticleSystem>();
-
+            _player = player.GetComponent<Player>();
             ParticleSystem.TriggerModule trigger = _ps.trigger;
-            Collider2D col = _player.GetComponent<Collider2D>();
+            Collider2D col = player.GetComponent<Collider2D>();
             trigger.enabled = true;
             trigger.enter = ParticleSystemOverlapAction.Callback;
             trigger.inside = ParticleSystemOverlapAction.Ignore;
@@ -34,8 +30,8 @@ namespace Key._00.Scripts.Skill {
             int count = _ps.GetTriggerParticles(ParticleSystemTriggerEventType.Enter, particles);
 
             if (count > 0) {
-                _player.GetDamage(damage);
-                Debug.Log(damage);
+                _player.GetDamage(_damage);
+                Debug.Log(_damage);
             }
         }
     }

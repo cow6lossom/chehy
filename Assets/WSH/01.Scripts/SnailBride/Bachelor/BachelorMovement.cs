@@ -1,15 +1,24 @@
-using System;
-using System.Diagnostics;
 using Tyu.Scripts;
 using UnityEngine;
-using Debug = UnityEngine.Debug;
 
 namespace WSH._01.Scripts.SnailBride.Bachelor
 {
     public class BachelorMovement : BossMoveModule
     {
+        [SerializeField] private BachelorHealth _health;
         [SerializeField] private Transform _playerTrm;
-        
+
+        private void OnEnable()
+        {
+            _health = transform.parent.GetComponentInChildren<BachelorHealth>();
+            _health.OnDeath += Dead;
+        }
+
+        private void OnDisable()
+        {
+            _health.OnDeath -= Dead;
+        }
+
         public void Initialize(float speed)
         {
             Speed = speed;
@@ -21,9 +30,14 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             SetMoveDir(_playerTrm.position - transform.position);
         }
 
-        public void Rush(Vector2 dir, float speed)
+        public void Skill(Vector2 dir, float speed)
         {
             RbCompo.linearVelocity = dir * speed;
+        }
+
+        void Dead()
+        {
+            StopMove();
         }
     }
 }

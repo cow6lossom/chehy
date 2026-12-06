@@ -7,24 +7,38 @@
     public class BachelorHealth : HealthModule
     {
         [SerializeField] private SnailBride _snailBride;
+
+        [SerializeField] private BachelorMovement _movement;
         
         [SerializeField] private bool _isDead;
 
         private void Awake()
         {
             _snailBride = transform.parent.parent.GetComponentInParent<SnailBride>();
+            _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
 
-            MaxHp = 400;
+            Initialize(400);
+        }
+
+        private void Update()
+        {
+            if(!_isDead)
+                GetDamage(0);
+
+            if (_isDead)
+                _movement.StopMove();
+        }
+
+        private void OnEnable()
+        {
+            OnDeath += DieCall;
         }
 
         public void Initialize(float hp)
         {
             MaxHp = hp;
-        }
-
-        public override void GetDamage(float damage)
-        {
-            base.GetDamage(damage);
+            
+            _currentHp = MaxHp;
         }
 
         void DieCall()

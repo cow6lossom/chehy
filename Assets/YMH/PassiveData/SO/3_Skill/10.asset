@@ -18,9 +18,21 @@ MonoBehaviour:
   Icon: {fileID: 0}
   Type: 2
   ActivationCondition: 2
-  Effects: []
+  Effects:
+  - EffectName: 
+    EffectType: 18
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
+    Level1Value: 30
+    Level2Value: 45
+    Level3Value: 60
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 6
+    Cooldown: 15
+    Range: {x: 0, y: 0}
   levelUpDescription:
-  - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uACBD\uC6B0 \uD328\uC2DC\uBE0C\uC758 \uBCC0\uB3D9 \uAC00\uB2A5\uD55C \uAC12 \uC758 \uC218\uCE58\uAC00 30% \uB354 \uC99D\uAC00\uD55C\uB2E4.\u3141"
+  - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uACBD\uC6B0 \uD328\uC2DC\uBE0C\uC758 \uBCC0\uB3D9 \uAC00\uB2A5\uD55C \uAC12 \uC758 \uC218\uCE58\uAC00 30% \uB354 \uC99D\uAC00\uD55C\uB2E4."
   - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uACBD\uC6B0 \uD328\uC2DC\uBE0C\uC758 \uBCC0\uB3D9 \uAC00\uB2A5\uD55C \uAC12 \uC758 \uC218\uCE58\uAC00 45% \uB354 \uC99D\uAC00\uD55C\uB2E4."
   - "\uC2A4\uD0AC\uC774 \uBCF4\uC2A4\uC5D0\uAC8C \uBA85\uC911\uD55C \uACBD\uC6B0 \uD328\uC2DC\uBE0C\uC758 \uBCC0\uB3D9 \uAC00\uB2A5\uD55C \uAC12 \uC758 \uC218\uCE58\uAC00 60% \uB354 \uC99D\uAC00\uD55C\uB2E4."
   Duration: 6
