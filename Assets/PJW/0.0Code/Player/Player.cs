@@ -31,11 +31,13 @@ public class Player : HealthModule, IDamageable
         ActionState = new PlayerActionState();
         //플레이어의 움직임을 조작할수있는 객체를 만들기
 
-        animator = GetComponent<Animator>();
-
         InputCompo = GetComponentInChildren<Input>();
 
         MoveCompo = GetComponentInChildren<PlayerMovment>();
+
+        MoveCompo.InitActionState(ActionState);
+
+        animator = GetComponent<Animator>();
             
         AttackCompo = GetComponentInChildren<PlayerAttack>();
 
