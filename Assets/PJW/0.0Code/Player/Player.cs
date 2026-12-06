@@ -22,9 +22,14 @@ public class Player : HealthModule, IDamageable
 
     public PlayerAttack AttackCompo { get; private set; }
 
-    public PlayerSkill SkillCompp { get; private set; }
+    public PlayerAnimation AnimationCompo { get; private set; }
 
-    public Animator animator;
+    public PlayerSkill SkillCompo { get; private set; }
+
+    public PlayerDash DashCompo { get; private set; }
+
+    //방어상태인지 확인하는 메서드
+    public bool IsGuarding { get; private set; }
 
     private void Awake()
     {
@@ -37,13 +42,17 @@ public class Player : HealthModule, IDamageable
 
         MoveCompo.InitActionState(ActionState);
 
-        animator = GetComponent<Animator>();
-            
         AttackCompo = GetComponentInChildren<PlayerAttack>();
 
-        SkillCompp = GetComponentInChildren<PlayerSkill>();
+        AnimationCompo = GetComponentInChildren<PlayerAnimation>();
 
-        SkillCompp.Init(MoveCompo, AttackCompo);
+        SkillCompo = GetComponentInChildren<PlayerSkill>();
+
+        SkillCompo.Init(this);
+
+        DashCompo = GetComponentInChildren<PlayerDash>();
+
+        DashCompo.Init(MoveCompo);
 
         // 플레이어도 공용 HealthModule 이벤트/체력바를 사용한다.
         if (MaxHp <= 0f)
@@ -54,15 +63,14 @@ public class Player : HealthModule, IDamageable
 
     private void OnEnable()
     {
+        //이동방향 전달받아서 실행하는 이벤트
         InputCompo.OnMoved += MoveCompo.SetMoveDir;
 
-        InputCompo.OnAttacked += AttackCompo.Attack;
+        //행동(공격,스킬,대시) 검사 후 실행
+        InputCompo.OnAttacked += HandleAttack;
+        InputCompo.Dashed += HandleDash;
+        InputCompo.OnSkillUsed += HandlSkill;
 
-        //대시 관련 구독
-        InputCompo.Dashed += SkillCompp.Dash;
-
-        //스킬 관련 구독
-        InputCompo.OnSkillUsed += SkillCompp.UseSkill;
 
         //상호작용 관련 구독
         //InputCompo.OnlnteractPressed += SkillCompp.InteractPressed;
@@ -77,14 +85,53 @@ public class Player : HealthModule, IDamageable
         //InputCompo.OnItemThrow += SkillCompp.ItemThrow;
     }
 
+    //스킬 관련 메서드
+    private void HandleAttack()
+    //일반 공격 가능 여부 확인하고 공격하는 메서드
+    {
+        if (!ActionState.CanAttack) return;
+
+        AttackCompo.Attack();
+    }
+
+    private void HandleDash()
+    //대시 가능 여부 확인하고 실행하는 메서드
+    {
+        if (!ActionState.CanDash) return;
+
+        DashCompo.Dash();
+    }
+
+    private void HandlSkill()
+    //스킬 사용 여부 확인하고 실행하는 메서드
+    {
+        if (!ActionState.CanUseSkill) return;
+
+        SkillCompo.UseSkill();
+    }
+
+
+
+
+
     private void Update()
     {
-        SetMoveAnimation(InputCompo.Dir,InputCompo.LastDir);
+        Vector2 direction = ActionState.CanMove ? InputCompo.Dir : Vector2.zero;
+        //움직일수있는지에 따라서 애니매이션에 할당되는 Dir을 다르게한다.(삼항 연산자 사용)
+
+        AnimationCompo.SetMoveAnimation(direction, InputCompo.LastDir);
+        //전에 값을 저장한걸 받아와서 input에서 그리고 받아온 값으로 AnimationCompo에 값 할당
+
         AttackCompo.transform.rotation = Quaternion.Euler(0, 0, InputCompo.mouseAngle);
     }
 
     public override void GetDamage(float damage)
     {
+        if (IsGuarding)
+        {
+            damage *= 0.5f;// 방어상태라면 데미지 반으로 줄이기
+        }
+
         float previousHp = _currentHp;
 
         base.GetDamage(damage);
@@ -93,41 +140,47 @@ public class Player : HealthModule, IDamageable
 
         health = _currentHp;
 
-        if (actualDamage > 0)
+        if(_currentHp <= 0f)
         {
-            PassiveEvents.RaiseBeingHit(actualDamage);
-            PassiveEvents.RaiseHealthLost(actualDamage);
-        }
+            AnimationCompo.PlayDeath();
 
-        if (_currentHp <= 0f)
-        {
             // 씬을 유지하는 플레이어이므로 여기서 오브젝트를 파괴하지 않는다.
             // 게임 오버 흐름에서 입력/화면 전환을 담당한다.
             enabled = false;
         }
+        else if (actualDamage > 0)
+        {
+            PassiveEvents.RaiseBeingHit(actualDamage);
+            PassiveEvents.RaiseHealthLost(actualDamage);
+            // 피격 애니메이션 실행
+            AnimationCompo.PlayHit(InputCompo.LastDir);
+        }
     }
 
-    public void SetMoveAnimation(Vector2 direction,Vector2 lasdirection)
+    public void SetGurard(bool value)
     {
-        bool isMoving = direction.sqrMagnitude > 0.01f;
-
-        animator.SetBool("IsMoving", isMoving);
-
-        if (!isMoving) return;
-
-        animator.SetFloat("MoveX", lasdirection.x);
-        animator.SetFloat("MoveY", lasdirection.y);
+        IsGuarding = value;
     }
 
+    public void Heal(float amount)
+    {
+        //사망상태면 회복안함
+        if (_currentHp < 0f) return;
+
+        //최대 체력이면 회복 넘어서안함
+        _currentHp = Mathf.Min(_currentHp +  amount, MaxHp);
+
+        //기존 체력 변수에 동기화 하기
+        health = _currentHp;
+    }
 
     private void OnDisable()
     {
         InputCompo.OnMoved -= MoveCompo.SetMoveDir;
 
-        InputCompo.OnAttacked -= AttackCompo.Attack;
-
-        InputCompo.Dashed -= SkillCompp.Dash;
-        InputCompo.OnSkillUsed -= SkillCompp.UseSkill;
+        InputCompo.OnAttacked -= HandleAttack;
+        InputCompo.Dashed -= HandleDash;
+        InputCompo.OnSkillUsed -= HandlSkill;
 
         //PlayerDeadCountManger.instance.Count();
     }

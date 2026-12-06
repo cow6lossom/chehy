@@ -83,7 +83,7 @@ public class PlayerMovment : MovementModule
         if (isSkillMoving) return;
         //이미 스킬 이동 중이라면 중복 실행 방지하기 위해 if문 사용
 
-        previousSpeed = speed;
+        previousSpeed = Speed;
         //기존 이동 속도 저장 = 왜 저장하냐 움직이는 MovementModule에 있는거 쓰면되는거 아니야? => 그게 아니라 이전 속도로 다시 돌아가야 하니깐 previousSpeed에 수치 저장
         //(ex)기존속도 => 스킬 속도 => 기존속도 : 이렇게 하고 싶어서 따로 변수에 저장함
 
