@@ -100,6 +100,10 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private string combatantSortingLayerName = "Agent";
         [Tooltip("Y 위치 차이를 Sorting Order로 변환하는 정밀도입니다. 100이면 0.01 유닛 차이까지 구분합니다.")]
         [SerializeField, Min(1f)] private float combatantSortingPrecision = 100f;
+        [Tooltip("플레이어의 앞뒤 정렬 기준 Y 위치를 보정합니다. 음수일수록 플레이어가 더 오래 앞에 표시됩니다.")]
+        [SerializeField] private float playerSortingYOffset = -0.15f;
+        [Tooltip("보스의 앞뒤 정렬 기준 Y 위치를 보정합니다. 음수일수록 보스가 더 오래 앞에 표시됩니다.")]
+        [SerializeField] private float bossSortingYOffset;
         [Tooltip("전투 캐릭터가 복잡한 바닥 타일에 묻히지 않도록 발밑에 부드러운 그림자를 만듭니다.")]
         [SerializeField] private bool createCharacterShadows = true;
         [SerializeField] private Color characterShadowColor = new(0f, 0f, 0f, 0.42f);
@@ -385,18 +389,18 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (!sortCombatantsByVerticalPosition)
                 return;
 
-            ApplyVerticalSorting(playerFramingRenderer, player.transform);
-            ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget());
+            ApplyVerticalSorting(playerFramingRenderer, player.transform, playerSortingYOffset);
+            ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget(), bossSortingYOffset);
         }
 
-        private void ApplyVerticalSorting(Renderer targetRenderer, Transform characterRoot)
+        private void ApplyVerticalSorting(Renderer targetRenderer, Transform characterRoot, float sortingYOffset)
         {
             if (targetRenderer == null || characterRoot == null)
                 return;
 
             targetRenderer.sortingLayerID = combatantSortingLayerId;
             targetRenderer.sortingOrder = -Mathf.RoundToInt(
-                characterRoot.position.y * combatantSortingPrecision);
+                (characterRoot.position.y + sortingYOffset) * combatantSortingPrecision);
         }
 
         private SpriteRenderer CreateShadowRenderer(string objectName, Renderer targetRenderer)
@@ -668,26 +672,34 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private bool IsolateBossPreviewAnimator()
         {
-            if (bossAnimator == null || string.IsNullOrWhiteSpace(bossPreviewAnimationBool))
+            if (bossAnimator == null)
                 return false;
 
-            int previewBoolHash = Animator.StringToHash(bossPreviewAnimationBool);
-            bool hasBoolParameter = false;
-            foreach (AnimatorControllerParameter parameter in bossAnimator.parameters)
-            {
-                if (parameter.nameHash != previewBoolHash || parameter.type != AnimatorControllerParameterType.Bool)
-                    continue;
+            bool usesPreviewBool = !string.IsNullOrWhiteSpace(bossPreviewAnimationBool);
+            int previewBoolHash = usesPreviewBool
+                ? Animator.StringToHash(bossPreviewAnimationBool)
+                : 0;
 
-                hasBoolParameter = true;
-                break;
-            }
-
-            if (!hasBoolParameter)
+            if (usesPreviewBool)
             {
-                Debug.LogWarning(
-                    $"Animator에 Bool 파라미터 '{bossPreviewAnimationBool}'가 없어 보스 연출 유지 기능을 사용할 수 없습니다.",
-                    this);
-                return false;
+                bool hasBoolParameter = false;
+                foreach (AnimatorControllerParameter parameter in bossAnimator.parameters)
+                {
+                    if (parameter.nameHash != previewBoolHash ||
+                        parameter.type != AnimatorControllerParameterType.Bool)
+                        continue;
+
+                    hasBoolParameter = true;
+                    break;
+                }
+
+                if (!hasBoolParameter)
+                {
+                    Debug.LogWarning(
+                        $"Animator에 Bool 파라미터 '{bossPreviewAnimationBool}'가 없어 보스 연출 유지 기능을 사용할 수 없습니다.",
+                        this);
+                    return false;
+                }
             }
 
             previewAnimatorBoolSnapshot.Clear();
@@ -700,14 +712,17 @@ namespace Chahn._00.Scripts.BattleFeedback
                 int parameterHash = parameter.nameHash;
                 previewAnimatorBoolSnapshot[parameterHash] = bossAnimator.GetBool(parameterHash);
 
-                if (parameterHash == previewBoolHash || IsPreservedPreviewBool(parameter.name))
+                if ((usesPreviewBool && parameterHash == previewBoolHash) ||
+                    IsPreservedPreviewBool(parameter.name))
                     continue;
 
                 // Idle/Walk/다른 공격 Bool을 끄면 Any State가 미리보기 State를 방해할 수 없습니다.
                 bossAnimator.SetBool(parameterHash, false);
             }
 
-            bossAnimator.SetBool(previewBoolHash, true);
+            if (usesPreviewBool)
+                bossAnimator.SetBool(previewBoolHash, true);
+
             previewAnimatorIsolated = true;
             return true;
         }
