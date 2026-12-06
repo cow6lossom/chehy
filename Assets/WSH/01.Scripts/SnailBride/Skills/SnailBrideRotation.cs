@@ -28,6 +28,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         private void Awake()
         {
+            _playerTrm = GameObject.FindWithTag("Player").transform;
             _movement = transform.parent.parent.GetComponentInChildren<SnailBrideMovement>();
             _health = transform.parent.parent.GetComponentInChildren<SnailBrideHealth>();
         }

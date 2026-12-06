@@ -149,6 +149,7 @@ namespace WSH._01.Scripts.SnailBride
         public void SecondPage()
         {
             _secondPage = true;
+            _attacking = false;
         }
 
         public void AllDie()
