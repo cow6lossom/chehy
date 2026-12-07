@@ -15,7 +15,7 @@ public class StabSKill:SkillBase
     public override IEnumerator Excute(SkillContext context)
     {
         //마지막 이동 방향 가져오기 => Heatlh는 player이다.접근해서 가져오기
-        Vector2 direction = context.Heatlh.InputCompo.LastDir;
+        Vector2 direction = context.Heatlh.GetAttackDirection();
 
         //공격 애니매이션 재생
         context.Animation.PlayAttack(direction, 1);

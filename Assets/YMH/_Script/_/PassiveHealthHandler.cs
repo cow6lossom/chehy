@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using Tyu.Scripts.Modules;
@@ -8,7 +9,8 @@ public class PassiveHealthHandler : MonoBehaviour
 
     [SerializeField] private HealthModule healthModule;
 
-    private readonly Dictionary<PassiveBase, float> parryHealCooldowns = new Dictionary<PassiveBase, float>();
+    private readonly Dictionary<PassiveBase, float> parryHealCooldowns =
+        new Dictionary<PassiveBase, float>();
 
     private bool HasCondition(PassiveBase passive, PassiveEffectData effect, ActivationConditions condition)
     {
@@ -29,27 +31,24 @@ public class PassiveHealthHandler : MonoBehaviour
 
         foreach (PassiveBase passive in passives)
         {
-            if (passive == null || passive.Data == null)
+            if (passive == null || passive.Data == null || passive.Data.Effects == null)
                 continue;
 
-            ApplyBeingHitEffects(passive, damage);
+            foreach (PassiveEffectData effect in passive.Data.Effects)
+            {
+                if (!HasCondition(passive, effect, ActivationConditions.OnBeingHit))
+                    continue;
+
+                ApplyBeingHitEffect(passive, effect, damage);
+            }
         }
     }
 
-    private void ApplyBeingHitEffects(PassiveBase passive, float damage)
+    private void ApplyBeingHitEffect(PassiveBase passive, PassiveEffectData effect, float damage)
     {
-        if (passive.Data.Effects == null)
-            return;
-
-        foreach (PassiveEffectData effect in passive.Data.Effects)
+        switch (effect.EffectType)
         {
-            if (!HasCondition(passive, effect, ActivationConditions.OnBeingHit))
-                continue;
-
-            switch (effect.EffectType)
-            {
-                // 피격 시 발동하는 효과는 효과 종류와 실제 피해 처리 위치를 확인한 뒤 추가
-            }
+            // 피격 시 효과는 실제 효과별 처리 방식 확인 후 추가
         }
     }
 
@@ -64,36 +63,33 @@ public class PassiveHealthHandler : MonoBehaviour
 
         foreach (PassiveBase passive in passives)
         {
-            if (passive == null || passive.Data == null)
+            if (passive == null || passive.Data == null || passive.Data.Effects == null)
                 continue;
 
-            ApplyHealthLostEffects(passive, amount, durationHandler);
+            foreach (PassiveEffectData effect in passive.Data.Effects)
+            {
+                if (!HasCondition(passive, effect, ActivationConditions.OnHealthLost))
+                    continue;
+
+                ApplyHealthLostEffect(passive, effect, amount, durationHandler);
+            }
         }
     }
 
-    private void ApplyHealthLostEffects(PassiveBase passive, float amount, PassiveDurationHandler durationHandler)
+    private void ApplyHealthLostEffect(PassiveBase passive, PassiveEffectData effect, float amount, PassiveDurationHandler durationHandler)
     {
-        if (passive.Data.Effects == null || durationHandler == null)
-            return;
-
-        foreach (PassiveEffectData effect in passive.Data.Effects)
+        switch (effect.EffectType)
         {
-            if (!HasCondition(passive, effect, ActivationConditions.OnHealthLost))
-                continue;
-
-            switch (effect.EffectType)
-            {
-                case PassiveEffectType.DamageDealtIncrease:
-                    float increase = effect.GetValue(passive.Level) / 100f;
-                    durationHandler.ActivateDamageDealtIncrease(increase, effect.Duration);
-                    break;
-            }
+            case PassiveEffectType.DamageDealtIncrease:
+                float increase = effect.GetValue(passive.Level) / 100f;
+                durationHandler.ActivateDamageDealtIncrease(increase, effect.Duration);
+                break;
         }
     }
 
     #endregion
 
-    #region 패링 회복 - 양생
+    #region 패링 회복
 
     public void HandleParry(IReadOnlyList<PassiveBase> passives)
     {
@@ -102,59 +98,53 @@ public class PassiveHealthHandler : MonoBehaviour
 
         foreach (PassiveBase passive in passives)
         {
-            if (passive == null || passive.Data == null)
+            if (passive == null || passive.Data == null || passive.Data.Effects == null)
                 continue;
 
-            ApplyParryEffects(passive);
+            foreach (PassiveEffectData effect in passive.Data.Effects)
+            {
+                if (!HasCondition(passive, effect, ActivationConditions.OnParry))
+                    continue;
+
+                ApplyParryEffect(passive, effect);
+            }
         }
     }
 
-    private void ApplyParryEffects(PassiveBase passive)
+    private void ApplyParryEffect(PassiveBase passive, PassiveEffectData effect)
     {
-        if (passive.Data.Effects == null || healthModule == null)
+        if (healthModule == null || effect.EffectType != PassiveEffectType.Heal)
             return;
 
-        foreach (PassiveEffectData effect in passive.Data.Effects)
+        if (parryHealCooldowns.TryGetValue(passive, out float nextAvailableTime))
         {
-            if (!HasCondition(passive, effect, ActivationConditions.OnParry))
-                continue;
-
-            if (effect.EffectType != PassiveEffectType.Heal)
-                continue;
-
-            if (parryHealCooldowns.TryGetValue(passive, out float nextAvailableTime))
-            {
-                if (Time.time < nextAvailableTime)
-                    continue;
-            }
-
-            float healAmount = effect.GetValue(passive.Level);
-
-            if (healAmount <= 0)
-                continue;
-
-            healthModule.HealHp(healAmount);
-
-            float cooldown = effect.Cooldown > 0 ? effect.Cooldown : 5f;
-            parryHealCooldowns[passive] = Time.time + cooldown;
+            if (Time.time < nextAvailableTime)
+                return;
         }
+
+        float healAmount = effect.GetValue(passive.Level);
+
+        if (healAmount <= 0)
+            return;
+
+        healthModule.HealHp(healAmount);
+
+        float cooldown = effect.Cooldown > 0 ? effect.Cooldown : 5f;
+        parryHealCooldowns[passive] = Time.time + cooldown;
     }
 
     #endregion
 
-    #region 촉발 - 체력 관련 패시브
+    #region 촉발 - 체력 관련 효과
 
-    public void HandleTriggerHealthPassives(IReadOnlyList<PassiveBase> passives, PassiveBase triggerPassive, float damage, PassiveDurationHandler durationHandler)
+    public void HandleTriggeredHealthEffects(IReadOnlyList<PassiveBase> passives, PassiveBase triggerPassive, PassiveDurationHandler durationHandler)
     {
         if (passives == null)
             return;
 
         foreach (PassiveBase passive in passives)
         {
-            if (passive == null || passive.Data == null || passive == triggerPassive)
-                continue;
-
-            if (passive.Data.Effects == null)
+            if (passive == null || passive.Data == null || passive.Data.Effects == null || passive == triggerPassive)
                 continue;
 
             foreach (PassiveEffectData effect in passive.Data.Effects)
@@ -162,50 +152,42 @@ public class PassiveHealthHandler : MonoBehaviour
                 if (effect == null)
                     continue;
 
-                switch (effect.GetActivationCondition(passive.Data.ActivationCondition))
-                {
-                    case ActivationConditions.OnBeingHit:
-                        ApplyTriggeredBeingHitEffect(passive, effect, damage);
-                        break;
-
-                    case ActivationConditions.OnHealthLost:
-                        ApplyTriggeredHealthLostEffect(passive, effect, damage, durationHandler);
-                        break;
-
-                    case ActivationConditions.OnParry:
-                        ApplyTriggeredParryEffect(passive, effect);
-                        break;
-                }
+                ApplyTriggeredHealthEffect(passive, effect, durationHandler);
             }
         }
     }
 
-    private void ApplyTriggeredBeingHitEffect(PassiveBase passive, PassiveEffectData effect, float damage)
+    private void ApplyTriggeredHealthEffect(PassiveBase passive, PassiveEffectData effect, PassiveDurationHandler durationHandler)
     {
-        if (effect.EffectType != PassiveEffectType.Heal)
-            return;
+        switch (effect.EffectType)
+        {
+            case PassiveEffectType.Heal:
+                if (healthModule == null)
+                    return;
 
-        // 피격 조건의 회복 효과가 확정되면 이곳에 처리 추가
+                float healAmount = effect.GetValue(passive.Level);
+
+                if (healAmount > 0)
+                    healthModule.HealHp(healAmount);
+                break;
+
+            case PassiveEffectType.DamageDealtIncrease:
+                if (durationHandler == null)
+                    return;
+
+                float increase = effect.GetValue(passive.Level) / 100f;
+                durationHandler.ActivateDamageDealtIncrease(increase, effect.Duration);
+                break;
+        }
     }
 
-    private void ApplyTriggeredHealthLostEffect(PassiveBase passive, PassiveEffectData effect, float amount, PassiveDurationHandler durationHandler)
+    #endregion
+
+    #region 기존 호출 호환
+
+    public void HandleTriggerHealthPassives(IReadOnlyList<PassiveBase> passives, PassiveBase triggerPassive, float damage, PassiveDurationHandler durationHandler)
     {
-        if (durationHandler == null)
-            return;
-
-        if (effect.EffectType != PassiveEffectType.DamageDealtIncrease)
-            return;
-
-        float increase = effect.GetValue(passive.Level) / 100f;
-        durationHandler.ActivateDamageDealtIncrease(increase, effect.Duration);
-    }
-
-    private void ApplyTriggeredParryEffect(PassiveBase passive, PassiveEffectData effect)
-    {
-        if (healthModule == null || effect.EffectType != PassiveEffectType.Heal)
-            return;
-
-        ApplyParryEffects(passive);
+        HandleTriggeredHealthEffects(passives, triggerPassive, durationHandler);
     }
 
     #endregion
@@ -222,3 +204,4 @@ public class PassiveHealthHandler : MonoBehaviour
 
     #endregion
 }
+        

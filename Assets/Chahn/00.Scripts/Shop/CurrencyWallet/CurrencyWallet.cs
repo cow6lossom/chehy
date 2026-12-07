@@ -13,13 +13,19 @@ public class CurrencyWallet : MonoBehaviour //보유하고 있는 엽전과 엽�
     private void Awake()
     {
         CurrentCoins = startingCoins;
+        PassiveEvents.RaiseCoinCheck(CurrentCoins);
     }
     
     public void Add(int amount)
     {
         if (amount <= 0) return;
+
+        amount = PassiveEvents.RaiseCalculateCoinReward(amount);
+
+        PassiveEvents.RaiseCoinReward(amount);
         CurrentCoins += amount;
         OnCoinChanged?.Invoke(CurrentCoins);
+        PassiveEvents.RaiseCoinCheck(CurrentCoins);
     }
     
 
@@ -32,9 +38,10 @@ public class CurrencyWallet : MonoBehaviour //보유하고 있는 엽전과 엽�
         }
 
         if (CurrentCoins < price) return false;
-        
+
         CurrentCoins -= price;
         OnCoinChanged?.Invoke(CurrentCoins);
+        PassiveEvents.RaiseCoinCheck(CurrentCoins);
         return true;
     }
 
@@ -45,5 +52,6 @@ public class CurrencyWallet : MonoBehaviour //보유하고 있는 엽전과 엽�
 
         CurrentCoins /= 2;
         OnCoinChanged?.Invoke(CurrentCoins);
+        PassiveEvents.RaiseCoinCheck(CurrentCoins);
     }
 }

@@ -13,10 +13,10 @@ public class ThrowSkill : SkillBase
 
     public override IEnumerator Excute(SkillContext context)
     {
-        Vector2 direction = context.Heatlh.InputCompo.LastDir.normalized;
+        Vector2 direction = context.Heatlh.GetAttackDirection();
         //플레이어의 이전 방향을 받아와서 투사체의 방향에 할당하기 위한 변수
 
-        if(direction == Vector2.zero)
+        if (direction == Vector2.zero)
             direction = Vector2.down;
         //이전 벡터가 없다면 기본값으로 vector2.down = (0,-1)할당하기
 
