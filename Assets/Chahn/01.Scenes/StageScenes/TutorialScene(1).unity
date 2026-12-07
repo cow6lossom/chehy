@@ -167,9 +167,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4080581792316066076, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7511652303286884439, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7616798537709487030, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_Name
       value: "PlaySystem(\uAC01 \uC52C \uB9C8\uB2E4 \uAC00\uC9C0\uACE0 \uC788\uB294)"
+      objectReference: {fileID: 0}
+    - target: {fileID: 8180008081676239772, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

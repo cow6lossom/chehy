@@ -79,8 +79,6 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         
         private void DeathEvent()
         {
-            GameSession.Instance.CurrencyWallet.Add(3);
-            shopFlowController.HandleBossDefeated();
             stage.Execute();
         }
 
