@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Chahn._00.Scripts.SnailBride;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 using WSH._01.Scripts.SnailBride.Skills;
@@ -10,7 +11,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     public class Bachelor : MonoBehaviour
     {
         [SerializeField] private SnailBrideListSO _list;
-        [SerializeField] private SnailBrideAnimation _animCompo;
+        [SerializeField] private BachelorAnimation _animation;
         [SerializeField] private SnailBrideHandActive _handActive;
 
         [Header("Compo")]
@@ -28,6 +29,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _isLive;
         [SerializeField] private bool _threeAttack;
+        private bool _initialized;
         
         [SerializeField] private LayerMask _whatIsPlayer;
 
@@ -39,10 +41,9 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _normalAttack = GetComponentInChildren<BachelorNormalAttack>();
             _withLive = GetComponentInChildren<BachelorWithLive>();
 
-            _animCompo = transform.parent.parent.GetComponentInChildren<SnailBrideAnimation>();
+            _animation = GetComponent<BachelorAnimation>();
             
             SetValue();
-            _movement.Initialize(2.4f);
         }
 
         private void OnEnable()
@@ -54,8 +55,22 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _health.OnDeath += Dead;
         }
 
+        public void Initialize(Transform playerTransform)
+        {
+            if (_initialized || playerTransform == null)
+                return;
+
+            _movement.Initialize(playerTransform, 2.4f);
+            _withLive.SetPlayer(playerTransform);
+            _animation.SetMoving(true);
+            _initialized = true;
+        }
+
         private void Update()
         {
+            if (!_initialized)
+                return;
+
             ThreeAttacking();
             
             if (_attacking && _isLive)
@@ -99,6 +114,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _attacking = true;
             _threeAttack = true;
             AllCoroutineCancel();
+            _animation.SetMoving(true);
             _movement.StartMove();
             StartCoroutine(ThreeSkillCoroutine());
         }
@@ -134,10 +150,9 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         {
             _isLive = false;
             _attacking = false;
-            StopCoroutine(OneSkill());
-            StopCoroutine(TwoSkill());
-            StopCoroutine(ThreeSkillCoroutine());
+            StopAllCoroutines();
             AllCoroutineCancel();
+            _animation.PlayDeath();
             StartCoroutine(Disappear());
         }
         

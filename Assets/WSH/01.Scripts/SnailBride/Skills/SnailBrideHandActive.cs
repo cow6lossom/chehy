@@ -23,9 +23,9 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         [SerializeField] private LayerMask _whatIsPlayer;
 
-        private void Awake()
+        public void SetPlayer(Transform playerTransform)
         {
-            _playerTrm = GameObject.FindWithTag("Player").transform;
+            _playerTrm = playerTransform;
         }
 
         public void GetBachelor(Bachelor.Bachelor target)

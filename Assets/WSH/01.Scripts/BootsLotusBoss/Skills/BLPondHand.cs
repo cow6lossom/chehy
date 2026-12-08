@@ -8,7 +8,7 @@ public class BLPondHand : MonoBehaviour
     [Header("StatSO")]
     [SerializeField] private BLBossStatDataSO blBossStat;
     
-    [SerializeField] private Transform _player;
+    private Transform _player;
     
     [Header("Stat")]
     [SerializeField] private float _damage; // 공격력
@@ -24,6 +24,13 @@ public class BLPondHand : MonoBehaviour
     
     [SerializeField] private LayerMask _whatIsPlayer;
     
+    private Coroutine _passiveRoutine;
+    
+    public void SetPlayer(Transform player)
+    {
+        _player = player;
+    }
+    
     void SettingValue()
     {
         _damage = blBossStat.Damage;
@@ -37,7 +44,7 @@ public class BLPondHand : MonoBehaviour
     {
         if ((_lastPassiveTime + _coolPassiveTime < Time.time) && !_passiving)
         {
-            StartCoroutine(NoticeTime());
+            _passiveRoutine = StartCoroutine(NoticeTime());
         }
     }
 
@@ -62,8 +69,12 @@ public class BLPondHand : MonoBehaviour
         Debug.Log(2);
         transform.position = _player.position;
         yield return new WaitForSeconds(_noticeTime);
+
+        Attack();
+        
         _lastPassiveTime = Time.time;
         _passiving = false;
+        _passiveRoutine = null;
     }
 
     public void GetBossStat(BLBossStatDataSO blBossStat)
@@ -74,7 +85,11 @@ public class BLPondHand : MonoBehaviour
 
     public void Dead()
     {
-        StopCoroutine(NoticeTime());
+        if (_passiveRoutine == null) return;
+        
+        StopCoroutine(_passiveRoutine);
+        _passiving = false;
+        _passiveRoutine = null;
     }
     
     private void OnDrawGizmos()

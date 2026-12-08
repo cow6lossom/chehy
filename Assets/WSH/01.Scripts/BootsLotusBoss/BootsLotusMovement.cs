@@ -19,11 +19,14 @@ public class BootsLotusMovement : MonoBehaviour
 
     public void BossEnter(Transform bossTrm)
     {
+        _animation.Enter();
         Tween.Position(bossTrm, new Vector3(bossTrm.position.x, -5, bossTrm.position.z), 2f, ease: Ease.InOutBack);
     }
 
     public void BossExit(Transform bossTrm, Vector3 pos)
     {
+        _animation.Out();
+        
         bossTrm.position = pos;
         Tween.Position(bossTrm, new Vector3(pos.x, 0, pos.z), 1f);
     }
