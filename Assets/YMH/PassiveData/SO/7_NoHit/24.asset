@@ -20,26 +20,32 @@ MonoBehaviour:
   ActivationCondition: 0
   Effects:
   - EffectName: 
-    EffectType: 8
-    Level1Value: 30
-    Level2Value: 48
+    EffectType: 9
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
+    Level1Value: 60
+    Level2Value: 60
     Level3Value: 60
     BaseValue: 0
     MaxValue: 0
     Duration: 0
+    Cooldown: 0
     Range: {x: 0, y: 0}
   - EffectName: 
     EffectType: 8
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
     Level1Value: 30
     Level2Value: 48
     Level3Value: 60
     BaseValue: 0
     MaxValue: 0
     Duration: 0
+    Cooldown: 0
     Range: {x: 0, y: 0}
   levelUpDescription:
-  - 
-  - 
-  - 
+  - "\uBC1B\uB294 \uD53C\uD574\uAC00 60% \uC99D\uAC00\uD55C\uB2E4. \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 30% \uC99D\uAC00\uD55C\uB2E4."
+  - "\uBC1B\uB294 \uD53C\uD574\uAC00 60% \uC99D\uAC00\uD55C\uB2E4. \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 48% \uC99D\uAC00\uD55C\uB2E4."
+  - "\uBC1B\uB294 \uD53C\uD574\uAC00 60% \uC99D\uAC00\uD55C\uB2E4. \uC801\uC5D0\uAC8C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 60% \uC99D\uAC00\uD55C\uB2E4."
   Duration: 0
   Range: 0

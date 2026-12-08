@@ -18,6 +18,10 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private SnailBrideHandActive _handActive;
         [SerializeField] private SnailBrideRoll _roll;
         [SerializeField] private SnailBrideRotation _rotation;
+        [SerializeField] private SnailBrideAnimation _animation;
+
+        [Header("Animation")]
+        [SerializeField, Min(0f)] private float _phaseTransitionDuration = 0.7f;
 
         [Header("OneSkill")] // 손짓
         [SerializeField] private float _oneAttackCoolTime;
@@ -35,18 +39,28 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _isLive;
         [SerializeField] private bool _allDie;
+        private bool _initialized;
 
         private void Awake()
         {
             _handActive = GetComponentInChildren<SnailBrideHandActive>();
             _roll = GetComponentInChildren<SnailBrideRoll>();
             _rotation = GetComponentInChildren<SnailBrideRotation>();
+            _animation = GetComponentInParent<SnailBrideAnimation>();
 
             _isLive = true;
         }
 
+        private void Start()
+        {
+            _animation.Idle();
+        }
+
         private void Update()
         {
+            if (!_initialized)
+                return;
+
             if (_attacking && _isLive)
                 return;
             
@@ -111,28 +125,48 @@ namespace WSH._01.Scripts.SnailBride
             }
 
             _bachelor = _bachelorTarget.transform.GetChild(randValue).GetComponent<Bachelor.Bachelor>();
+            _animation.OneSkill();
             _bachelor.ThreeSkill();
             _handActive.GetBachelor(_bachelor);
             _oneCurrentAttackTime = _oneAttackCoolTime;
             yield return new WaitForSeconds(_handActive.readyTime * 2 + _handActive.recoveryTime);
+            _animation.Idle();
             _attacking = false;
         }
 
         IEnumerator TwoSkill() // 구르기
         {
             _attacking = true;
+            _animation.TwoSkill();
             _roll.Attack();
             _twoCurrentAttackTime = _twoAttackCoolTime;
             yield return new WaitForSeconds(_roll.readyTime * 3 + _roll.recoveryTime + 5);
+            _animation.FiveSkill();
             _attacking = false;
         }
         
         IEnumerator ThreeSkill() // 회전
         {
+            _animation.ThreeSkill();
             _rotation.StartAttack();
             _attacking = true;
             _threeCurrentAttackTime = _threeAttackCoolTime;
-            yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoverlyTime);
+            yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoveryTime);
+            _animation.FiveSkill();
+            _attacking = false;
+        }
+
+        private IEnumerator SecondPageTransition()
+        {
+            _secondPage = true;
+            _attacking = true;
+
+            _animation.SetSecondPhase(true);
+            _animation.FourSkill();
+
+            yield return new WaitForSeconds(_phaseTransitionDuration);
+
+            _animation.FiveSkill();
             _attacking = false;
         }
 
@@ -140,15 +174,17 @@ namespace WSH._01.Scripts.SnailBride
         {
             _isLive = false;
             _attacking = false;
-            
-            StopCoroutine(TwoSkill());
-            StopCoroutine(ThreeSkill());
+
+            StopAllCoroutines();
             _roll.Dead();
         }
 
         public void SecondPage()
         {
-            _secondPage = true;
+            if (_secondPage)
+                return;
+
+            StartCoroutine(SecondPageTransition());
         }
 
         public void AllDie()
@@ -169,6 +205,17 @@ namespace WSH._01.Scripts.SnailBride
             _oneCurrentAttackTime = _oneAttackCoolTime;
             _twoCurrentAttackTime = _twoAttackCoolTime;
             _threeCurrentAttackTime = _threeAttackCoolTime;
+        }
+
+        public void Initialize(Transform playerTransform)
+        {
+            if (_initialized || playerTransform == null)
+                return;
+
+            _handActive.SetPlayer(playerTransform);
+            _roll.SetPlayer(playerTransform);
+            _rotation.SetPlayer(playerTransform);
+            _initialized = true;
         }
     }
 }

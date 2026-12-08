@@ -31,20 +31,7 @@ namespace Chahn._00.Scripts.Shop
             stage.GameWinHandler -= HandleBossDefeated;
             stage.OnNextStage -= HandleNextRoomEntered;
         }
-
-        private void OnEnable()
-        {
-
-            if (playerInput != null && interactModule != null)
-                playerInput.OnlnteractPressed += interactModule.TryInteract;
-        }
-
-        private void OnDisable()
-        {
-
-            if (playerInput != null && interactModule != null)
-                playerInput.OnlnteractPressed -= interactModule.TryInteract;
-        }
+        
         
         public void HandleBossDefeated() //보스 사망 연출과 보상 처리가 끝난 순간 hopFlowController.HandleBossDefeated()를 호출
         {

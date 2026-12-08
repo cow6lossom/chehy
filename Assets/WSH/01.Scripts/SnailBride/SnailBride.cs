@@ -3,9 +3,10 @@ using WSH._01.Scripts.SO;
 
 namespace WSH._01.Scripts.SnailBride
 {
-    public class SnailBride : MonoBehaviour
+    public class SnailBride : MonoBehaviour, IPlayerTransformReceiver
     {
         [SerializeField] private SnailBrideListSO _skillListSO;
+        [SerializeField] private Transform _playerTrm;
         
         [SerializeField] private SnailBrideSkill _skills;
         [SerializeField] private SnailBrideMovement _movement;
@@ -14,6 +15,7 @@ namespace WSH._01.Scripts.SnailBride
         
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _allDie;
+        private bool _initialized;
         
         [Header("Bachelor")]
         
@@ -30,12 +32,37 @@ namespace WSH._01.Scripts.SnailBride
             _animation = GetComponent<SnailBrideAnimation>();
             
             _skills.SetValue(_skillListSO);
-            _movement.Initialize(_skillListSO.Speed);
             _health.GetStat(_skillListSO.MaxHealth);
+        }
+
+        public void Initialize(Transform playerTransform)
+        {
+            if (_initialized || playerTransform == null)
+                return;
+
+            _playerTrm = playerTransform;
+            _skills.Initialize(playerTransform);
+            _movement.Initialize(_skillListSO.Speed);
+
+            foreach (Bachelor.Bachelor bachelor in
+                     GetComponentsInChildren<Bachelor.Bachelor>(true))
+            {
+                bachelor.Initialize(playerTransform);
+            }
+
+            _initialized = true;
         }
         
         private void Update()
         {
+            if (!_initialized)
+                return;
+
+            _movement.SetMoveDir(_playerTrm.position - transform.position);
+            
+            if (_secondPage)
+                return;
+            
             if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
             {
                 AllDieBachelor();

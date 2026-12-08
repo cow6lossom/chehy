@@ -20,15 +20,29 @@ MonoBehaviour:
   ActivationCondition: 0
   Effects:
   - EffectName: "\uC2A4\uB310\uAC10"
-    EffectType: 1
+    EffectType: 2
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
     Level1Value: 20
     Level2Value: 20
     Level3Value: 20
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 0
+    Cooldown: 0
+    Range: {x: 0, y: 0}
   - EffectName: "\uAE30\uACF5\uC99D"
-    EffectType: 0
+    EffectType: 1
+    UseOwnActivationCondition: 0
+    ActivationCondition: 0
     Level1Value: 15
     Level2Value: 20
     Level3Value: 25
+    BaseValue: 0
+    MaxValue: 0
+    Duration: 0
+    Cooldown: 0
+    Range: {x: 0, y: 0}
   levelUpDescription:
   - "\uC2A4\uD0AC\uC758 \uD53C\uD574\uAC00 20% \uAC10\uC18C\uD558\uB294 \uB300\uC2E0 \uAE30\uBCF8 \uACF5\uACA9\uC758 \uD53C\uD574\uAC00 15% \uC99D\uAC00\uD55C\uB2E4"
   - "\uC2A4\uD0AC\uC758 \uD53C\uD574\uAC00 20% \uAC10\uC18C\uD558\uB294 \uB300\uC2E0 \uAE30\uBCF8 \uACF5\uACA9\uC758 \uD53C\uD574\uAC00 20% \uC99D\uAC00\uD55C\uB2E4"
