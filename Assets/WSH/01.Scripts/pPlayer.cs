@@ -1,7 +1,6 @@
-using System;
-using System.Numerics;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using WSH._01.Scripts.Tutorial;
 using Vector2 = UnityEngine.Vector2;
 
 public class pPlayer : MonoBehaviour
