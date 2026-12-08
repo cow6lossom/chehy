@@ -21,6 +21,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private Stage stage;
         [SerializeField] private RedbeanMouseHairpin hairpin;
         [SerializeField] private FlowerHairpin flowerHairpin;
+        [SerializeField] private ItemInteractable itemPrefab;
 
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
@@ -31,6 +32,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public bool hasLotusDealTime { get; private set; }
         public event Action OnChaseEnter;
         private bool isInitialized;
+        
+        private ItemHandler playerItemHandler;
         
         public override void Initialize(Transform playerTrm)
         {
@@ -70,6 +73,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             Debug.Log(3);
             healthMd.OnDeath += DeathEvent;
             renderMd.ChangeAnimBool(Animator.StringToHash("Initialized"),true);
+            
+            playerItemHandler = playerTrm.GetComponentInChildren<ItemHandler>(true);
         }
 
         [ContextMenu("GetDamage")]
@@ -79,6 +84,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         
         private void DeathEvent()
         {
+            DropItem();
             stage.Execute();
         }
 
@@ -122,6 +128,15 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             OnChaseEnter?.Invoke();
             return OnChaseEnter != null;
+        }
+        
+        public void DropItem()
+        {
+            if (itemPrefab == null || playerItemHandler == null) return;
+       
+            ItemInteractable droppedItem = Instantiate(itemPrefab, transform.position, Quaternion.identity);
+       
+            droppedItem.Initialize(playerItemHandler);
         }
 
     }

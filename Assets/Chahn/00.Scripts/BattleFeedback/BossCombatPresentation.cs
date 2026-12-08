@@ -122,6 +122,10 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Min(0f)] private float damagedShakeDuration = 0.20f;
         [SerializeField, Range(0f, 0.2f)] private float attackHitStop = 0.035f;
         [SerializeField, Range(0f, 0.2f)] private float damagedHitStop = 0.075f;
+        [Tooltip("플레이어가 피격될 때 캐릭터 모양을 잠깐 흰색으로 표시합니다.")]
+        [SerializeField] private bool enablePlayerDamageFlash = true;
+        [SerializeField] private Color playerDamageFlashColor = Color.white;
+        [SerializeField, Min(0.01f)] private float playerDamageFlashDuration = 0.1f;
 
         [Header("VFX")]
         [Tooltip("플레이어 공격 시 Slash Inner/Outer Color를 사용하는 베기 궤적과 파편을 표시합니다.")]
@@ -168,6 +172,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         private Material characterShadowMaterial;
         private SpriteRenderer playerShadowRenderer;
         private SpriteRenderer bossShadowRenderer;
+        private SpriteRenderer playerDamageFlashRenderer;
+        private Coroutine playerDamageFlashRoutine;
         private int combatantSortingLayerId;
 
         private void Awake()
@@ -222,6 +228,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
 
             bossHealth = ResolveBossHealth();
+            CreatePlayerDamageFlash();
             CreateCharacterShadows();
             approachCameraOffset = transform.position - player.transform.position;
             approachCameraOffset.z = cameraZ;
@@ -245,6 +252,7 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             UpdateCombatantSorting();
             UpdateCharacterShadows();
+            UpdatePlayerDamageFlashRenderer();
 
             float unscaledDelta = Time.unscaledDeltaTime;
             if (unscaledDelta <= 0f)
@@ -470,6 +478,92 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             playerShadowRenderer = null;
             bossShadowRenderer = null;
+        }
+
+        private void CreatePlayerDamageFlash()
+        {
+            ClearPlayerDamageFlash();
+
+            if (!enablePlayerDamageFlash ||
+                playerFramingRenderer is not SpriteRenderer sourceRenderer ||
+                characterShadowMaterial == null)
+            {
+                return;
+            }
+
+            GameObject flashObject = new("Player Damage Flash");
+            playerDamageFlashRenderer = flashObject.AddComponent<SpriteRenderer>();
+            playerDamageFlashRenderer.sharedMaterial = characterShadowMaterial;
+            playerDamageFlashRenderer.enabled = false;
+            UpdatePlayerDamageFlashRenderer();
+        }
+
+        private void UpdatePlayerDamageFlashRenderer()
+        {
+            if (playerDamageFlashRenderer == null ||
+                playerFramingRenderer is not SpriteRenderer sourceRenderer)
+            {
+                return;
+            }
+
+            playerDamageFlashRenderer.sprite = sourceRenderer.sprite;
+            playerDamageFlashRenderer.color = playerDamageFlashColor;
+            playerDamageFlashRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
+            playerDamageFlashRenderer.sortingOrder = sourceRenderer.sortingOrder + 1;
+            playerDamageFlashRenderer.maskInteraction = sourceRenderer.maskInteraction;
+            playerDamageFlashRenderer.flipX = sourceRenderer.flipX;
+            playerDamageFlashRenderer.flipY = sourceRenderer.flipY;
+            playerDamageFlashRenderer.drawMode = sourceRenderer.drawMode;
+            playerDamageFlashRenderer.size = sourceRenderer.size;
+            playerDamageFlashRenderer.spriteSortPoint = sourceRenderer.spriteSortPoint;
+
+            Transform sourceTransform = sourceRenderer.transform;
+            playerDamageFlashRenderer.transform.SetPositionAndRotation(
+                sourceTransform.position, sourceTransform.rotation);
+            playerDamageFlashRenderer.transform.localScale = sourceTransform.lossyScale;
+
+            shadowPropertyBlock.Clear();
+            shadowPropertyBlock.SetFloat(ShadowPivotYId,
+                sourceRenderer.sprite != null ? sourceRenderer.sprite.bounds.min.y : 0f);
+            shadowPropertyBlock.SetFloat(ShadowProjectionScaleId, 1f);
+            shadowPropertyBlock.SetFloat(ShadowProjectionSkewId, 0f);
+            playerDamageFlashRenderer.SetPropertyBlock(shadowPropertyBlock);
+        }
+
+        private void PlayPlayerDamageFlash()
+        {
+            if (!enablePlayerDamageFlash || playerDamageFlashRenderer == null)
+                return;
+
+            if (playerDamageFlashRoutine != null)
+                StopCoroutine(playerDamageFlashRoutine);
+
+            playerDamageFlashRoutine = StartCoroutine(PlayerDamageFlashRoutine());
+        }
+
+        private IEnumerator PlayerDamageFlashRoutine()
+        {
+            UpdatePlayerDamageFlashRenderer();
+            playerDamageFlashRenderer.enabled = true;
+            yield return new WaitForSecondsRealtime(playerDamageFlashDuration);
+
+            if (playerDamageFlashRenderer != null)
+                playerDamageFlashRenderer.enabled = false;
+            playerDamageFlashRoutine = null;
+        }
+
+        private void ClearPlayerDamageFlash()
+        {
+            if (playerDamageFlashRoutine != null)
+            {
+                StopCoroutine(playerDamageFlashRoutine);
+                playerDamageFlashRoutine = null;
+            }
+
+            DestroyRuntimeObject(playerDamageFlashRenderer != null
+                ? playerDamageFlashRenderer.gameObject
+                : null);
+            playerDamageFlashRenderer = null;
         }
 
         private static void DestroyRuntimeObject(Object target)
@@ -969,11 +1063,16 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void HandlePlayerDamaged()
         {
-            if (player == null || !TryGetBossCenter(out Vector2 bossCenter))
+            if (player == null)
                 return;
 
-            Vector2 direction = ((Vector2)player.transform.position - bossCenter).normalized;
+            PlayPlayerDamageFlash();
             AddShake(damagedShakeStrength, damagedShakeDuration);
+
+            Vector2 direction = Vector2.up;
+            if (TryGetBossCenter(out Vector2 bossCenter))
+                direction = ((Vector2)player.transform.position - bossCenter).normalized;
+
             if (enablePlayerDamagedSparkVfx)
                 EmitSparks(player.transform.position, direction, 22,
                     new Color(0.72f, 0.01f, 0.02f, 1f), 5.5f);
@@ -1160,6 +1259,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             RestoreBossPreviewAnimatorBools();
             EnableCombatants();
             ClearCharacterShadows();
+            ClearPlayerDamageFlash();
 
             Unsubscribe();
 
@@ -1176,6 +1276,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         {
             Unsubscribe();
             ClearCharacterShadows();
+            ClearPlayerDamageFlash();
             if (effectMaterial != null)
                 Destroy(effectMaterial);
             if (characterShadowMaterial != null)

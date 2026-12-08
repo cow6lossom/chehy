@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7996205819533631547}
   - component: {fileID: 3634950258623808227}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (6)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -79,7 +79,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2470013048432816705}
   - component: {fileID: 147440949637406199}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorders
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -142,7 +142,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8668546767918735273}
   - component: {fileID: 7909401638437883655}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -211,7 +211,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3672837295715203222}
   - component: {fileID: 6107072333005092181}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (11)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -280,7 +280,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4774154397003275771}
   - component: {fileID: 5489617336270173630}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -349,7 +349,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3395401154129020585}
   - component: {fileID: 6812596480983924815}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (8)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -418,7 +418,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1424772228150147333}
   - component: {fileID: 3135719123790395705}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (9)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -487,7 +487,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6959760083475642070}
   - component: {fileID: 1009438279526709184}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (5)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -556,7 +556,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6070543293685955065}
   - component: {fileID: 5805594766682065085}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: visibleAreaCollider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -625,7 +625,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8487722365342480436}
   - component: {fileID: 4146292714532849609}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (10)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -694,7 +694,7 @@ GameObject:
   m_Component:
   - component: {fileID: 938569817681941693}
   - component: {fileID: 7737859085309381443}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -763,7 +763,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9094559684176969295}
   - component: {fileID: 1446512848281907072}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -832,7 +832,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4211786106093544209}
   - component: {fileID: 1832853677221403621}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder (7)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -901,7 +901,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5572510261525263764}
   - component: {fileID: 1605672835229874299}
-  m_Layer: 0
+  m_Layer: 15
   m_Name: BattleFieldBorder
   m_TagString: Untagged
   m_Icon: {fileID: 0}

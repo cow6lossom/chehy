@@ -1,4 +1,4 @@
-using System;
+    using System;
 using Tyu.Scripts;
 using UnityEngine;
 using UnityEngine.Splines;
@@ -13,7 +13,7 @@ public class Player : HealthModule, IDamageable
 {
     public PlayerActionState ActionState { get; private set; }
     //플레이어에서 움직임,공격,대시,스킬 사용 여부를 설정할수있게 PlayerActionState를 갖게해줌
-
+    
     [SerializeField] private float health = 100f;
 
     public Input InputCompo {  get; private set; }
@@ -27,9 +27,12 @@ public class Player : HealthModule, IDamageable
     public PlayerSkill SkillCompo { get; private set; }
 
     public PlayerDash DashCompo { get; private set; }
+    
+    public PlayerItemEffect ItemEffect { get; private set; }
 
     //방어상태인지 확인하는 메서드
     public bool IsGuarding { get; private set; }
+    
 
     private void Awake()
     {
@@ -47,6 +50,8 @@ public class Player : HealthModule, IDamageable
         AnimationCompo = GetComponentInChildren<PlayerAnimation>();
 
         SkillCompo = GetComponentInChildren<PlayerSkill>();
+        
+        ItemEffect = GetComponentInChildren<PlayerItemEffect>();
 
         SkillCompo.Init(this);
 
@@ -55,6 +60,7 @@ public class Player : HealthModule, IDamageable
         DashCompo.Init(MoveCompo, AnimationCompo);
 
         AttackCompo.Init(AnimationCompo);
+        
 
         // 플레이어도 공용 HealthModule 이벤트/체력바를 사용한다.
         if (MaxHp <= 0f)
@@ -72,19 +78,21 @@ public class Player : HealthModule, IDamageable
         InputCompo.OnAttacked += HandleAttack;
         InputCompo.Dashed += HandleDash;
         InputCompo.OnSkillUsed += HandlSkill;
-
+        
+        MoveCompo.SetMoveDir(InputCompo.Dir);
+        
 
         //상호작용 관련 구독
-        //InputCompo.OnlnteractPressed += SkillCompp.InteractPressed;
+        InputCompo.OnlnteractPressed += SkillCompo.InteractPressed;
 
         //주머니에 넣기 구독
-        //InputCompo.OnBagToggled += SkillCompp.BagToggled;
+        InputCompo.OnBagToggled += SkillCompo.BagToggled;
 
         //아이템 사용하기 구독
-        //InputCompo.OnItemUsed += SkillCompp.ItemUsed;
+        InputCompo.OnItemUsed += SkillCompo.ItemUsed;
 
         //아이템 버리기 구독
-        //InputCompo.OnItemThrow += SkillCompp.ItemThrow;
+        InputCompo.OnItemThrow += SkillCompo.ItemThrow;
     }
     public Vector2 GetAttackDirection()
     {
@@ -140,6 +148,9 @@ public class Player : HealthModule, IDamageable
         if (DashCompo.IsDashing) return;
         //여기 패링
 
+        if (ItemEffect != null && 
+            ItemEffect.TryBlockDamage()) return;
+        
         if (IsGuarding)
         {
             damage *= 0.5f;// 방어상태라면 데미지 반으로 줄이기
@@ -164,6 +175,8 @@ public class Player : HealthModule, IDamageable
 
             AnimationCompo.PlayDeath();
 
+            PlayerDeadCountManger.instance.Count();
+            
             // 씬을 유지하는 플레이어이므로 여기서 오브젝트를 파괴하지 않는다.
             // 게임 오버 흐름에서 입력/화면 전환을 담당한다.
             enabled = false;
@@ -201,7 +214,51 @@ public class Player : HealthModule, IDamageable
         InputCompo.OnAttacked -= HandleAttack;
         InputCompo.Dashed -= HandleDash;
         InputCompo.OnSkillUsed -= HandlSkill;
+        
+        InputCompo.OnlnteractPressed -= SkillCompo.InteractPressed;
+        InputCompo.OnBagToggled -= SkillCompo.BagToggled;
+        InputCompo.OnItemUsed -= SkillCompo.ItemUsed;
+        InputCompo.OnItemThrow -= SkillCompo.ItemThrow;
 
-        //PlayerDeadCountManger.instance.Count();
+        MoveCompo.SetMoveDir(Vector2.zero);
+        MoveCompo.StopMove();
+        
+    }
+    
+    public void ResetForRetry()
+    {
+        _currentHp = MaxHp;
+        health = _currentHp;
+
+        ActionState.ResetState();
+        ItemEffect?.ResetEffects();
+
+        MoveCompo.SetMoveDir(Vector2.zero);
+        MoveCompo.StopMove();
+
+        enabled = true;
+    }
+    
+    public void ResetForNewRun()
+    {
+        _currentHp = MaxHp;
+        health = _currentHp;
+
+        SkillCompo.CancelSkill();
+        SkillCompo.ResetForNewRun();
+
+        DashCompo.CancelDash();
+
+        ActionState.ResetState();
+        ItemEffect?.ResetEffects();
+
+        MoveCompo.SetMoveDir(Vector2.zero);
+        MoveCompo.StopMove();
+
+        IsGuarding = false;
+
+        AnimationCompo.ResetAnimation();
+
+        enabled = true;
     }
 }

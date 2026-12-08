@@ -120,4 +120,21 @@ public class PassiveManager : MonoBehaviour
 
         return true;
     }
+    
+    public void ResetPassives()
+    {
+        for (int i = _equippedPassives.Count - 1; i >= 0; i--)
+        {
+            UnequipPassive(_equippedPassives[i]);
+        }
+
+        foreach (PassiveBase passive in _ownedPassives)
+        {
+            if (passive != null)
+                passive.Level = 1;
+        }
+
+        _ownedPassives.Clear();
+        _equippedPassives.Clear();
+    }
 }

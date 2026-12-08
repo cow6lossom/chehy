@@ -32,8 +32,12 @@ namespace WSH._01.Scripts.SnailBride.Skills
         private void Awake()
         {
             _movement = transform.root.GetComponentInChildren<SnailBrideMovement>();
-            _playerTrm = GameObject.FindWithTag("Player").transform;
             _maxDashCount = 3;
+        }
+
+        public void SetPlayer(Transform playerTransform)
+        {
+            _playerTrm = playerTransform;
         }
 
         private void Update()

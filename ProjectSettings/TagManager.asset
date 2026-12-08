@@ -19,8 +19,8 @@ TagManager:
   - Interactable
   - Wall
   - PlayerProjectile
-  - 
-  - 
+  - Boundary
+  - BattleField
   - 
   - 
   - 

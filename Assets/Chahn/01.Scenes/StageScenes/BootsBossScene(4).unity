@@ -711,6 +711,9 @@ MonoBehaviour:
   damagedShakeDuration: 0.18
   attackHitStop: 0.035
   damagedHitStop: 0.07
+  enablePlayerDamageFlash: 1
+  playerDamageFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  playerDamageFlashDuration: 0.1
   enableSlashVfx: 1
   enableBossHitSparkVfx: 0
   enablePlayerDamagedSparkVfx: 1

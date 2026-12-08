@@ -34,6 +34,14 @@ public class PlayerAnimation : MonoBehaviour
 
         _animator.SetFloat("MoveX", lastDirection.x);
         _animator.SetFloat("MoveY", lastDirection.y);
+        
+        _animator.SetFloat(
+            "ActionX",
+            lastDirection.x);
+
+        _animator.SetFloat(
+            "ActionY",
+            lastDirection.y);
     }
 
     //1타,2타 공격에 대한 애니매이션 설정 메서드
@@ -76,8 +84,25 @@ public class PlayerAnimation : MonoBehaviour
 
     private void LateUpdate()
     {
+        bool isMoving = _animator.GetBool("IsMoving");
+
+        if (isMoving)
+        {
+            // 이동 Blend Tree에 좌우 클립이 따로 있으므로 뒤집지 않는다.
+            spriteRenderer.flipX = false;
+            return;
+        }
+        
         var state = _animator.GetCurrentAnimatorStateInfo(0);
 
         spriteRenderer.flipX =  _animator.GetFloat("ActionX") > 0;
+    }
+    
+    public void ResetAnimation()
+    {
+        _animator.Rebind();
+        _animator.Update(0f);
+
+        spriteRenderer.flipX = false;
     }
 }
