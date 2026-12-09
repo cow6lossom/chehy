@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using Tyu.Scripts;
@@ -13,13 +14,17 @@ public class PassiveAttackHandler : MonoBehaviour
         public float EndTime;
     }
 
-    private readonly Dictionary<IDamageable, Dictionary<PassiveBase, TargetDamageEffect>> targetEffects = new Dictionary<IDamageable, Dictionary<PassiveBase, TargetDamageEffect>>();
+    private readonly Dictionary<IDamageable, Dictionary<PassiveBase, TargetDamageEffect>> targetEffects =
+        new Dictionary<IDamageable, Dictionary<PassiveBase, TargetDamageEffect>>();
 
-    private readonly Dictionary<PassiveBase, int> parryCounts = new Dictionary<PassiveBase, int>();
+    private readonly Dictionary<PassiveBase, int> parryCounts =
+        new Dictionary<PassiveBase, int>();
 
-    private readonly Dictionary<PassiveBase, float> triggerCooldowns = new Dictionary<PassiveBase, float>();
+    private readonly Dictionary<PassiveBase, float> triggerCooldowns =
+        new Dictionary<PassiveBase, float>();
 
-    private readonly Dictionary<PassiveBase, float> growingFixedDamages = new Dictionary<PassiveBase, float>();
+    private readonly Dictionary<PassiveBase, float> growingFixedDamages =
+        new Dictionary<PassiveBase, float>();
 
     public event Action<PassiveBase, IDamageable> OnTriggerAllPassivesRequested;
 
@@ -40,9 +45,6 @@ public class PassiveAttackHandler : MonoBehaviour
                 invalidPassives.Add(passive);
                 continue;
             }
-
-            if (passive.Data.Effects == null)
-                continue;
 
             foreach (PassiveEffectData effect in passive.Data.Effects)
             {
@@ -88,23 +90,6 @@ public class PassiveAttackHandler : MonoBehaviour
 
     #endregion
 
-    #region 추가 공격
-
-    private void RequestExtraAttack(PassiveBase passive, PassiveEffectData effect, IDamageable target)
-    {
-        if (passive == null || effect == null || target == null)
-            return;
-
-        float damageRatio = effect.GetValue(passive.Level) / 100f;
-
-        if (damageRatio <= 0)
-            return;
-
-        PassiveEvents.RaiseExtraAttackRequested(passive, target, damageRatio, effect.Range);
-    }
-
-    #endregion
-
     #region 기본 공격
 
     public void HandleBasicAttackHit(IReadOnlyList<PassiveBase> passives, IDamageable target)
@@ -144,7 +129,7 @@ public class PassiveAttackHandler : MonoBehaviour
                 break;
 
             case PassiveEffectType.ExtraAttack:
-                RequestExtraAttack(passive, effect, target);
+                // 실제 추가 공격 시스템과 연결할 때 구현
                 break;
         }
     }
@@ -187,10 +172,7 @@ public class PassiveAttackHandler : MonoBehaviour
         switch (effect.EffectType)
         {
             case PassiveEffectType.SkillCooldownReduction:
-                float reduction = effect.GetValue(passive.Level);
-
-                if (reduction > 0)
-                    PassiveEvents.RaiseSkillCooldownReductionRequested(reduction);
+                // 실제 PlayerSkill 쿨타임 API와 연결할 때 구현
                 break;
         }
     }
@@ -231,7 +213,7 @@ public class PassiveAttackHandler : MonoBehaviour
                 break;
 
             case PassiveEffectType.ExtraAttack:
-                RequestExtraAttack(passive, effect, target);
+                // 실제 추가 공격 시스템과 연결할 때 구현
                 break;
         }
     }
@@ -410,7 +392,7 @@ public class PassiveAttackHandler : MonoBehaviour
                 break;
 
             case PassiveEffectType.ExtraAttack:
-                RequestExtraAttack(passive, effect, target);
+                // 실제 추가 공격 시스템과 연결할 때 구현
                 break;
 
             case PassiveEffectType.TriggerAllPassives:

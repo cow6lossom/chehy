@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using Tyu.Scripts;
 using UnityEngine;
@@ -62,8 +61,7 @@ public class PassiveEffectController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (attackHandler != null)
-            attackHandler.OnTriggerAllPassivesRequested -= HandleTriggerAllPassivesRequested;
+        attackHandler.OnTriggerAllPassivesRequested -= HandleTriggerAllPassivesRequested;
 
         PassiveEvents.OnPassiveEquipped -= RegisterPassive;
         PassiveEvents.OnPassiveUnequipped -= UnregisterPassive;
@@ -114,7 +112,6 @@ public class PassiveEffectController : MonoBehaviour
         RemovePassiveStatEffects(passive);
 
         attackHandler.RemovePassive(passive);
-        durationHandler.RemovePassive(passive);
         healthHandler.RemovePassiveCooldown(passive);
 
         activePassives.Remove(passive);

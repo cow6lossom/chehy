@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -16,17 +17,22 @@ public class PassiveDurationHandler : MonoBehaviour
     private Coroutine damageIncreaseCoroutine;
     private Coroutine sharpenCoroutine;
 
-    private readonly Dictionary<PassiveBase, int> sharpenHitCounts = new Dictionary<PassiveBase, int>();
-    private readonly Dictionary<PassiveBase, float> sharpenNextTimes = new Dictionary<PassiveBase, float>();
+    private readonly Dictionary<PassiveBase, int> sharpenHitCounts =
+        new Dictionary<PassiveBase, int>();
 
-    public float AttackDamageMultiplier => 1f + attackDamageIncrease + sharpenAttackDamageIncrease;
+    private readonly Dictionary<PassiveBase, float> sharpenNextTimes =
+        new Dictionary<PassiveBase, float>();
+
+    public float AttackDamageMultiplier =>
+        1f + attackDamageIncrease + sharpenAttackDamageIncrease;
+
     public float BasicAttackDamageMultiplier => 1f + basicAttackDamageIncrease;
     public float SkillDamageMultiplier => 1f + skillDamageIncrease;
     public float DamageDealtMultiplier => 1f + damageDealtIncrease;
 
     #endregion
 
-    #region 상시 공격력 증가
+    #region 장착 중 공격력 증가
 
     public void AddAttackDamageIncrease(float value)
     {
@@ -35,7 +41,7 @@ public class PassiveDurationHandler : MonoBehaviour
 
     public void RemoveAttackDamageIncrease(float value)
     {
-        attackDamageIncrease = Mathf.Max(0f, attackDamageIncrease - value);
+        attackDamageIncrease -= value;
     }
 
     public void AddBasicAttackDamageIncrease(float value)
@@ -45,7 +51,7 @@ public class PassiveDurationHandler : MonoBehaviour
 
     public void RemoveBasicAttackDamageIncrease(float value)
     {
-        basicAttackDamageIncrease = Mathf.Max(0f, basicAttackDamageIncrease - value);
+        basicAttackDamageIncrease -= value;
     }
 
     public void AddSkillDamageIncrease(float value)
@@ -55,7 +61,7 @@ public class PassiveDurationHandler : MonoBehaviour
 
     public void RemoveSkillDamageIncrease(float value)
     {
-        skillDamageIncrease = Mathf.Max(0f, skillDamageIncrease - value);
+        skillDamageIncrease -= value;
     }
 
     #endregion
@@ -80,7 +86,9 @@ public class PassiveDurationHandler : MonoBehaviour
             if (sharpenHitCounts[passive] < 3)
                 continue;
 
-            float nextTime = sharpenNextTimes.TryGetValue(passive, out float time) ? time : 0f;
+            float nextTime = sharpenNextTimes.TryGetValue(passive, out float time)
+                ? time
+                : 0f;
 
             if (Time.time < nextTime)
                 continue;
@@ -96,18 +104,27 @@ public class PassiveDurationHandler : MonoBehaviour
 
         foreach (PassiveEffectData effect in passive.Data.Effects)
         {
-            if (effect == null || effect.EffectType != PassiveEffectType.AttackDamage)
+            if (effect == null)
                 continue;
 
-            if (effect.GetActivationCondition(passive.Data.ActivationCondition) != ActivationConditions.OnBasicAttackHit)
+            if (effect.EffectType != PassiveEffectType.AttackDamage)
+                continue;
+
+            if (effect.GetActivationCondition(passive.Data.ActivationCondition)
+                != ActivationConditions.OnBasicAttackHit)
                 continue;
 
             float increase = effect.GetValue(passive.Level) / 100f;
-            float duration = effect.Duration > 0f ? effect.Duration : passive.Data.Duration;
-            float cooldown = effect.Cooldown > 0f ? effect.Cooldown : 8f;
+            float duration = effect.Duration > 0f
+                ? effect.Duration
+                : passive.Data.Duration;
 
             if (duration <= 0f)
                 return;
+
+            float cooldown = effect.Cooldown > 0f
+                ? effect.Cooldown
+                : 8f;
 
             sharpenHitCounts[passive] = 0;
             sharpenNextTimes[passive] = Time.time + cooldown;
@@ -130,35 +147,6 @@ public class PassiveDurationHandler : MonoBehaviour
         sharpenCoroutine = null;
     }
 
-    #endregion
-
-    #region 격동지혈
-
-    public void ActivateDamageDealtIncrease(float increase, float duration)
-    {
-        if (duration <= 0f)
-            return;
-
-        damageDealtIncrease = increase;
-
-        if (damageIncreaseCoroutine != null)
-            StopCoroutine(damageIncreaseCoroutine);
-
-        damageIncreaseCoroutine = StartCoroutine(DamageIncreaseDuration(duration));
-    }
-
-    private IEnumerator DamageIncreaseDuration(float duration)
-    {
-        yield return new WaitForSeconds(duration);
-
-        damageDealtIncrease = 0f;
-        damageIncreaseCoroutine = null;
-    }
-
-    #endregion
-
-    #region 패시브 해제
-
     public void RemovePassive(PassiveBase passive)
     {
         if (passive == null)
@@ -177,6 +165,28 @@ public class PassiveDurationHandler : MonoBehaviour
 
             sharpenAttackDamageIncrease = 0f;
         }
+    }
+
+    #endregion
+
+    #region 격동지혈
+
+    public void ActivateDamageDealtIncrease(float increase, float duration)
+    {
+        damageDealtIncrease = increase;
+
+        if (damageIncreaseCoroutine != null)
+            StopCoroutine(damageIncreaseCoroutine);
+
+        damageIncreaseCoroutine = StartCoroutine(DamageIncreaseDuration(duration));
+    }
+
+    private IEnumerator DamageIncreaseDuration(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+
+        damageDealtIncrease = 0f;
+        damageIncreaseCoroutine = null;
     }
 
     #endregion
