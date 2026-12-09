@@ -15,9 +15,10 @@ namespace WSH._01.Scripts.Tutorial
             _text =  _popup.GetComponentInChildren<TextMeshProUGUI>();
         }
 
-        void OnPopup()
+        void OnPopup(string text)
         {
-            
+            _popup.SetActive(true);
+            UpdateText(text);
         }
         
         void UpdateText(string text)
