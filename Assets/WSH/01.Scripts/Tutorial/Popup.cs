@@ -6,6 +6,8 @@ namespace WSH._01.Scripts.Tutorial
 {
     public class PopupScreen : MonoBehaviour
     {
+        //[SerializeField] private 
+        
         private GameObject _popup;
         private TextMeshProUGUI _text;
 
