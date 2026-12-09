@@ -1,8 +1,11 @@
+using System;
 using UnityEngine;
 
 public class BossAnimation :  MonoBehaviour
 {
     private Animator _aniCompo;
+
+    public event Action OnOneSkillAttack;
 
     [Header("Hash")] [SerializeField] private int _idleHash = Animator.StringToHash("IDLE");
     [SerializeField] private int _enterHash = Animator.StringToHash("ENTER");
@@ -40,13 +43,19 @@ public class BossAnimation :  MonoBehaviour
     public void Out()
     {
         Cancel();
-        _aniCompo.SetBool(_outHash, true);
+        _aniCompo.SetTrigger(_outHash);
     }
 
     public void OneSkill()
     {
         Cancel();
-        _aniCompo.SetBool(_oneSkillHash, true);
+        _aniCompo.SetTrigger(_oneSkillHash);
+    }
+
+    // Boots_resentmentAttack 클립의 Animation Event에서 호출된다.
+    public void OneSkillAttackEvent()
+    {
+        OnOneSkillAttack?.Invoke();
     }
 
     public void TwoSkill()
@@ -71,8 +80,8 @@ public class BossAnimation :  MonoBehaviour
     {
         _aniCompo.SetBool(_idleHash, false);
         _aniCompo.SetBool(_enterHash, false);
-        _aniCompo.SetBool(_outHash, false);
-        _aniCompo.SetBool(_oneSkillHash, false);
+        _aniCompo.ResetTrigger(_outHash);
+        _aniCompo.ResetTrigger(_oneSkillHash);
         _aniCompo.SetBool(_twoSkillHash, false);
         _aniCompo.SetBool(_threeSkillHash, false);
         _aniCompo.SetBool(_fourSkillHash, false);

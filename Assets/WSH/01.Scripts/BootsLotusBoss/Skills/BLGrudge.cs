@@ -10,7 +10,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
     [SerializeField] private BossAnimation _animation;
     [SerializeField] private Transform _myself;
-    [SerializeField] private Transform _playerTrm;
+    private Transform _playerTrm;
 
     [Header("Stat")]
     [SerializeField] private float _damage; // 공격력
@@ -32,6 +32,23 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
     [SerializeField] private LayerMask _whatIsPlayer;
     
+    private Vector2 _attackDirection = Vector2.right;
+
+    public void SetPlayer(Transform player)
+    {
+        _playerTrm = player;
+    }
+
+    private void OnEnable()
+    {
+        _animation.OnOneSkillAttack += Attack;
+    }
+
+    private void OnDisable()
+    {
+        _animation.OnOneSkillAttack -= Attack;
+    }
+    
     void SettingValue()
     {
         _damage = _blBossStat.Damage;
@@ -47,11 +64,8 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
     {
         if (_targeting)
         {
-            Vector2 dir = (_playerTrm.position - _myself.position).normalized;
-            float playerAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            _attackDirection = (_playerTrm.position - _myself.position).normalized;
             _radiusRange = GetDistance();
-
-            _myself.rotation = Quaternion.Euler(0f, 0f, playerAngle);
         }
     }
 
@@ -62,7 +76,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
         foreach (var player in target)
         {
             Vector2 direction = player.transform.position - _myself.position;
-            float angle = Vector2.Angle(_myself.right, direction); // 방향 구하기
+            float angle = Vector2.Angle(_attackDirection, direction); // 방향 구하기
 
             if (angle <= _angleRange / 2f)
             {
@@ -88,7 +102,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
         yield return new WaitForSeconds(_noticeTime-1);
         _targeting = false;
         yield return new WaitForSeconds(1.4f);
-        Attack();
+        _animation.OneSkill();
     }
 
     IEnumerator DealTime()
@@ -133,7 +147,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
         Vector3 previousPoint = center;
         
         // 캐릭터가 바라보는 방향
-        float forwardAngle = Mathf.Atan2(_myself.right.y, _myself.right.x) * Mathf.Rad2Deg; // 플레이어가 바라보는 방향
+        float forwardAngle = Mathf.Atan2(_attackDirection.y, _attackDirection.x) * Mathf.Rad2Deg; // 플레이어가 바라보는 방향
 
         float startAngle = forwardAngle - _angleRange / 2f; // 부채꼴이 시작하는 각도
 
