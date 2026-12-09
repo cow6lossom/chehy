@@ -1,21 +1,24 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PassiveManager : MonoBehaviour
 {
-    private List<PassiveBase> _ownedPassives = new List<PassiveBase>();
-    private List<PassiveBase> _equippedPassives = new List<PassiveBase>();
+    private readonly List<PassiveBase> _ownedPassives = new List<PassiveBase>();
+    private readonly List<PassiveBase> _equippedPassives = new List<PassiveBase>();
 
-    private const int MaxOwnedCount = 8;
-    private const int MaxEquippedCount = 3;
-
-
+    public const int MaxOwnedCount = 8;
+    public const int MaxEquippedCount = 3;
 
     public IReadOnlyList<PassiveBase> OwnedPassives => _ownedPassives;
     public IReadOnlyList<PassiveBase> EquippedPassives => _equippedPassives;
+
     public List<PassiveBase> GetAvailablePassives(List<PassiveBase> candidates)
     {
         List<PassiveBase> available = new List<PassiveBase>();
+
+        if (candidates == null)
+            return available;
 
         foreach (PassiveBase passive in candidates)
         {
@@ -30,6 +33,7 @@ public class PassiveManager : MonoBehaviour
 
         return available;
     }
+
     public bool AddPassive(PassiveBase passive)
     {
         if (passive == null || passive.Data == null)
@@ -37,32 +41,27 @@ public class PassiveManager : MonoBehaviour
 
         PassiveBase existing = _ownedPassives.Find(p => p.Data.PassiveName == passive.Data.PassiveName);
 
-        if (existing != null) //ㅣ기존 패시브가 있는 경우
+        if (existing != null)
         {
-            if (existing.Level >= 3) //그 기존 패시브가 레벨 3보다 크다면 리턴
+            if (existing.Level >= 3)
                 return false;
 
-            if (passive.Level < existing.Level) //구매한 페시브의 레벨이 더 낮다면 그냥 구매
+            int targetLevel = Mathf.Min(3, Mathf.Max(existing.Level, passive.Level + 1));
+
+            if (targetLevel == existing.Level)
                 return true;
-            
-            //레벨업 될수있는 상황에서
-            bool isEquipped = _equippedPassives.Contains(existing); //착용하고 있다면
-            
-            if (isEquipped) //다시 뺀다
-                UnequipPassive(existing);
-            
-            if (passive.Level == existing.Level) 
-            {
-                existing.LevelUp(); //레벨업 한번
-            }
-            
-            while (existing.Level < passive.Level) //보유한 패시브가 새로운 패시브 보다 레벨이 작다면 
-            {
-                existing.LevelUp(); //레벨업해서 그 레벨로
-            }
-            
+
+            bool isEquipped = _equippedPassives.Contains(existing);
+
             if (isEquipped)
-                EquipPassive(existing);// 다시 페시브 착용
+                UnequipPassive(existing);
+
+            while (existing.Level < targetLevel)
+                existing.LevelUp();
+
+            if (isEquipped)
+                EquipPassive(existing);
+
             return true;
         }
 
@@ -72,6 +71,7 @@ public class PassiveManager : MonoBehaviour
         _ownedPassives.Add(passive);
         return true;
     }
+
     public bool RemovePassive(PassiveBase passive)
     {
         if (passive == null || !_ownedPassives.Contains(passive))
@@ -86,7 +86,7 @@ public class PassiveManager : MonoBehaviour
 
     public void EquipPassive(PassiveBase passive)
     {
-        if (_equippedPassives.Count >= MaxEquippedCount)
+        if (passive == null || _equippedPassives.Count >= MaxEquippedCount)
             return;
 
         if (!_ownedPassives.Contains(passive) || _equippedPassives.Contains(passive))
@@ -98,12 +98,13 @@ public class PassiveManager : MonoBehaviour
 
     public void UnequipPassive(PassiveBase passive)
     {
-        if (!_equippedPassives.Contains(passive))
+        if (passive == null || !_equippedPassives.Contains(passive))
             return;
 
         passive.Remove();
         _equippedPassives.Remove(passive);
     }
+
     public bool ReplaceEquippedPassive(PassiveBase current, PassiveBase next)
     {
         int index = _equippedPassives.IndexOf(current);
