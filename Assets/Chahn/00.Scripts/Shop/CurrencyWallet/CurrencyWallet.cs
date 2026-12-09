@@ -54,4 +54,13 @@ public class CurrencyWallet : MonoBehaviour //보유하고 있는 엽전과 엽�
         OnCoinChanged?.Invoke(CurrentCoins);
         PassiveEvents.RaiseCoinCheck(CurrentCoins);
     }
+    
+    public void ResetWallet()
+    {
+        CurrentCoins = startingCoins;
+
+        OnCoinChanged?.Invoke(CurrentCoins);
+        PassiveEvents.RaiseCoinCheck(CurrentCoins);
+    }
+    
 }

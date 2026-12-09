@@ -1,10 +1,8 @@
-    using MoreMountains.Tools;
-using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Net.NetworkInformation;
+using Tyu.Scripts.Modules;
 using UnityEngine;
-using UnityEngine.InputSystem;
+
 public enum Skill
 {
     A1, A2, A3, A4, A5
@@ -12,6 +10,10 @@ public enum Skill
 public class PlayerSkill : MonoBehaviour
 {
     [field: SerializeField] public Skill currentskill { get; private set; }
+    
+    [SerializeField] private InteractModule interactModule;
+    [SerializeField] private InventoryUI inventoryUI;
+    [SerializeField] private ItemHandler itemHandler;
 
     private bool isPlayingSkill;
     //스킬 실행 여부
@@ -26,6 +28,14 @@ public class PlayerSkill : MonoBehaviour
     //스킬 별로 사용 가능한 시간 저장
 
     private Coroutine skillRoutine;
+
+    private Skill startingSkill;
+
+    private void Awake()
+    {
+        startingSkill = currentskill;
+    }
+        
 
     public void Init(Player player)
     {
@@ -116,4 +126,42 @@ public class PlayerSkill : MonoBehaviour
     {
         CancelSkill();
     }
+
+    public void InteractPressed()
+    {
+        if (interactModule == null) return;
+        
+        interactModule.TryInteract();
+    }
+
+    public void BagToggled()
+    {
+        if (inventoryUI == null) return;
+        
+        inventoryUI.ToggleInventory();
+    }
+
+    public void ItemUsed()
+    {
+        if (itemHandler == null) return;
+        itemHandler.UseItem();
+    }
+
+    public void ItemThrow()
+    {
+        if (itemHandler == null) return;
+        itemHandler.DropItem();
+
+    }
+    
+    public void ResetForNewRun()
+    {
+        CancelSkill();
+
+        coolTimes.Clear();
+        currentskill = startingSkill;
+
+        itemHandler?.ResetItem();
+    }
+    
 }

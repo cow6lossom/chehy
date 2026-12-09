@@ -9,11 +9,6 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private BachelorHealth _health;
         [SerializeField] private Transform _playerTrm;
 
-        private void Start()
-        {
-            _playerTrm = GameObject.FindWithTag("Player").transform;
-        }
-
         private void OnEnable()
         {
             _health = transform.parent.GetComponentInChildren<BachelorHealth>();
@@ -25,14 +20,18 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _health.OnDeath -= Dead;
         }
 
-        public void Initialize(float speed)
+        public void Initialize(Transform playerTransform, float speed)
         {
+            _playerTrm = playerTransform;
             Speed = speed;
             StartMove();
         }
 
         private void Update()
         {
+            if (_playerTrm == null)
+                return;
+
             SetMoveDir(_playerTrm.position - transform.position);
         }
 

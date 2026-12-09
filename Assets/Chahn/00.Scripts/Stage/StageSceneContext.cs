@@ -4,6 +4,8 @@ public class StageSceneContext : MonoBehaviour
 {
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private AbstractBoss boss;
+    [Tooltip("AbstractBoss를 상속하지 않는 보스가 플레이어 Transform을 받을 때 사용합니다.")]
+    [SerializeField] private MonoBehaviour playerTransformReceiver;
 
     private void Start()
     {
@@ -23,6 +25,9 @@ public class StageSceneContext : MonoBehaviour
 
         if (boss != null)
             boss.Initialize(player);
+
+        if (playerTransformReceiver is IPlayerTransformReceiver receiver)
+            receiver.Initialize(player);
 
         Physics2D.SyncTransforms();
     }

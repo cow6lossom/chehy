@@ -70,7 +70,7 @@ public class TutorialRunner : MonoBehaviour
             {
                 taskCompletionSource.SetResult(true);
             }
-        Change();
+            Change();
         }
     }
 
