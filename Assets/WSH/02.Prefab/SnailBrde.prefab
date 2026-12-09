@@ -324,6 +324,7 @@ GameObject:
   - component: {fileID: 5338085389794656503}
   - component: {fileID: 5318473096195428589}
   - component: {fileID: 5826096543897629895}
+  - component: {fileID: 2397601078479475077}
   m_Layer: 0
   m_Name: Bachelor (1)
   m_TagString: Untagged
@@ -340,8 +341,8 @@ Transform:
   m_GameObject: {fileID: 2004031344464257284}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 4, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 1.1, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3258410366598376900}
@@ -499,6 +500,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d707d77a442a85e4ca63164822113e73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.SnailBride.BachelorAnimation
+--- !u!114 &2397601078479475077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004031344464257284}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b56a8b65b3d8a42aba999551486c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleHUD.BachelorWorldHealthBar
+  targetHealth: {fileID: 8450441794015114708}
+  worldOffset: {x: 0, y: 1.15, z: 0}
+  pixelSize: {x: 90, y: 9}
+  backgroundColor: {r: 0.08, g: 0.06, b: 0.08, a: 0.9}
+  fillColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
 --- !u!1 &2437025539068586933
 GameObject:
   m_ObjectHideFlags: 0
@@ -530,7 +548,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 3, y: 3, z: 1.6}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7200662811494515183}
@@ -1266,6 +1284,7 @@ GameObject:
   - component: {fileID: 7712958901101123877}
   - component: {fileID: 7453516784554158367}
   - component: {fileID: 2348237740631852296}
+  - component: {fileID: 4890993001559938406}
   m_Layer: 0
   m_Name: Bachelor
   m_TagString: Untagged
@@ -1282,8 +1301,8 @@ Transform:
   m_GameObject: {fileID: 6364478827832852466}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -6, y: 2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -2.61, y: 0.41, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4334081207250242422}
@@ -1441,6 +1460,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d707d77a442a85e4ca63164822113e73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.SnailBride.BachelorAnimation
+--- !u!114 &4890993001559938406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6364478827832852466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b56a8b65b3d8a42aba999551486c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleHUD.BachelorWorldHealthBar
+  targetHealth: {fileID: 6570348925236621258}
+  worldOffset: {x: 0, y: 1.15, z: 0}
+  pixelSize: {x: 90, y: 9}
+  backgroundColor: {r: 0.08, g: 0.06, b: 0.08, a: 0.9}
+  fillColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
 --- !u!1 &6755018276617578787
 GameObject:
   m_ObjectHideFlags: 0
@@ -1566,6 +1602,7 @@ GameObject:
   - component: {fileID: 5893937518940021828}
   - component: {fileID: 81740536153827940}
   - component: {fileID: 6542208630992103682}
+  - component: {fileID: 1305153607708933258}
   m_Layer: 0
   m_Name: Bachelor (2)
   m_TagString: Untagged
@@ -1582,8 +1619,8 @@ Transform:
   m_GameObject: {fileID: 7579197158903181053}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 6, y: 2, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 2.77, y: 0.45, z: 0}
+  m_LocalScale: {x: 0.7, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5803654048846062067}
@@ -1741,6 +1778,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d707d77a442a85e4ca63164822113e73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.SnailBride.BachelorAnimation
+--- !u!114 &1305153607708933258
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7579197158903181053}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36b56a8b65b3d8a42aba999551486c4a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleHUD.BachelorWorldHealthBar
+  targetHealth: {fileID: 2214746377526422094}
+  worldOffset: {x: 0, y: 1.15, z: 0}
+  pixelSize: {x: 90, y: 9}
+  backgroundColor: {r: 0.08, g: 0.06, b: 0.08, a: 0.9}
+  fillColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
 --- !u!1 &7679209789768361283
 GameObject:
   m_ObjectHideFlags: 0

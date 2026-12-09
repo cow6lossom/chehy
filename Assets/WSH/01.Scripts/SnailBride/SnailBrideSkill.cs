@@ -41,14 +41,24 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private bool _allDie;
         private bool _initialized;
 
+        public bool IsRecovering => _initialized && _isLive &&
+            (_secondPage ? _roll.IsRecovering && !rotationInProgress : _handActive.IsRecovering);
+
+        private bool rotationInProgress;
+
         private void Awake()
+        {
+            CacheComponents();
+
+            _isLive = true;
+        }
+
+        private void CacheComponents()
         {
             _handActive = GetComponentInChildren<SnailBrideHandActive>();
             _roll = GetComponentInChildren<SnailBrideRoll>();
             _rotation = GetComponentInChildren<SnailBrideRotation>();
             _animation = GetComponentInParent<SnailBrideAnimation>();
-
-            _isLive = true;
         }
 
         private void Start()
@@ -58,10 +68,7 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Update()
         {
-            if (!_initialized)
-                return;
-
-            if (_attacking && _isLive)
+            if (!_initialized || !_isLive || _attacking)
                 return;
             
             if (!_secondPage)
@@ -149,9 +156,11 @@ namespace WSH._01.Scripts.SnailBride
         {
             _animation.ThreeSkill();
             _rotation.StartAttack();
+            rotationInProgress = true;
             _attacking = true;
             _threeCurrentAttackTime = _threeAttackCoolTime;
             yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoveryTime);
+            rotationInProgress = false;
             _animation.FiveSkill();
             _attacking = false;
         }
@@ -194,6 +203,10 @@ namespace WSH._01.Scripts.SnailBride
         
         public void SetValue(SnailBrideListSO stat)
         {
+            // 부모 SnailBride의 Awake가 먼저 실행될 수 있으므로
+            // 자식 컴포넌트의 Awake 실행 순서에 의존하지 않고 참조를 보장한다.
+            CacheComponents();
+
             _handActive.GetStat(stat.SnailBrideList[0]);
             _roll.GetStat(stat.SnailBrideList[1]);
             _rotation.GetStat(stat.SnailBrideList[2]);
@@ -212,6 +225,7 @@ namespace WSH._01.Scripts.SnailBride
             if (_initialized || playerTransform == null)
                 return;
 
+            CacheComponents();
             _handActive.SetPlayer(playerTransform);
             _roll.SetPlayer(playerTransform);
             _rotation.SetPlayer(playerTransform);

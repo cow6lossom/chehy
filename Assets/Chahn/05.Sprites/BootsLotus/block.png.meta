@@ -1,28 +1,22 @@
 fileFormatVersion: 2
-guid: 729eb824c5f2a834692ec6359e6a043f
+guid: b37139f434950024eac5fa1fbfbc5617
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 5590983081263608227
-    second: player_Front_Walk_0
+      213: 5865670524570963042
+    second: block_0
   - first:
-      213: -8830255903144657704
-    second: player_Front_Walk_1
+      213: 9070770581064328096
+    second: block_1
   - first:
-      213: -8644451645325559892
-    second: player_Front_Walk_2
+      213: 5780770534196861083
+    second: block_2
   - first:
-      213: -8514407798549388611
-    second: player_Front_Walk_3
+      213: -4966992281954946882
+    second: block_3
   - first:
-      213: -374064782791075491
-    second: player_Front_Walk_4
-  - first:
-      213: -2679117301685817774
-    second: player_Front_Walk_5
-  - first:
-      213: -460469711521768994
-    second: player_Front_Walk_6
+      213: -6802198193789874668
+    second: block_4
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -69,7 +63,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -120,155 +114,111 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: player_Front_Walk_0
+      name: block_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 132
-        width: 42
-        height: 41
+        x: 0
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3a1bfe77d79279d40800000000000000
-      internalID: 5590983081263608227
+      spriteID: 26c0882b34c076150800000000000000
+      internalID: 5865670524570963042
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Walk_1
+      name: block_1
       rect:
         serializedVersion: 2
-        x: 72
-        y: 134
-        width: 42
-        height: 39
+        x: 128
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8dc34417a01a47580800000000000000
-      internalID: -8830255903144657704
+      spriteID: 0a32763d8c9d1ed70800000000000000
+      internalID: 9070770581064328096
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Walk_2
+      name: block_2
       rect:
         serializedVersion: 2
-        x: 136
-        y: 133
-        width: 43
-        height: 40
+        x: 256
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: ca73452670db80880800000000000000
-      internalID: -8644451645325559892
+      spriteID: b9859da4c2c693050800000000000000
+      internalID: 5780770534196861083
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Walk_3
+      name: block_3
       rect:
         serializedVersion: 2
-        x: 9
-        y: 68
-        width: 44
-        height: 41
+        x: 384
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: db2e5aee73fb6d980800000000000000
-      internalID: -8514407798549388611
+      spriteID: eb0f7f7f5d2b11bb0800000000000000
+      internalID: -4966992281954946882
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Walk_4
+      name: block_4
       rect:
         serializedVersion: 2
-        x: 72
-        y: 69
-        width: 43
-        height: 40
+        x: 512
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: d5911cadf0e0fcaf0800000000000000
-      internalID: -374064782791075491
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_Front_Walk_5
-      rect:
-        serializedVersion: 2
-        x: 134
-        y: 70
-        width: 42
-        height: 39
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 25ee969320dd1dad0800000000000000
-      internalID: -2679117301685817774
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_Front_Walk_6
-      rect:
-        serializedVersion: 2
-        x: 5
-        y: 4
-        width: 42
-        height: 41
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ed91beeac351c99f0800000000000000
-      internalID: -460469711521768994
+      spriteID: 41ec95748ccb991a0800000000000000
+      internalID: -6802198193789874668
       vertices: []
       indices: 
       edges: []
@@ -277,7 +227,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 1ce1dacf6500bb845af7287b3467f3d4
     internalID: 0
     vertices: []
     indices: 
@@ -285,15 +235,15 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":128.0,"y":128.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      player_Front_Walk_0: 5590983081263608227
-      player_Front_Walk_1: -8830255903144657704
-      player_Front_Walk_2: -8644451645325559892
-      player_Front_Walk_3: -8514407798549388611
-      player_Front_Walk_4: -374064782791075491
-      player_Front_Walk_5: -2679117301685817774
-      player_Front_Walk_6: -460469711521768994
+      block_0: 5865670524570963042
+      block_1: 9070770581064328096
+      block_2: 5780770534196861083
+      block_3: -4966992281954946882
+      block_4: -6802198193789874668
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

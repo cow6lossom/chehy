@@ -14,6 +14,8 @@ public class PlayerAttack : AttackModule
 
     private int attackCount = 1;
 
+    public int NextAttackCombo => attackCount;
+
     public void Init(PlayerAnimation animation)
     {
         animationCompo = animation;
@@ -33,7 +35,7 @@ public class PlayerAttack : AttackModule
     public void SkillAttack(AttackSettingSO setting)
     {
         //공격할 데이터가 없다면 실행하지 않기
-        if (setting == _attackSettingSO) return;
+        if (setting == null) return;
         
         //스킬에서 전달받은 공격 설정으로 공격 (받은 setting이라는 변수로)
         TryAttack(setting);

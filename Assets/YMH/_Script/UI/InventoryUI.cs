@@ -1,6 +1,5 @@
 
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class InventoryUI : MonoBehaviour
 {
@@ -10,13 +9,12 @@ public class InventoryUI : MonoBehaviour
 
     private bool _isOpen;
 
-    private void Update()
-    {
-        if (Keyboard.current == null)
-            return;
+    public bool IsOpen => _isOpen;
 
-        if (Keyboard.current.rKey.wasPressedThisFrame)
-            ToggleInventory();
+    public void Initialize(PassiveManager passiveManager)
+    {
+        _equipController.Initialize(passiveManager);
+        CloseInventory();
     }
 
     public void ToggleInventory()

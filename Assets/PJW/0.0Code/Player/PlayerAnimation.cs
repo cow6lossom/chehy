@@ -2,6 +2,14 @@ using UnityEngine;
 
 public class PlayerAnimation : MonoBehaviour
 {
+    private static readonly int IdleStateHash = Animator.StringToHash("IDLE Blend Tree");
+    private static readonly int WalkStateHash = Animator.StringToHash("Walk Blend Tree");
+    private static readonly int DashStateHash = Animator.StringToHash("Dash");
+
+    public event System.Action<Vector2> OnFirstAttackImpact;
+
+    private Vector2 firstAttackDirection;
+    private bool firstAttackImpactPending;
     private Animator _animator;
 
     private SpriteRenderer spriteRenderer;
@@ -47,6 +55,12 @@ public class PlayerAnimation : MonoBehaviour
     //1타,2타 공격에 대한 애니매이션 설정 메서드
     public void PlayAttack(Vector2 direction,int count)
     {
+        if (count == 1)
+        {
+            firstAttackDirection = direction;
+            firstAttackImpactPending = true;
+        }
+
         direction = GetFourDirection(direction);
 
         _animator.SetFloat("ActionX", direction.x);
@@ -62,18 +76,21 @@ public class PlayerAnimation : MonoBehaviour
     //Dash관련 애니매이션 설정 메서드
     public void Play(Vector2 direction)
     {
+        direction = GetFourDirection(direction);
+
         _animator.SetFloat("ActionX", direction.x);
         _animator.SetFloat("ActionY", direction.y);
 
         _animator.SetTrigger("Dash");
     }
 
-    public void PlayHit(Vector2 direction)
+    public void FirstAttackImpact()
     {
-        _animator.SetFloat("ActionX", direction.x);
-        _animator.SetFloat("ActionY", direction.y);
+        if (!firstAttackImpactPending)
+            return;
 
-        _animator.SetTrigger("Hit");
+        firstAttackImpactPending = false;
+        OnFirstAttackImpact?.Invoke(firstAttackDirection);
     }
 
     public void PlayDeath()
@@ -82,8 +99,45 @@ public class PlayerAnimation : MonoBehaviour
         _animator.SetTrigger("Death");
     }
 
+    public void ForceIdle(Vector2 lastDirection)
+    {
+        _animator.SetBool("IsMoving", false);
+        _animator.SetFloat("ActionX", lastDirection.x);
+        _animator.SetFloat("ActionY", lastDirection.y);
+        _animator.Play(IdleStateHash, 0, 0f);
+        _animator.Update(0f);
+    }
+
+    public void ResumeLocomotion(Vector2 moveDirection, Vector2 lastDirection)
+    {
+        bool isMoving = moveDirection.sqrMagnitude > 0.01f;
+
+        if (!isMoving)
+        {
+            ForceIdle(lastDirection);
+            return;
+        }
+
+        _animator.SetBool("IsMoving", true);
+        _animator.SetFloat("MoveX", lastDirection.x);
+        _animator.SetFloat("MoveY", lastDirection.y);
+        _animator.SetFloat("ActionX", lastDirection.x);
+        _animator.SetFloat("ActionY", lastDirection.y);
+        _animator.Play(WalkStateHash, 0, 0f);
+        _animator.Update(0f);
+    }
+
     private void LateUpdate()
     {
+        var state = _animator.GetCurrentAnimatorStateInfo(0);
+
+        if (state.shortNameHash == DashStateHash)
+        {
+            // 옆 방향 대시는 하나의 클립을 공유하므로 오른쪽 진행일 때만 반전한다.
+            spriteRenderer.flipX = _animator.GetFloat("ActionX") > 0;
+            return;
+        }
+
         bool isMoving = _animator.GetBool("IsMoving");
 
         if (isMoving)
@@ -92,14 +146,14 @@ public class PlayerAnimation : MonoBehaviour
             spriteRenderer.flipX = false;
             return;
         }
-        
-        var state = _animator.GetCurrentAnimatorStateInfo(0);
 
         spriteRenderer.flipX =  _animator.GetFloat("ActionX") > 0;
     }
+
     
     public void ResetAnimation()
     {
+        firstAttackImpactPending = false;
         _animator.Rebind();
         _animator.Update(0f);
 

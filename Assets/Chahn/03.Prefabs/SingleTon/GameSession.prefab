@@ -284,14 +284,6 @@ PrefabInstance:
       value: Player v2
       objectReference: {fileID: 0}
     - target: {fileID: 4920865017613720974, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 4920865017613720974, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 4920865017613720974, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_LocalPosition.x
       value: 4.4675198
       objectReference: {fileID: 0}

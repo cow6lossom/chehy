@@ -1,67 +1,67 @@
 fileFormatVersion: 2
-guid: 2f9a72d2501bb9142ad0e1e16e35e3b0
+guid: 8b6dcd6dbe1c55e45a4f3fddbe2652a3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -478149402857129151
-    second: player_walk_anim_0
+      213: 3278738781300828147
+    second: playerAttack_0
   - first:
-      213: -5172182747165548625
-    second: player_walk_anim_1
+      213: 3509967608477666634
+    second: playerAttack_1
   - first:
-      213: -6679697884353540529
-    second: player_walk_anim_2
+      213: -9011478728289280367
+    second: playerAttack_2
   - first:
-      213: -8515260021694735704
-    second: player_walk_anim_3
+      213: -4723566947507559549
+    second: playerAttack_3
   - first:
-      213: -7101242326848491075
-    second: player_walk_anim_4
+      213: 7475073841100334183
+    second: playerAttack_4
   - first:
-      213: -1126816032638708788
-    second: player_walk_anim_5
+      213: 7058207762198651222
+    second: playerAttack_5
   - first:
-      213: -7641554403008911157
-    second: player_walk_anim_6
+      213: -6634276458117427113
+    second: playerAttack_6
   - first:
-      213: 6703058014877678176
-    second: player_walk_anim_7
+      213: 3745604808103399997
+    second: playerAttack_7
   - first:
-      213: 6957408147787793368
-    second: player_walk_anim_8
+      213: -6748391730975863100
+    second: playerAttack_8
   - first:
-      213: 3859536514772173845
-    second: player_walk_anim_9
+      213: -3420235879391907694
+    second: playerAttack_9
   - first:
-      213: -7282703601378280796
-    second: player_walk_anim_10
+      213: -633028810055436075
+    second: playerAttack_10
   - first:
-      213: -1087301984028671136
-    second: player_walk_anim_11
+      213: 5238431213308643852
+    second: playerAttack_11
   - first:
-      213: -61286834778105060
-    second: player_walk_anim_12
+      213: -441287249560512436
+    second: playerAttack_12
   - first:
-      213: -6925008905872836281
-    second: player_walk_anim_13
+      213: -6611614633688436098
+    second: playerAttack_13
   - first:
-      213: 5067503931634520169
-    second: player_walk_anim_14
+      213: 4484298860244455961
+    second: playerAttack_14
   - first:
-      213: 1285717836335270999
-    second: player_walk_anim_15
+      213: -150530212931496897
+    second: playerAttack_15
   - first:
-      213: 5872276411821702774
-    second: player_walk_anim_16
+      213: 157896083459370958
+    second: playerAttack_16
   - first:
-      213: 3370818368713946970
-    second: player_walk_anim_17
+      213: -2486542956830729791
+    second: playerAttack_17
   - first:
-      213: 1990622147702124932
-    second: player_walk_anim_18
+      213: 6042260938070267188
+    second: playerAttack_18
   - first:
-      213: 2452991817266665626
-    second: player_walk_anim_19
+      213: 1769738103416963182
+    second: playerAttack_19
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -108,7 +108,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 64
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -159,441 +159,441 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: player_walk_anim_0
+      name: playerAttack_0
       rect:
         serializedVersion: 2
-        x: 6
-        y: 133
-        width: 42
-        height: 41
+        x: 0
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 14bb225c6a54d59f0800000000000000
-      internalID: -478149402857129151
+      spriteID: 3f7abb2dc8b608d20800000000000000
+      internalID: 3278738781300828147
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_1
+      name: playerAttack_1
       rect:
         serializedVersion: 2
-        x: 70
-        y: 133
-        width: 39
-        height: 41
+        x: 64
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: faf1bc1e137b838b0800000000000000
-      internalID: -5172182747165548625
+      spriteID: a4d407c71f8e5b030800000000000000
+      internalID: 3509967608477666634
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_2
+      name: playerAttack_2
       rect:
         serializedVersion: 2
-        x: 136
-        y: 133
-        width: 38
-        height: 41
+        x: 128
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f4ecd2c2a22fc43a0800000000000000
-      internalID: -6679697884353540529
+      spriteID: 19e145b67dbc0f280800000000000000
+      internalID: -9011478728289280367
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_3
+      name: playerAttack_3
       rect:
         serializedVersion: 2
-        x: 200
-        y: 133
-        width: 38
-        height: 41
+        x: 192
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8aadcc44028b3d980800000000000000
-      internalID: -8515260021694735704
+      spriteID: 383290543e4827eb0800000000000000
+      internalID: -4723566947507559549
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_4
+      name: playerAttack_4
       rect:
         serializedVersion: 2
-        x: 262
-        y: 133
-        width: 41
-        height: 41
+        x: 256
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: db13a3c4ab1537d90800000000000000
-      internalID: -7101242326848491075
+      spriteID: 764a998cd0cccb760800000000000000
+      internalID: 7475073841100334183
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_5
+      name: playerAttack_5
       rect:
         serializedVersion: 2
-        x: 324
-        y: 133
-        width: 43
-        height: 41
+        x: 320
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: cc3da57d9cebc50f0800000000000000
-      internalID: -1126816032638708788
+      spriteID: 65161c0509ac3f160800000000000000
+      internalID: 7058207762198651222
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_6
+      name: playerAttack_6
       rect:
         serializedVersion: 2
-        x: 7
-        y: 68
-        width: 42
-        height: 41
+        x: 384
+        y: 128
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bc8e4d4d1ceb3f590800000000000000
-      internalID: -7641554403008911157
+      spriteID: 7509c2416b05ee3a0800000000000000
+      internalID: -6634276458117427113
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_7
+      name: playerAttack_7
       rect:
         serializedVersion: 2
-        x: 72
-        y: 70
-        width: 42
-        height: 39
+        x: 0
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 06a7e9d00cb060d50800000000000000
-      internalID: 6703058014877678176
+      spriteID: d329ff75abf0bf330800000000000000
+      internalID: 3745604808103399997
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_8
+      name: playerAttack_8
       rect:
         serializedVersion: 2
-        x: 136
-        y: 69
-        width: 43
-        height: 40
+        x: 64
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 8d3cc4639ddad8060800000000000000
-      internalID: 6957408147787793368
+      spriteID: 4ce0006a975e852a0800000000000000
+      internalID: -6748391730975863100
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_9
+      name: playerAttack_9
       rect:
         serializedVersion: 2
-        x: 201
-        y: 68
-        width: 44
-        height: 41
+        x: 128
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 51405a0f204df8530800000000000000
-      internalID: 3859536514772173845
+      spriteID: 290bcc0c691e880d0800000000000000
+      internalID: -3420235879391907694
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_10
+      name: playerAttack_10
       rect:
         serializedVersion: 2
-        x: 264
-        y: 69
-        width: 43
-        height: 40
+        x: 192
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4aab363f8a3aeea90800000000000000
-      internalID: -7282703601378280796
+      spriteID: 5d8be04b6a70737f0800000000000000
+      internalID: -633028810055436075
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_11
+      name: playerAttack_11
       rect:
         serializedVersion: 2
-        x: 326
-        y: 70
-        width: 42
-        height: 39
+        x: 256
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 063c4663b9029e0f0800000000000000
-      internalID: -1087301984028671136
+      spriteID: c0a84912f65a2b840800000000000000
+      internalID: 5238431213308643852
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_12
+      name: playerAttack_12
       rect:
         serializedVersion: 2
-        x: 389
-        y: 68
-        width: 42
-        height: 41
+        x: 320
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c1b94afc2f3462ff0800000000000000
-      internalID: -61286834778105060
+      spriteID: c485906a59b30e9f0800000000000000
+      internalID: -441287249560512436
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_13
+      name: playerAttack_13
       rect:
         serializedVersion: 2
-        x: 15
-        y: 4
-        width: 42
-        height: 41
+        x: 384
+        y: 64
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7497803271d65ef90800000000000000
-      internalID: -6925008905872836281
+      spriteID: e72f93f3583de34a0800000000000000
+      internalID: -6611614633688436098
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_14
+      name: playerAttack_14
       rect:
         serializedVersion: 2
-        x: 78
-        y: 6
-        width: 42
-        height: 39
+        x: 0
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 96098fe1af3635640800000000000000
-      internalID: 5067503931634520169
+      spriteID: 9125f87fd0e6b3e30800000000000000
+      internalID: 4484298860244455961
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_15
+      name: playerAttack_15
       rect:
         serializedVersion: 2
-        x: 141
-        y: 5
-        width: 43
-        height: 40
+        x: 64
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 75cc5246f89c7d110800000000000000
-      internalID: 1285717836335270999
+      spriteID: f341142a19539edf0800000000000000
+      internalID: -150530212931496897
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_16
+      name: playerAttack_16
       rect:
         serializedVersion: 2
-        x: 204
-        y: 4
-        width: 44
-        height: 41
+        x: 128
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 67eb98da8448e7150800000000000000
-      internalID: 5872276411821702774
+      spriteID: ecf650eb6a5f03200800000000000000
+      internalID: 157896083459370958
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_17
+      name: playerAttack_17
       rect:
         serializedVersion: 2
-        x: 269
-        y: 5
-        width: 43
-        height: 40
+        x: 192
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a577e8d627d87ce20800000000000000
-      internalID: 3370818368713946970
+      spriteID: 1c9da53ea560e7dd0800000000000000
+      internalID: -2486542956830729791
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_18
+      name: playerAttack_18
       rect:
         serializedVersion: 2
-        x: 334
-        y: 6
-        width: 42
-        height: 39
+        x: 256
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 4817fcbeb4c10ab10800000000000000
-      internalID: 1990622147702124932
+      spriteID: 43595e55f4c6ad350800000000000000
+      internalID: 6042260938070267188
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_walk_anim_19
+      name: playerAttack_19
       rect:
         serializedVersion: 2
-        x: 399
-        y: 4
-        width: 42
-        height: 41
+        x: 320
+        y: 0
+        width: 64
+        height: 64
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a989e11bf07ca0220800000000000000
-      internalID: 2452991817266665626
+      spriteID: e6044a7bd6f5f8810800000000000000
+      internalID: 1769738103416963182
       vertices: []
       indices: 
       edges: []
@@ -602,7 +602,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: f3b4b4c703386244b95667c18a99f5fc
     internalID: 0
     vertices: []
     indices: 
@@ -610,28 +610,30 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      player_walk_anim_0: -478149402857129151
-      player_walk_anim_1: -5172182747165548625
-      player_walk_anim_10: -7282703601378280796
-      player_walk_anim_11: -1087301984028671136
-      player_walk_anim_12: -61286834778105060
-      player_walk_anim_13: -6925008905872836281
-      player_walk_anim_14: 5067503931634520169
-      player_walk_anim_15: 1285717836335270999
-      player_walk_anim_16: 5872276411821702774
-      player_walk_anim_17: 3370818368713946970
-      player_walk_anim_18: 1990622147702124932
-      player_walk_anim_19: 2452991817266665626
-      player_walk_anim_2: -6679697884353540529
-      player_walk_anim_3: -8515260021694735704
-      player_walk_anim_4: -7101242326848491075
-      player_walk_anim_5: -1126816032638708788
-      player_walk_anim_6: -7641554403008911157
-      player_walk_anim_7: 6703058014877678176
-      player_walk_anim_8: 6957408147787793368
-      player_walk_anim_9: 3859536514772173845
+      playerAttack_0: 3278738781300828147
+      playerAttack_1: 3509967608477666634
+      playerAttack_10: -633028810055436075
+      playerAttack_11: 5238431213308643852
+      playerAttack_12: -441287249560512436
+      playerAttack_13: -6611614633688436098
+      playerAttack_14: 4484298860244455961
+      playerAttack_15: -150530212931496897
+      playerAttack_16: 157896083459370958
+      playerAttack_17: -2486542956830729791
+      playerAttack_18: 6042260938070267188
+      playerAttack_19: 1769738103416963182
+      playerAttack_2: -9011478728289280367
+      playerAttack_3: -4723566947507559549
+      playerAttack_4: 7475073841100334183
+      playerAttack_5: 7058207762198651222
+      playerAttack_6: -6634276458117427113
+      playerAttack_7: 3745604808103399997
+      playerAttack_8: -6748391730975863100
+      playerAttack_9: -3420235879391907694
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

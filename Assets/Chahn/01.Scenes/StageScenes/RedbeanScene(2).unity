@@ -5732,6 +5732,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageSceneContext
   playerSpawnPoint: {fileID: 1622692446}
   boss: {fileID: 1296899790}
+  playerTransformReceiver: {fileID: 0}
+  bossHealthProvider: {fileID: 0}
+  stage: {fileID: 0}
+  bossItemPrefab: {fileID: 0}
+  itemDropPoint: {fileID: 0}
 --- !u!4 &1134257555
 Transform:
   m_ObjectHideFlags: 0
@@ -5755,6 +5760,38 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 329855408197050585, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Size.x
+      value: 0.38564047
+      objectReference: {fileID: 0}
+    - target: {fileID: 329855408197050585, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Size.y
+      value: 0.65409344
+      objectReference: {fileID: 0}
+    - target: {fileID: 329855408197050585, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.0051500797
+      objectReference: {fileID: 0}
+    - target: {fileID: 329855408197050585, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.1133337
+      objectReference: {fileID: 0}
+    - target: {fileID: 924971324532976252, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Size.x
+      value: 0.14542341
+      objectReference: {fileID: 0}
+    - target: {fileID: 924971324532976252, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Size.y
+      value: 0.39221066
+      objectReference: {fileID: 0}
+    - target: {fileID: 924971324532976252, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Offset.x
+      value: 0.008660714
+      objectReference: {fileID: 0}
+    - target: {fileID: 924971324532976252, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_Offset.y
+      value: -0.051323257
+      objectReference: {fileID: 0}
     - target: {fileID: 1057079911237007214, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalPosition.x
       value: -5.14498
@@ -5795,6 +5832,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3445041117800012083, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: dashDelay
+      value: 0.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4864250091805172031, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 6.47
+      objectReference: {fileID: 0}
+    - target: {fileID: 4864250091805172031, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -14.47
+      objectReference: {fileID: 0}
     - target: {fileID: 7858769512705047526, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_Name
       value: GameSession
@@ -5816,6 +5865,7 @@ GameObject:
   - component: {fileID: 1296899790}
   - component: {fileID: 1296899789}
   - component: {fileID: 1296899792}
+  - component: {fileID: 1296899793}
   m_Layer: 0
   m_Name: RedbeanMouse
   m_TagString: Untagged
@@ -5885,6 +5935,7 @@ MonoBehaviour:
   hairpin: {fileID: 533926161}
   flowerHairpin: {fileID: 0}
   itemPrefab: {fileID: 8623276729012007584, guid: 14c0df8b71813924c96d73f6613c9ef8, type: 3}
+  cutsceneFlow: {fileID: 1296899793}
 --- !u!4 &1296899791
 Transform:
   m_ObjectHideFlags: 0
@@ -5945,6 +5996,25 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0}
   m_Size: {x: 0.5, y: 1}
   m_Direction: 0
+--- !u!114 &1296899793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296899788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70c8de23e9f94f2b80ad8ad034df2431, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RedbeanCutsceneFlow
+  phaseTwoCutscenePrefab: {fileID: 2082889089961283651, guid: d345659ae77bb604fbc9d7e88406905f, type: 3}
+  deathCutscenePrefab: {fileID: 7923164847741706351, guid: 38c223cd915ef324788fd92643d0920a, type: 3}
+  fadeInDuration: 0.35
+  fadeOutDuration: 0.35
+  fadeColor: {r: 0, g: 0, b: 0, a: 1}
+  fadeSortingOrder: 32767
+  cutsceneCameraPriority: 100
 --- !u!1 &1508476069
 GameObject:
   m_ObjectHideFlags: 0
@@ -5958,6 +6028,7 @@ GameObject:
   - component: {fileID: 1508476070}
   - component: {fileID: 1508476073}
   - component: {fileID: 1508476074}
+  - component: {fileID: 1508476075}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -6050,7 +6121,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0f4c0e0d9fdc4d1cb7f1e9b40856a213, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleFeedback.RedbeanCombatPresentation
+  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleFeedback.BossCombatPresentation
   boss: {fileID: 1296899790}
   cameraBossTarget: {fileID: 0}
   bossDamageSource: {fileID: 0}
@@ -6059,6 +6130,10 @@ MonoBehaviour:
   playerIdleAnimationState: IDLE Blend Tree
   playerMovingAnimationBool: IsMoving
   bossCombatBehaviour: {fileID: 0}
+  introAdditionalCombatBehaviours: []
+  introAdditionalIdleAnimators: []
+  introAdditionalIdleAnimationState: Idle
+  introAdditionalMovingAnimationBool: IsMoving
   bossRevealRenderer: {fileID: 0}
   bossAnimator: {fileID: 0}
   bossPreviewAnimationState: 03_Sleeve_Sweep
@@ -6066,6 +6141,7 @@ MonoBehaviour:
   bossPreviewPreservedBools:
   - Initialized
   - Phase2
+  bossApproachAnimationState: 
   bossIdleAnimationState: 01_Idle
   bossFocusOffset: {x: 0, y: 0.25}
   bossFocusZoom: 3.2
@@ -6103,24 +6179,30 @@ MonoBehaviour:
   characterShadowColor: {r: 0, g: 0, b: 0, a: 0.42}
   shadowProjectionScale: 0.45
   shadowProjectionSkew: 0.55
-  playerShadowVerticalOffset: 0.05
+  playerShadowVerticalOffset: 0.35
   bossShadowVerticalOffset: 0.08
   shadowSortingOrderOffset: -1
   attackShakeStrength: 0.1
   attackShakeDuration: 0.1
   damagedShakeStrength: 0.24
   damagedShakeDuration: 0.18
+  repeatedDamagedShakeStrengthMultiplier: 1
+  repeatedDamagedShakeDurationMultiplier: 1
+  damagedShakeCooldown: 0
   attackHitStop: 0.035
   damagedHitStop: 0.07
   enablePlayerDamageFlash: 1
   playerDamageFlashColor: {r: 1, g: 1, b: 1, a: 1}
   playerDamageFlashDuration: 0.1
   enableSlashVfx: 1
-  enableBossHitSparkVfx: 0
-  enablePlayerDamagedSparkVfx: 0
   slashInnerColor: {r: 1, g: 0.96, b: 0.86, a: 1}
   slashOuterColor: {r: 0.95, g: 0.04, b: 0.08, a: 1}
-  hitSparkColor: {r: 1, g: 0.18039216, b: 0.078431375, a: 1}
+  enableBossRecoveryFeedback: 1
+  recoveryAccent: {r: 1, g: 0.16, b: 0.34, a: 1}
+  recoveryHitStop: 0.055
+  snailBride: {fileID: 0}
+  dashInputBuffer: 0
+  recoveryHitShakeMultiplier: 1.5
 --- !u!114 &1508476074
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6165,6 +6247,38 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &1508476075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508476069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ece51f2901e7445ab60da3685d6b5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
+  ShowDebugText: 0
+  ShowCameraFrustum: 1
+  IgnoreTimeScale: 0
+  WorldUpOverride: {fileID: 0}
+  ChannelMask: -1
+  UpdateMethod: 2
+  BlendUpdateMethod: 1
+  LensModeOverride:
+    Enabled: 0
+    DefaultMode: 2
+  DefaultBlend:
+    Style: 1
+    Time: 2
+    CustomCurve:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  CustomBlends: {fileID: 0}
 --- !u!1 &1562506295
 GameObject:
   m_ObjectHideFlags: 0
@@ -6233,6 +6347,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1380832436524774485, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.44
+      objectReference: {fileID: 0}
+    - target: {fileID: 1380832436524774485, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -12.05
+      objectReference: {fileID: 0}
     - target: {fileID: 1700317284345701709, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

@@ -22,6 +22,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private RedbeanMouseHairpin hairpin;
         [SerializeField] private FlowerHairpin flowerHairpin;
         [SerializeField] private ItemInteractable itemPrefab;
+        [SerializeField] private RedbeanCutsceneFlow cutsceneFlow;
 
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
@@ -32,7 +33,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public bool hasLotusDealTime { get; private set; }
         public event Action OnChaseEnter;
         private bool isInitialized;
+        private bool isCutscenePlaying;
+        private bool isDead;
+        private bool isDeathFlowCompleted;
         
+        public bool IsInRecovery => isActiveAndEnabled && !isCutscenePlaying && !isDead &&
+                                    _behaviourStateMachine?.IsInRecovery == true;
+
         private ItemHandler playerItemHandler;
         
         public override void Initialize(Transform playerTrm)
@@ -84,6 +91,26 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         
         private void DeathEvent()
         {
+            if (isDead)
+                return;
+
+            isDead = true;
+            BeginCutscene();
+
+            if (cutsceneFlow == null ||
+                !cutsceneFlow.PlayDeath(TargetPlayer, CompleteDeath))
+            {
+                CompleteDeath();
+            }
+        }
+
+        private void CompleteDeath()
+        {
+            if (isDeathFlowCompleted)
+                return;
+
+            isDeathFlowCompleted = true;
+            isCutscenePlaying = false;
             DropItem();
             stage.Execute();
         }
@@ -99,9 +126,41 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         private void SecondPhase()
         {
+            if (_isSecPhase || isDead)
+                return;
+
+            BeginCutscene();
+
+            if (cutsceneFlow == null ||
+                !cutsceneFlow.PlayPhaseTwo(TargetPlayer, CompleteSecondPhase))
+            {
+                CompleteSecondPhase();
+            }
+        }
+
+        private void CompleteSecondPhase()
+        {
+            if (isDead)
+                return;
+
             _isSecPhase = true;
             moveMd.Speed = bossStat.SecSpeed;
+            renderMd.gameObject.SetActive(true);
+            renderMd.PlayAnimation();
             renderMd.ChangeAnimBool(Animator.StringToHash("Phase2"),true);
+
+            // 컷씬 직전 공격 상태가 남아 있으면 Animator만 Idle로 보인 채 FSM이 멈출 수 있습니다.
+            // 2페이즈는 항상 Chase부터 다시 시작해 정상적으로 공격 조건을 검사하게 합니다.
+            _behaviourStateMachine.ChangeState(StateEnum.Chase);
+            isCutscenePlaying = false;
+        }
+
+        private void BeginCutscene()
+        {
+            isCutscenePlaying = true;
+            moveMd.StopMove();
+            renderMd.PauseAnimation();
+            renderMd.gameObject.SetActive(false);
         }
         public void EndTrigger()
         {
@@ -114,7 +173,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         }
         private void Update()
         {
-            if (isInitialized)
+            if (isInitialized && !isCutscenePlaying && !isDead)
                 _behaviourStateMachine.UpdateState();
         }
 

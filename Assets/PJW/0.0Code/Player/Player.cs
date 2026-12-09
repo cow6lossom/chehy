@@ -1,4 +1,5 @@
-    using System;
+using System;
+using System.Collections;
 using Tyu.Scripts;
 using UnityEngine;
 using UnityEngine.Splines;
@@ -15,6 +16,19 @@ public class Player : HealthModule, IDamageable
     //플레이어에서 움직임,공격,대시,스킬 사용 여부를 설정할수있게 PlayerActionState를 갖게해줌
     
     [SerializeField] private float health = 100f;
+    [SerializeField, Min(0f)] private float hitStunDuration = 0.22f;
+
+    public event Action<Vector2, int> OnBasicAttackStarted;
+
+    private float dashBufferDuration;
+    private float dashBufferExpiresAt = float.NegativeInfinity;
+    private Vector2 bufferedDashDirection;
+    private Coroutine hitStunRoutine;
+    private bool isHitStunned;
+    private bool canMoveBeforeHit;
+    private bool canAttackBeforeHit;
+    private bool canDashBeforeHit;
+    private bool canUseSkillBeforeHit;
 
     public Input InputCompo {  get; private set; }
 
@@ -111,15 +125,33 @@ public class Player : HealthModule, IDamageable
     {
         if (!ActionState.CanAttack) return;
 
-        AttackCompo.Attack(GetAttackDirection());
+        Vector2 direction = GetAttackDirection();
+        if (direction.sqrMagnitude > 0.001f)
+            AttackCompo.transform.rotation = Quaternion.Euler(0f, 0f,
+                Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        OnBasicAttackStarted?.Invoke(direction, AttackCompo.NextAttackCombo);
+        AttackCompo.Attack(direction);
     }
 
     private void HandleDash()
     //대시 가능 여부 확인하고 실행하는 메서드
     {
-        if (!ActionState.CanDash) return;
+        if (ActionState.CanDash && DashCompo.HasAvailableDash)
+        {
+            dashBufferExpiresAt = float.NegativeInfinity;
+            DashCompo.Dash(InputCompo.LastDir);
+        }
+        else if (dashBufferDuration > 0f && _currentHp > 0f)
+        {
+            bufferedDashDirection = InputCompo.LastDir;
+            dashBufferExpiresAt = Time.time + dashBufferDuration;
+        }
+    }
 
-        DashCompo.Dash(InputCompo.LastDir);
+    public void SetDashBufferDuration(float duration)
+    {
+        dashBufferDuration = duration;
+        dashBufferExpiresAt = float.NegativeInfinity;
     }
 
     private void HandlSkill()
@@ -133,10 +165,17 @@ public class Player : HealthModule, IDamageable
 
     private void Update()
     {
+        if (dashBufferExpiresAt >= Time.time && ActionState.CanDash && DashCompo.HasAvailableDash && _currentHp > 0f)
+        {
+            dashBufferExpiresAt = float.NegativeInfinity;
+            DashCompo.Dash(bufferedDashDirection);
+        }
+
         Vector2 direction = ActionState.CanMove ? InputCompo.Dir : Vector2.zero;
         //움직일수있는지에 따라서 애니매이션에 할당되는 Dir을 다르게한다.(삼항 연산자 사용)
 
         AnimationCompo.SetMoveAnimation(direction, InputCompo.LastDir);
+       
         //전에 값을 저장한걸 받아와서 input에서 그리고 받아온 값으로 AnimationCompo에 값 할당
 
         AttackCompo.transform.rotation = Quaternion.Euler(0, 0, InputCompo.mouseAngle);
@@ -166,6 +205,7 @@ public class Player : HealthModule, IDamageable
 
         if(_currentHp <= 0f)
         {
+            CancelHitStun(false);
             SkillCompo.CancelSkill();
             DashCompo.CancelDash();
 
@@ -185,9 +225,86 @@ public class Player : HealthModule, IDamageable
         {
             PassiveEvents.RaiseBeingHit(actualDamage);
             PassiveEvents.RaiseHealthLost(actualDamage);
-            // 피격 애니메이션 실행
-            AnimationCompo.PlayHit(InputCompo.LastDir);
+
+            BeginHitStun();
         }
+    }
+
+    private void BeginHitStun()
+    {
+        // 피격 당했을때
+        if (!isHitStunned)
+        {
+            // 스킬은 ActionState를 잠근 채 실행되므로, 먼저 정상 종료해 행동 상태를 복구한다.
+            // 그 다음 상태를 저장해야 경직 종료 시 오래된 false 값이 다시 적용되지 않는다.
+            SkillCompo.CancelSkill();
+            DashCompo.CancelDash();
+
+            canMoveBeforeHit = ActionState.CanMove;
+            canAttackBeforeHit = ActionState.CanAttack;
+            canDashBeforeHit = ActionState.CanDash;
+            canUseSkillBeforeHit = ActionState.CanUseSkill;
+            isHitStunned = true;
+        }
+
+        ActionState.SetState(false, false, false, false);
+        MoveCompo.SetMoveDir(Vector2.zero);
+        MoveCompo.StopMove();
+        AnimationCompo.ForceIdle(InputCompo.LastDir);
+
+        if (hitStunRoutine != null)
+            StopCoroutine(hitStunRoutine);
+
+        hitStunRoutine = StartCoroutine(HitStunRoutine());
+    }
+
+    private IEnumerator HitStunRoutine() //피격 당했을때 몇초 피격 delay주기
+    {
+        yield return new WaitForSecondsRealtime(hitStunDuration);
+
+        hitStunRoutine = null;
+
+        if (_currentHp <= 0f)
+        {
+            isHitStunned = false;
+            yield break;
+        }
+
+        ActionState.SetState(
+            canMoveBeforeHit,
+            canAttackBeforeHit,
+            canDashBeforeHit,
+            canUseSkillBeforeHit);
+
+        Vector2 moveDirection = canMoveBeforeHit
+            ? InputCompo.Dir
+            : Vector2.zero;
+
+        AnimationCompo.ResumeLocomotion(
+            moveDirection,
+            InputCompo.LastDir);
+
+        isHitStunned = false;
+    }
+
+    private void CancelHitStun(bool restorePreviousState)
+    {
+        if (hitStunRoutine != null)
+        {
+            StopCoroutine(hitStunRoutine);
+            hitStunRoutine = null;
+        }
+
+        if (isHitStunned && restorePreviousState && ActionState != null)
+        {
+            ActionState.SetState(
+                canMoveBeforeHit,
+                canAttackBeforeHit,
+                canDashBeforeHit,
+                canUseSkillBeforeHit);
+        }
+
+        isHitStunned = false;
     }
 
     public void SetGurard(bool value)
@@ -197,11 +314,11 @@ public class Player : HealthModule, IDamageable
 
     public void Heal(float amount)
     {
-        //사망상태면 회복안함
-        if (_currentHp < 0f) return;
+        // 사망 상태이거나 올바르지 않은 회복량이면 회복하지 않는다.
+        if (_currentHp <= 0f || amount <= 0f) return;
 
-        //최대 체력이면 회복 넘어서안함
-        _currentHp = Mathf.Min(_currentHp +  amount, MaxHp);
+        // 공용 회복 함수를 사용해 HP를 제한하고 OnHpChanged 이벤트도 발생시킨다.
+        HealHp(amount);
 
         //기존 체력 변수에 동기화 하기
         health = _currentHp;
@@ -209,6 +326,9 @@ public class Player : HealthModule, IDamageable
 
     private void OnDisable()
     {
+        dashBufferExpiresAt = float.NegativeInfinity;
+        CancelHitStun(_currentHp > 0f);
+
         InputCompo.OnMoved -= MoveCompo.SetMoveDir;
 
         InputCompo.OnAttacked -= HandleAttack;
@@ -225,8 +345,9 @@ public class Player : HealthModule, IDamageable
         
     }
     
-    public void ResetForRetry()
+    public void ResetForRetry() //재전투를 위한 초기화
     {
+        CancelHitStun(false);
         _currentHp = MaxHp;
         health = _currentHp;
 
@@ -239,8 +360,9 @@ public class Player : HealthModule, IDamageable
         enabled = true;
     }
     
-    public void ResetForNewRun()
+    public void ResetForNewRun()//아예 게임 재 시작을 위한 초기화
     {
+        CancelHitStun(false);
         _currentHp = MaxHp;
         health = _currentHp;
 

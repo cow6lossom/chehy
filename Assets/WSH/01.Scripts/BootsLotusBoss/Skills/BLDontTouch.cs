@@ -37,6 +37,7 @@ public class BLDontTouch : MonoBehaviour
         transform.root.GetComponentInChildren<BootsLotusMovement>().DontTouchMove();
         StartCoroutine(Counter());
         yield return new WaitForSeconds(_protectTime);
+        GetComponentInParent<BootsLotus>().GetComponentInChildren<LotusBoss>().PlayIdle();
         yield return new WaitForSeconds(_enterTime);
         transform.parent.GetComponent<BootsLotusAttack>().SkillWork();
     }
@@ -44,9 +45,9 @@ public class BLDontTouch : MonoBehaviour
     public IEnumerator Counter()
     {
         yield return new WaitForSeconds(_dealNoticeTime);
-        var target = Physics2D.OverlapBox(transform.position, new Vector2(blBossStat.Range, blBossStat.Range), _whatIsPlayer);
+        var target = Physics2D.OverlapBox(transform.position, new Vector2(blBossStat.Range, blBossStat.Range), 0f, _whatIsPlayer);
         
-        if(target == null)
+        if(target != null)
         {
             if (target.TryGetComponent<HealthModule>(out HealthModule healthModule))
             {

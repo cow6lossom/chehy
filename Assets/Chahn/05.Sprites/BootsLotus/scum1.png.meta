@@ -1,31 +1,31 @@
 fileFormatVersion: 2
-guid: 2ca937cd5359e8e4886f17ed9a9b74f9
+guid: 4f4eb704d79a29b4e99893c34437c33e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 9020352857099255317
-    second: player_Front_Idle_0
+      213: 6864637378476182867
+    second: scum1_0
   - first:
-      213: -8271087454759575209
-    second: player_Front_Idle_1
+      213: 3035289500948991847
+    second: scum1_1
   - first:
-      213: -6588541898038429429
-    second: player_Front_Idle_2
+      213: 8302186644720340033
+    second: scum1_2
   - first:
-      213: 8723387407747455360
-    second: player_Front_Idle_3
+      213: 3163091452686624543
+    second: scum1_3
   - first:
-      213: -2271162739896378390
-    second: player_Front_Idle_4
+      213: -1719746646804549946
+    second: scum1_4
   - first:
-      213: 4271043386628191770
-    second: player_Front_Idle_5
+      213: -4618740652217655347
+    second: scum1_5
   - first:
-      213: -7662154601898613212
-    second: player_Front_Idle_6
+      213: 5131135450407806510
+    second: scum1_6
   - first:
-      213: -499985623599992288
-    second: player_Front_Idle_7
+      213: 4712059519818537803
+    second: scum1_7
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -72,7 +72,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -123,177 +123,133 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: player_Front_Idle_0
+      name: scum1_0
       rect:
         serializedVersion: 2
-        x: 6
-        y: 133
-        width: 39
-        height: 41
+        x: 0
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 51eb414b12bbe2d70800000000000000
-      internalID: 9020352857099255317
+      spriteID: 35d01f74357144f50800000000000000
+      internalID: 6864637378476182867
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Idle_1
+      name: scum1_1
       rect:
         serializedVersion: 2
-        x: 70
-        y: 133
-        width: 38
-        height: 41
+        x: 128
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 751add038c1373d80800000000000000
-      internalID: -8271087454759575209
+      spriteID: 76f898e28b38f1a20800000000000000
+      internalID: 3035289500948991847
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Idle_2
+      name: scum1_2
       rect:
         serializedVersion: 2
-        x: 135
-        y: 133
-        width: 35
-        height: 41
+        x: 256
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: b0934a32d0cc094a0800000000000000
-      internalID: -6588541898038429429
+      spriteID: 14c4c8934ca473370800000000000000
+      internalID: 8302186644720340033
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Idle_3
+      name: scum1_3
       rect:
         serializedVersion: 2
-        x: 8
-        y: 69
-        width: 34
-        height: 39
+        x: 384
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 08917ecf0a2bf0970800000000000000
-      internalID: 8723387407747455360
+      spriteID: f17e57ddaee85eb20800000000000000
+      internalID: 3163091452686624543
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Idle_4
+      name: scum1_4
       rect:
         serializedVersion: 2
-        x: 71
-        y: 69
-        width: 35
-        height: 40
+        x: 512
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: aeb9f5d65853b70e0800000000000000
-      internalID: -2271162739896378390
+      spriteID: 6ceab8d498b3228e0800000000000000
+      internalID: -1719746646804549946
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: player_Front_Idle_5
+      name: scum1_5
       rect:
         serializedVersion: 2
-        x: 134
-        y: 69
-        width: 38
-        height: 41
+        x: 640
+        y: 0
+        width: 128
+        height: 128
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a163148c45bc54b30800000000000000
-      internalID: 4271043386628191770
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_Front_Idle_6
-      rect:
-        serializedVersion: 2
-        x: 4
-        y: 5
-        width: 41
-        height: 41
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 42665b34cfe8aa590800000000000000
-      internalID: -7662154601898613212
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: player_Front_Idle_7
-      rect:
-        serializedVersion: 2
-        x: 68
-        y: 5
-        width: 40
-        height: 41
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 022358079b1bf09f0800000000000000
-      internalID: -499985623599992288
+      spriteID: dcf19e219dfe6efb0800000000000000
+      internalID: -4618740652217655347
       vertices: []
       indices: 
       edges: []
@@ -302,7 +258,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 4782276bc74c28a4483496f01f88bea2
     internalID: 0
     vertices: []
     indices: 
@@ -310,16 +266,16 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     spriteCustomMetadata:
-      entries: []
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":128.0,"y":128.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
     nameFileIdTable:
-      player_Front_Idle_0: 9020352857099255317
-      player_Front_Idle_1: -8271087454759575209
-      player_Front_Idle_2: -6588541898038429429
-      player_Front_Idle_3: 8723387407747455360
-      player_Front_Idle_4: -2271162739896378390
-      player_Front_Idle_5: 4271043386628191770
-      player_Front_Idle_6: -7662154601898613212
-      player_Front_Idle_7: -499985623599992288
+      scum1_0: 6864637378476182867
+      scum1_1: 3035289500948991847
+      scum1_2: 8302186644720340033
+      scum1_3: 3163091452686624543
+      scum1_4: -1719746646804549946
+      scum1_5: -4618740652217655347
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

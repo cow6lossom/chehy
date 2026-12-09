@@ -12,6 +12,9 @@ public class lectern : MonoBehaviour
     [SerializeField] private LayerMask isPlayer;
 
     [SerializeField] private TextMeshPro text;
+    [SerializeField] private Animator animator;
+    
+    private int interactClipHash = Animator.StringToHash("Interact");
     
     public bool isinteraction { get; set; }
 
@@ -25,7 +28,7 @@ public class lectern : MonoBehaviour
     private void Awake()
     {
         text.fontSize = 0;
-        IsInteraction(false);
+        uiparent.SetActive(false);
     }
 
     private void OnEnable()
@@ -77,7 +80,7 @@ public class lectern : MonoBehaviour
                 return;
             }
             
-            IsInteraction(true);
+            IsInteraction();
         }
     }
 
@@ -88,13 +91,20 @@ public class lectern : MonoBehaviour
     }
     
     
-    public void IsInteraction(bool value)
+    public void IsInteraction()
     {
-        uiparent.SetActive(value);
+        animator.SetTrigger(interactClipHash);
+        
     }
 
     private void HandleStageCleared()
     {
         canInteract = true;
     }
+
+    public void SetBossSelection()
+    {
+        uiparent.SetActive(true);
+    }
+    
 }

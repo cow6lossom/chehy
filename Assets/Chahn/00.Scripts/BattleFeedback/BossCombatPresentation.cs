@@ -1,15 +1,17 @@
 using System.Collections;
 using System.Collections.Generic;
 using Tyu.Scripts.Modules;
+using Tyu.Scripts.Boss.RedbeanMouse;
 using UnityEngine;
 using UnityEngine.Serialization;
+using SnailBrideController = WSH._01.Scripts.SnailBride.SnailBride;
 
 namespace Chahn._00.Scripts.BattleFeedback
 {
     
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Camera))]
-    public sealed class BossCombatPresentation : MonoBehaviour
+    public sealed class BossCombatPresentation : MonoBehaviour //보스 전투 연출 (AI 코드임)
     {
         private enum CameraMode
         {
@@ -23,7 +25,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private AbstractBoss boss;
         [Tooltip("카메라가 플레이어와 함께 화면에 담을 보스입니다. 비어 있으면 boss의 Transform을 자동으로 사용합니다.")]
         [SerializeField] private Transform cameraBossTarget;
-        [Tooltip("보스 피격 흔들림과 VFX를 발생시킬 체력 모듈입니다. 비어 있으면 boss.healthMd를 자동으로 사용합니다.")]
+        [Tooltip("보스 피격 흔들림과 히트스톱을 발생시킬 체력 모듈입니다. 비어 있으면 boss.healthMd를 자동으로 사용합니다.")]
         [SerializeField] private HealthModule bossDamageSource;
         [Tooltip("플레이어의 몸 전체를 카메라 안에 담는 데 사용할 렌더러입니다. 비어 있으면 플레이어 자식에서 자동으로 찾습니다.")]
         [SerializeField] private Renderer playerFramingRenderer;
@@ -36,6 +38,14 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private string playerMovingAnimationBool = "IsMoving";
         [Tooltip("연출이 끝날 때까지 멈춰 둘 보스 전투 스크립트입니다. 비어 있으면 boss를 사용합니다.")]
         [SerializeField] private MonoBehaviour bossCombatBehaviour;
+        [Tooltip("다인 보스에서 인트로 동안 함께 멈춰 둘 전투 스크립트입니다.")]
+        [SerializeField] private MonoBehaviour[] introAdditionalCombatBehaviours;
+        [Tooltip("인트로 동안 지정한 Idle State만 재생할 보조 캐릭터 Animator입니다.")]
+        [SerializeField] private Animator[] introAdditionalIdleAnimators;
+        [Tooltip("보조 캐릭터 Animator에서 재생할 Idle State 이름입니다.")]
+        [SerializeField] private string introAdditionalIdleAnimationState = "Idle";
+        [Tooltip("전투 시작 시 보조 캐릭터의 걷기 애니메이션을 다시 켤 Bool 이름입니다.")]
+        [SerializeField] private string introAdditionalMovingAnimationBool = "IsMoving";
         [Tooltip("보스가 화면 가장자리에 처음 걸쳤는지 판정할 렌더러입니다. 비어 있으면 보스 자식에서 가져옵니다.")]
         [SerializeField] private Renderer bossRevealRenderer;
         [Tooltip("공개 연출에서 재생할 보스 Animator입니다. 비어 있으면 보스 자식에서 가져옵니다.")]
@@ -46,6 +56,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private string bossPreviewAnimationBool = "SleeveAttack";
         [Tooltip("미리보기 공격 중에도 현재 값을 유지할 상태용 Bool입니다. 이동/공격 Bool은 임시로 꺼서 Any State 전이 충돌을 막습니다.")]
         [SerializeField] private string[] bossPreviewPreservedBools = { "Initialized", "Phase2" };
+        [SerializeField] private string bossApproachAnimationState;
         [SerializeField] private string bossIdleAnimationState = "01_Idle";
         [SerializeField] private Vector2 bossFocusOffset = new(0f, 0.25f);
         [SerializeField, Min(0.1f)] private float bossFocusZoom = 3.2f;
@@ -111,7 +122,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Range(0.1f, 1f)] private float shadowProjectionScale = 0.45f;
         [Tooltip("그림자가 캐릭터 발에서 오른쪽으로 뻗는 기울기입니다. 음수로 바꾸면 왼쪽으로 뻗습니다.")]
         [SerializeField, Range(-2f, 2f)] private float shadowProjectionSkew = 0.55f;
-        [SerializeField] private float playerShadowVerticalOffset = 0.05f;
+        [Tooltip("플레이어 그림자를 발 쪽으로 올리는 월드 좌표 보정값입니다. 값이 클수록 그림자가 발에 가까워집니다.")]
+        [SerializeField] private float playerShadowVerticalOffset = 0.35f;
         [SerializeField] private float bossShadowVerticalOffset = 0.08f;
         [SerializeField] private int shadowSortingOrderOffset = -1;
 
@@ -120,6 +132,12 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Min(0f)] private float attackShakeDuration = 0.10f;
         [SerializeField, Min(0f)] private float damagedShakeStrength = 0.24f;
         [SerializeField, Min(0f)] private float damagedShakeDuration = 0.20f;
+        [Tooltip("첫 피격 이후 반복되는 카메라 흔들림의 강도 배율입니다.")]
+        [SerializeField, Range(0f, 1f)] private float repeatedDamagedShakeStrengthMultiplier = 1f;
+        [Tooltip("첫 피격 이후 반복되는 카메라 흔들림의 지속시간 배율입니다.")]
+        [SerializeField, Range(0f, 1f)] private float repeatedDamagedShakeDurationMultiplier = 1f;
+        [Tooltip("여러 적의 동시 공격으로 피격 흔들림이 계속 연장되는 것을 막는 최소 간격입니다.")]
+        [SerializeField, Min(0f)] private float damagedShakeCooldown;
         [SerializeField, Range(0f, 0.2f)] private float attackHitStop = 0.035f;
         [SerializeField, Range(0f, 0.2f)] private float damagedHitStop = 0.075f;
         [Tooltip("플레이어가 피격될 때 캐릭터 모양을 잠깐 흰색으로 표시합니다.")]
@@ -127,16 +145,33 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private Color playerDamageFlashColor = Color.white;
         [SerializeField, Min(0.01f)] private float playerDamageFlashDuration = 0.1f;
 
-        [Header("VFX")]
-        [Tooltip("플레이어 공격 시 Slash Inner/Outer Color를 사용하는 베기 궤적과 파편을 표시합니다.")]
+        [Header("Slash")]
+        [Tooltip("플레이어 공격 시 파티클 없이 LineRenderer 베기 궤적만 표시합니다.")]
         [SerializeField] private bool enableSlashVfx = true;
-        [Tooltip("보스가 피격될 때 Hit Spark Color를 사용하는 파편을 표시합니다.")]
-        [SerializeField] private bool enableBossHitSparkVfx = true;
-        [Tooltip("플레이어가 피격될 때 붉은 파편을 표시합니다.")]
-        [SerializeField] private bool enablePlayerDamagedSparkVfx = true;
         [SerializeField] private Color slashInnerColor = new(1f, 0.96f, 0.86f, 1f);
         [SerializeField] private Color slashOuterColor = new(0.95f, 0.04f, 0.08f, 1f);
-        [SerializeField] private Color hitSparkColor = new(1f, 0.12f, 0.08f, 1f);
+        [SerializeField] private Color secondSlashInnerColor = new(0.74f, 0.98f, 1f, 1f);
+        [SerializeField] private Color secondSlashOuterColor = new(0.16f, 0.49f, 1f, 1f);
+        [SerializeField, Min(0.01f)] private float firstSlashDuration = 0.24f;
+        [SerializeField, Min(0.01f)] private float secondSlashDuration = 0.17f;
+
+        [Header("Boss Recovery Feedback")]
+        [FormerlySerializedAs("enableRedbeanRecoveryFeedback")]
+        [SerializeField] private bool enableBossRecoveryFeedback;
+        [SerializeField] private Color recoveryAccent = new(1f, 0.16f, 0.34f);
+        [SerializeField, Range(0f, 0.2f)] private float recoveryHitStop = 0.055f;
+
+        [Header("Snail Bride Combat")]
+        [SerializeField] private SnailBrideController snailBride;
+        [SerializeField, Range(0f, 0.2f)] private float dashInputBuffer;
+        [SerializeField, Min(0f)] private float recoveryHitShakeMultiplier = 1.5f;
+
+        private Vector3 previousShakeOffset;
+        private RedbeanController redbean;
+
+        private bool IsBossInRecovery => redbean != null && redbean.IsInRecovery ||
+                                         snailBride != null && snailBride.IsInRecovery;
+        private BossRecoveryFeedback recoveryFeedback;
 
         private Camera combatCamera;
         private Player player;
@@ -148,6 +183,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         private float shakeEndRealtime;
         private float shakeStrength;
         private float shakeDuration;
+        private float nextDamagedShakeRealtime;
+        private bool hasPlayedDamagedShake;
         private float cameraZ;
         private float timeScaleBeforeHitStop = 1f;
         private bool subscribed;
@@ -158,6 +195,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         private bool playerAnimatorFrozenForIntro;
         private bool playerLockedForIntro;
         private bool bossSuspendedForIntro;
+        private bool externalCameraControl;
+        private bool[] additionalBehaviourEnabledBeforeIntro;
         private bool previewAnimatorIsolated;
         private CameraMode cameraMode;
         private Coroutine battleIntroRoutine;
@@ -186,13 +225,16 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             Shader spriteShader = Shader.Find("Sprites/Default");
             if (spriteShader != null)
-                effectMaterial = new Material(spriteShader) { name = "Runtime Combat Effect Material" };
+                effectMaterial = new Material(spriteShader) { name = "Runtime Slash Material" };
 
             Shader shadowShader = Shader.Find("Chehy/Character Silhouette Shadow");
             if (shadowShader != null)
                 characterShadowMaterial = new Material(shadowShader) { name = "Runtime Character Silhouette Shadow Material" };
 
             ResolveIntroReferences();
+            redbean = enableBossRecoveryFeedback ? boss as RedbeanController : null;
+            if ((redbean != null || snailBride != null) && effectMaterial != null)
+                recoveryFeedback = new BossRecoveryFeedback(transform, effectMaterial, combatantSortingLayerId, recoveryAccent);
             cameraMode = playBattleIntro ? CameraMode.Approach : CameraMode.Combat;
 
             if (playBattleIntro && bossCombatBehaviour != null)
@@ -201,10 +243,18 @@ namespace Chahn._00.Scripts.BattleFeedback
                 bossCombatBehaviour.enabled = false;
                 bossSuspendedForIntro = true;
             }
+
+            SuspendAdditionalCombatBehavioursForIntro();
+
+            if (playBattleIntro && !string.IsNullOrWhiteSpace(bossApproachAnimationState))
+                TryPlayBossAnimation(bossApproachAnimationState, out _, out _);
         }
 
         private void OnEnable()
         {
+            recoveryFeedback?.Clear();
+            hasPlayedDamagedShake = false;
+            nextDamagedShakeRealtime = 0f;
             previousTargetPositions.Clear();
             bindRoutine = StartCoroutine(BindWhenReady());
         }
@@ -234,7 +284,10 @@ namespace Chahn._00.Scripts.BattleFeedback
             approachCameraOffset.z = cameraZ;
             approachCameraZoom = combatCamera.orthographicSize;
 
-            player.InputCompo.OnAttacked += HandleAttackInput;
+            player.OnBasicAttackStarted += HandleBasicAttack;
+            player.AnimationCompo.OnFirstAttackImpact += HandleFirstAttackImpact;
+            if (snailBride != null)
+                player.SetDashBufferDuration(dashInputBuffer);
             player.OnDamaged += HandlePlayerDamaged;
             if (bossHealth != null)
                 bossHealth.OnDamaged += HandleBossDamaged;
@@ -258,6 +311,10 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (unscaledDelta <= 0f)
                 return;
 
+            // Timeline/Cinemachine 컷씬이 재생되는 동안에는 전투 카메라가 위치와 줌을 덮어쓰지 않습니다.
+            if (externalCameraControl)
+                return;
+
             switch (cameraMode)
             {
                 case CameraMode.Approach:
@@ -267,8 +324,19 @@ namespace Chahn._00.Scripts.BattleFeedback
 
                 case CameraMode.Combat:
                     FollowCombat(unscaledDelta);
+                    if (recoveryFeedback != null)
+                        recoveryFeedback.Tick(IsBossInRecovery && player._currentHp > 0f,
+                            GetRecoveryPoint(), unscaledDelta);
                     break;
             }
+        }
+
+        public void SetExternalCameraControl(bool value)
+        {
+            externalCameraControl = value;
+            previousShakeOffset = Vector3.zero;
+            if (value)
+                recoveryFeedback?.Clear();
         }
 
         private void FollowPlayerApproach(float unscaledDelta)
@@ -300,15 +368,27 @@ namespace Chahn._00.Scripts.BattleFeedback
                 ? zoomOutSharpness
                 : zoomInSharpness;
             float zoomBlend = 1f - Mathf.Exp(-activeZoomSharpness * unscaledDelta);
-            Vector3 followedPosition = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
+            Vector3 followedPosition = Vector3.Lerp(transform.position - previousShakeOffset,
+                desiredPosition, positionBlend);
+            previousShakeOffset = Vector3.zero;
 
             if (Time.realtimeSinceStartup < shakeEndRealtime)
             {
                 float remaining = Mathf.InverseLerp(shakeEndRealtime, shakeEndRealtime - shakeDuration,
                     Time.realtimeSinceStartup);
                 float falloff = Mathf.Clamp01(remaining);
-                Vector2 offset = Random.insideUnitCircle * shakeStrength * falloff;
-                followedPosition += new Vector3(offset.x, offset.y, 0f);
+                if (snailBride != null)
+                {
+                    float phase = (1f - falloff) * shakeDuration * 93f;
+                    previousShakeOffset = new Vector3(Mathf.Sin(phase), Mathf.Sin(phase * 0.73f) * 0.68f, 0f)
+                                          * (shakeStrength * falloff * falloff);
+                    followedPosition += previousShakeOffset;
+                }
+                else
+                {
+                    Vector2 offset = Random.insideUnitCircle * shakeStrength * falloff;
+                    followedPosition += new Vector3(offset.x, offset.y, 0f);
+                }
             }
 
             transform.position = followedPosition;
@@ -653,6 +733,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         private IEnumerator BattleIntroRoutine()
         {
             FreezePlayerForIntro();
+            PlayAdditionalIntroIdleAnimations();
 
             Vector3 cameraPositionBeforeFocus = transform.position;
             Transform bossTarget = GetCameraBossTarget();
@@ -700,7 +781,15 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
 
             previousTargetPositions.Clear();
-            EnableCombatants();
+            EnablePlayerControl();
+
+            // Player.OnEnable에서 입력 이벤트 구독이 복구된 다음에만 적 AI를 시작한다.
+            // 같은 프레임에 모두 켜면 적 Update가 먼저 실행되어 선공할 수 있다.
+            yield return null;
+            while (!IsPlayerControlReady())
+                yield return null;
+
+            EnableEnemyCombatants();
             cameraMode = CameraMode.Combat;
             battleIntroRoutine = null;
         }
@@ -850,6 +939,62 @@ namespace Chahn._00.Scripts.BattleFeedback
             previewAnimatorIsolated = false;
         }
 
+        private void SuspendAdditionalCombatBehavioursForIntro()
+        {
+            if (!playBattleIntro || introAdditionalCombatBehaviours == null)
+                return;
+
+            additionalBehaviourEnabledBeforeIntro =
+                new bool[introAdditionalCombatBehaviours.Length];
+
+            for (int i = 0; i < introAdditionalCombatBehaviours.Length; i++)
+            {
+                MonoBehaviour behaviour = introAdditionalCombatBehaviours[i];
+                if (behaviour == null)
+                    continue;
+
+                additionalBehaviourEnabledBeforeIntro[i] = behaviour.enabled;
+                behaviour.enabled = false;
+            }
+        }
+
+        private void PlayAdditionalIntroIdleAnimations()
+        {
+            if (introAdditionalIdleAnimators == null ||
+                string.IsNullOrWhiteSpace(introAdditionalIdleAnimationState))
+                return;
+
+            int fullPathHash = Animator.StringToHash(
+                $"Base Layer.{introAdditionalIdleAnimationState}");
+            int shortNameHash = Animator.StringToHash(
+                introAdditionalIdleAnimationState);
+
+            foreach (Animator animator in introAdditionalIdleAnimators)
+            {
+                if (animator == null)
+                    continue;
+
+                foreach (AnimatorControllerParameter parameter in animator.parameters)
+                {
+                    if (parameter.type == AnimatorControllerParameterType.Bool)
+                        animator.SetBool(parameter.nameHash, false);
+                    else if (parameter.type == AnimatorControllerParameterType.Trigger)
+                        animator.ResetTrigger(parameter.nameHash);
+                }
+
+                if (animator.HasState(0, fullPathHash))
+                    animator.Play(fullPathHash, 0, 0f);
+                else if (animator.HasState(0, shortNameHash))
+                    animator.Play(shortNameHash, 0, 0f);
+                else
+                    Debug.LogWarning(
+                        $"보조 캐릭터 Animator에서 Idle State '{introAdditionalIdleAnimationState}'를 찾지 못했습니다.",
+                        animator);
+
+                animator.Update(0f);
+            }
+        }
+
         private bool TryPlayBossAnimation(string stateName,
             out int fullPathHash, out int shortNameHash)
         {
@@ -948,10 +1093,18 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void EnableCombatants()
         {
+            EnablePlayerControl();
+            EnableEnemyCombatants();
+        }
+
+        private void EnablePlayerControl()
+        {
             if (playerAnimatorFrozenForIntro)
             {
                 if (playerAnimator != null)
+                {
                     playerAnimator.speed = playerAnimatorSpeedBeforeIntro;
+                }
 
                 playerAnimatorFrozenForIntro = false;
                 playerAnimator = null;
@@ -962,11 +1115,68 @@ namespace Chahn._00.Scripts.BattleFeedback
                 player.enabled = playerWasEnabledBeforeIntro;
                 playerLockedForIntro = false;
             }
+        }
 
+        private bool IsPlayerControlReady()
+        {
+            return player != null &&
+                   player.gameObject.activeInHierarchy &&
+                   player.enabled &&
+                   player.InputCompo != null &&
+                   player.InputCompo.isActiveAndEnabled;
+        }
+
+        private void EnableEnemyCombatants()
+        {
             if (bossSuspendedForIntro && bossCombatBehaviour != null)
             {
                 bossCombatBehaviour.enabled = bossBehaviourWasEnabledBeforeIntro;
                 bossSuspendedForIntro = false;
+            }
+
+            if (introAdditionalCombatBehaviours != null &&
+                additionalBehaviourEnabledBeforeIntro != null)
+            {
+                int count = Mathf.Min(
+                    introAdditionalCombatBehaviours.Length,
+                    additionalBehaviourEnabledBeforeIntro.Length);
+
+                for (int i = 0; i < count; i++)
+                {
+                    if (introAdditionalCombatBehaviours[i] != null)
+                    {
+                        introAdditionalCombatBehaviours[i].enabled =
+                            additionalBehaviourEnabledBeforeIntro[i];
+                    }
+                }
+
+                additionalBehaviourEnabledBeforeIntro = null;
+            }
+
+            EnableAdditionalMovingAnimations();
+        }
+
+        private void EnableAdditionalMovingAnimations()
+        {
+            if (introAdditionalIdleAnimators == null ||
+                string.IsNullOrWhiteSpace(introAdditionalMovingAnimationBool))
+                return;
+
+            int movingHash = Animator.StringToHash(introAdditionalMovingAnimationBool);
+            foreach (Animator animator in introAdditionalIdleAnimators)
+            {
+                if (animator == null)
+                    continue;
+
+                foreach (AnimatorControllerParameter parameter in animator.parameters)
+                {
+                    if (parameter.nameHash == movingHash &&
+                        parameter.type == AnimatorControllerParameterType.Bool)
+                    {
+                        animator.SetBool(movingHash, true);
+                        break;
+                    }
+                }
             }
         }
 
@@ -1024,41 +1234,61 @@ namespace Chahn._00.Scripts.BattleFeedback
             return currentPosition + lookAhead;
         }
 
-        private void HandleAttackInput()
+        private void HandleBasicAttack(Vector2 direction, int combo)
         {
-            if (player == null || cameraMode == CameraMode.IntroCinematic)
+            if (combo == 2)
+                PlayBasicSlash(direction, true);
+        }
+
+        private void HandleFirstAttackImpact(Vector2 direction) => PlayBasicSlash(direction, false);
+
+        private void PlayBasicSlash(Vector2 direction, bool horizontal)
+        {
+            if (!enableSlashVfx || player == null || externalCameraControl ||
+                cameraMode == CameraMode.IntroCinematic ||
+                (snailBride != null && cameraMode != CameraMode.Combat))
                 return;
 
-            Transform attackTransform = player.AttackCompo != null
-                ? player.AttackCompo.transform
-                : player.transform;
-
-            Vector2 direction = attackTransform.right;
-            if (direction.sqrMagnitude < 0.01f)
-                direction = Vector2.right;
-
-            if (enableSlashVfx)
-            {
-                StartCoroutine(PlaySlashArc(player.transform.position, direction.normalized));
-                EmitSparks(player.transform.position + (Vector3)(direction.normalized * 0.55f),
-                    direction.normalized, 7, slashOuterColor, 2.5f);
-            }
+            Transform weapon = player.AttackCompo.transform;
+            Vector2 slashDirection = direction.sqrMagnitude > 0.01f
+                ? direction.normalized
+                : (Vector2)weapon.right;
+            StartCoroutine(PlaySlashArc(weapon.position, slashDirection, horizontal));
         }
 
         private void HandleBossDamaged()
         {
-            if (player == null)
+            if (player == null || (snailBride != null &&
+                (cameraMode != CameraMode.Combat || externalCameraControl || bossHealth._currentHp <= 0f)))
                 return;
 
             Transform damagedBoss = bossHealth != null ? bossHealth.transform : GetCameraBossTarget();
             if (damagedBoss == null)
                 return;
 
-            Vector2 direction = (damagedBoss.position - player.transform.position).normalized;
+            bool recoveryHit = recoveryFeedback != null && !externalCameraControl &&
+                               cameraMode == CameraMode.Combat &&
+                               bossHealth._currentHp > 0f &&
+                               recoveryFeedback.TryShatter(IsBossInRecovery, GetRecoveryPoint(),
+                                   damagedBoss.position - player.transform.position);
+
+            if (recoveryHit)
+            {
+                AddShake(attackShakeStrength * recoveryHitShakeMultiplier, attackShakeDuration * 1.25f);
+                StartHitStop(Mathf.Max(attackHitStop, recoveryHitStop));
+                return;
+            }
             AddShake(attackShakeStrength, attackShakeDuration);
-            if (enableBossHitSparkVfx)
-                EmitSparks(damagedBoss.position, direction, 16, hitSparkColor, 4.8f);
             StartHitStop(attackHitStop);
+        }
+
+        private Vector3 GetRecoveryPoint()
+        {
+            if (bossRevealRenderer == null)
+                return redbean != null ? redbean.transform.position + Vector3.up * 0.7f : Vector3.zero;
+
+            Bounds bounds = bossRevealRenderer.bounds;
+            return bounds.center + Vector3.up * (bounds.extents.y * 0.25f);
         }
 
         private void HandlePlayerDamaged()
@@ -1067,15 +1297,25 @@ namespace Chahn._00.Scripts.BattleFeedback
                 return;
 
             PlayPlayerDamageFlash();
-            AddShake(damagedShakeStrength, damagedShakeDuration);
+            float currentRealtime = Time.realtimeSinceStartup;
+            bool isFirstDamagedShake = !hasPlayedDamagedShake;
+            if (isFirstDamagedShake || currentRealtime >= nextDamagedShakeRealtime)
+            {
+                float strengthMultiplier = isFirstDamagedShake
+                    ? 1f
+                    : repeatedDamagedShakeStrengthMultiplier;
+                float durationMultiplier = isFirstDamagedShake
+                    ? 1f
+                    : repeatedDamagedShakeDurationMultiplier;
 
-            Vector2 direction = Vector2.up;
-            if (TryGetBossCenter(out Vector2 bossCenter))
-                direction = ((Vector2)player.transform.position - bossCenter).normalized;
+                AddShake(
+                    damagedShakeStrength * strengthMultiplier,
+                    damagedShakeDuration * durationMultiplier);
 
-            if (enablePlayerDamagedSparkVfx)
-                EmitSparks(player.transform.position, direction, 22,
-                    new Color(0.72f, 0.01f, 0.02f, 1f), 5.5f);
+                hasPlayedDamagedShake = true;
+                nextDamagedShakeRealtime = currentRealtime + damagedShakeCooldown;
+            }
+
             StartHitStop(damagedHitStop);
         }
 
@@ -1094,6 +1334,21 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void AddShake(float strength, float duration)
         {
+            if (snailBride != null)
+            {
+                float now = Time.realtimeSinceStartup;
+                float activeStrength = now < shakeEndRealtime
+                    ? shakeStrength * Mathf.Clamp01((shakeEndRealtime - now) / shakeDuration)
+                    : 0f;
+                if (strength < activeStrength && now + duration <= shakeEndRealtime)
+                    return;
+
+                shakeStrength = Mathf.Max(strength, activeStrength);
+                shakeDuration = Mathf.Max(0.01f, duration);
+                shakeEndRealtime = now + shakeDuration;
+                return;
+            }
+
             shakeStrength = Mathf.Max(shakeStrength, strength);
             shakeDuration = Mathf.Max(0.01f, duration);
             shakeEndRealtime = Mathf.Max(shakeEndRealtime, Time.realtimeSinceStartup + duration);
@@ -1124,13 +1379,15 @@ namespace Chahn._00.Scripts.BattleFeedback
             hitStopRoutine = null;
         }
 
-        private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction)
+        private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction, bool horizontal)
         {
-            GameObject slashObject = new("Player Slash VFX");
+            GameObject slashObject = new(horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX");
+            slashObject.transform.SetParent(transform, false);
             LineRenderer line = slashObject.AddComponent<LineRenderer>();
             line.useWorldSpace = true;
             line.positionCount = 15;
-            line.sortingOrder = 100;
+            line.sortingLayerID = combatantSortingLayerId;
+            line.sortingOrder = 12000;
             line.numCapVertices = 3;
             line.numCornerVertices = 2;
             line.widthCurve = new AnimationCurve(
@@ -1143,13 +1400,15 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (effectMaterial != null)
                 line.sharedMaterial = effectMaterial;
 
+            Color innerColor = horizontal ? secondSlashInnerColor : slashInnerColor;
+            Color outerColor = horizontal ? secondSlashOuterColor : slashOuterColor;
             Gradient gradient = new();
             gradient.SetKeys(
                 new[]
                 {
-                    new GradientColorKey(slashOuterColor, 0f),
-                    new GradientColorKey(slashInnerColor, 0.48f),
-                    new GradientColorKey(slashOuterColor, 1f)
+                    new GradientColorKey(outerColor, 0f),
+                    new GradientColorKey(innerColor, 0.48f),
+                    new GradientColorKey(outerColor, 1f)
                 },
                 new[]
                 {
@@ -1160,17 +1419,25 @@ namespace Chahn._00.Scripts.BattleFeedback
                 });
             line.colorGradient = gradient;
 
-            float baseAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-            Vector3 arcCenter = center + (Vector3)(direction * 0.33f);
+            Vector2 across = Vector2.Perpendicular(direction);
+            bool facingFrontOrBack = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x);
+            bool sweepAlongAim = horizontal != facingFrontOrBack;
+            Vector2 sweepAxis = sweepAlongAim ? (horizontal ? direction : -direction) : -across;
+            Vector2 bowAxis = sweepAlongAim ? across : direction;
+
+            float halfSpan = horizontal ? 0.78f : 0.74f;
+            float bowDepth = horizontal ? 0.30f : 0.18f;
+            float forwardOffset = sweepAlongAim ? halfSpan + 0.24f : 0.72f;
+            Vector3 arcCenter = center + (Vector3)(direction * forwardOffset);
             for (int i = 0; i < line.positionCount; i++)
             {
                 float t = i / (line.positionCount - 1f);
-                float angle = baseAngle + Mathf.Lerp(-72f, 72f, t);
-                Vector2 radial = Quaternion.Euler(0f, 0f, angle) * Vector2.right;
-                line.SetPosition(i, arcCenter + (Vector3)(radial * 0.72f));
+                float length = Mathf.Lerp(-halfSpan, halfSpan, t);
+                float bow = Mathf.Sin(t * Mathf.PI) * bowDepth;
+                line.SetPosition(i, arcCenter + (Vector3)(sweepAxis * length + bowAxis * bow));
             }
 
-            float lifetime = 0.12f;
+            float lifetime = horizontal ? secondSlashDuration : firstSlashDuration;
             float elapsed = 0f;
             while (elapsed < lifetime)
             {
@@ -1182,51 +1449,6 @@ namespace Chahn._00.Scripts.BattleFeedback
             Destroy(slashObject);
         }
 
-        private void EmitSparks(Vector3 position, Vector2 direction, int count, Color color, float speed)
-        {
-            GameObject particleObject = new("Combat Hit Sparks");
-            particleObject.transform.position = position;
-
-            // 활성 오브젝트에 ParticleSystem을 추가하면 Unity가 즉시 재생을 시작할 수 있다.
-            // 재생 중 duration을 변경하면 오류가 발생하므로 모든 설정이 끝날 때까지 비활성화한다.
-            particleObject.SetActive(false);
-
-            ParticleSystem particles = particleObject.AddComponent<ParticleSystem>();
-            ParticleSystem.MainModule main = particles.main;
-            main.loop = false;
-            main.playOnAwake = false;
-            main.duration = 0.2f;
-            main.startLifetime = new ParticleSystem.MinMaxCurve(0.12f, 0.32f);
-            main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.45f, speed);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.11f);
-            main.startColor = color;
-            main.gravityModifier = 0.35f;
-            main.simulationSpace = ParticleSystemSimulationSpace.World;
-
-            ParticleSystem.EmissionModule emission = particles.emission;
-            emission.enabled = false;
-
-            ParticleSystem.ShapeModule shape = particles.shape;
-            shape.enabled = true;
-            shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 28f;
-            shape.radius = 0.04f;
-            particleObject.transform.right = direction.sqrMagnitude > 0.01f ? direction : Vector2.right;
-
-            ParticleSystemRenderer renderer = particles.GetComponent<ParticleSystemRenderer>();
-            renderer.sortingOrder = 101;
-            renderer.renderMode = ParticleSystemRenderMode.Stretch;
-            renderer.lengthScale = 2.2f;
-            renderer.velocityScale = 0.22f;
-            if (effectMaterial != null)
-                renderer.sharedMaterial = effectMaterial;
-
-            particleObject.SetActive(true);
-            particles.Emit(count);
-            particles.Play();
-            Destroy(particleObject, 1f);
-        }
-
         private void Unsubscribe()
         {
             if (!subscribed)
@@ -1234,9 +1456,12 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             if (player != null)
             {
-                if (player.InputCompo != null)
-                    player.InputCompo.OnAttacked -= HandleAttackInput;
+                player.OnBasicAttackStarted -= HandleBasicAttack;
+                if (player.AnimationCompo != null)
+                    player.AnimationCompo.OnFirstAttackImpact -= HandleFirstAttackImpact;
                 player.OnDamaged -= HandlePlayerDamaged;
+                if (snailBride != null)
+                    player.SetDashBufferDuration(0f);
             }
 
             if (bossHealth != null)
@@ -1258,6 +1483,7 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             RestoreBossPreviewAnimatorBools();
             EnableCombatants();
+            recoveryFeedback?.Clear();
             ClearCharacterShadows();
             ClearPlayerDamageFlash();
 
@@ -1277,6 +1503,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             Unsubscribe();
             ClearCharacterShadows();
             ClearPlayerDamageFlash();
+            recoveryFeedback?.Dispose();
             if (effectMaterial != null)
                 Destroy(effectMaterial);
             if (characterShadowMaterial != null)

@@ -22,6 +22,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         [SerializeField] private float _range;
         public float readyTime;
         public float recoveryTime;
+        public bool IsRecovering => Time.time < recoveryEndsAt;
+        private float recoveryEndsAt;
 
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _attackComplete;
@@ -69,6 +71,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
         {
             GetDirection();
             _dashCount = _maxDashCount;
+            recoveryEndsAt = 0f;
             _attacking = true;
         }
 
@@ -92,7 +95,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             else
             {
                 _attackComplete = false;
-                yield return new WaitForSeconds(recoveryTime);
+                recoveryEndsAt = Time.time + recoveryTime;
             }
         }
 

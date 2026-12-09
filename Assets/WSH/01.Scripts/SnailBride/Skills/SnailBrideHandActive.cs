@@ -18,6 +18,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         
         public float readyTime { get; private set; }
         public float recoveryTime { get; private set; }
+        public bool IsRecovering => Time.time < recoveryEndsAt;
+        private float recoveryEndsAt;
 
         [SerializeField] private int randValue = 0;
 
@@ -31,6 +33,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
         public void GetBachelor(Bachelor.Bachelor target)
         {
             _bachelor = target;
+            recoveryEndsAt = 0f;
         }
 
         public void SelectAttack()
@@ -62,7 +65,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 XAttack();
             }
-            yield return new WaitForSeconds(recoveryTime);
+            recoveryEndsAt = Time.time + recoveryTime;
         }
         
 

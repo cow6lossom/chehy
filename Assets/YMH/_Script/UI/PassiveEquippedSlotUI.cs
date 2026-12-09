@@ -9,6 +9,11 @@ public class PassiveEquippedSlotUI : MonoBehaviour
     public event Action<PassiveBase, RectTransform> OnSlotHovered;
     public event Action OnSlotExited;
 
+    public void SetPassiveManager(PassiveManager passiveManager)
+    {
+        _passiveManager = passiveManager;
+    }
+
     private void Awake()
     {
         for (int i = 0; i < _slots.Length; i++)
@@ -17,6 +22,9 @@ public class PassiveEquippedSlotUI : MonoBehaviour
 
     public void Refresh()
     {
+        if (_passiveManager == null)
+            return;
+
         for (int i = 0; i < _slots.Length; i++)
         {
             int index = i;

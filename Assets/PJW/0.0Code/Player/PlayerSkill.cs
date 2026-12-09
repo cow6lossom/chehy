@@ -141,6 +141,17 @@ public class PlayerSkill : MonoBehaviour
         inventoryUI.ToggleInventory();
     }
 
+    public void SetInventoryUI(InventoryUI sceneInventoryUI)
+    {
+        inventoryUI = sceneInventoryUI;
+    }
+
+    public void ClearInventoryUI(InventoryUI sceneInventoryUI)
+    {
+        if (inventoryUI == sceneInventoryUI)
+            inventoryUI = null;
+    }
+
     public void ItemUsed()
     {
         if (itemHandler == null) return;

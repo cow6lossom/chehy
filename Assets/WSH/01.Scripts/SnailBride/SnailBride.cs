@@ -16,6 +16,8 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _allDie;
         private bool _initialized;
+
+        public bool IsInRecovery => isActiveAndEnabled && _skills != null && _skills.IsRecovering;
         
         [Header("Bachelor")]
         
@@ -92,6 +94,7 @@ namespace WSH._01.Scripts.SnailBride
         void AllDieBachelor()
         {
             _secondPage = true;
+            _health.BeginSecondPhase();
             _skills.SecondPage();
         }
 
