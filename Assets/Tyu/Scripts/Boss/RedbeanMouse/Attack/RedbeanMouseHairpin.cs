@@ -5,7 +5,6 @@ using UnityEngine;
 
 namespace Tyu.Scripts.Boss.RedbeanMouse
 {
-    [RequireComponent(typeof(BoxCollider2D), typeof(SpriteRenderer))]
     public class RedbeanMouseHairpin : MonoBehaviour
     {
         [Header("Components")]

@@ -1559,7 +1559,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &6942713606440549761
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2024,7 +2024,7 @@ Transform:
   m_GameObject: {fileID: 6249440832610246061}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.07, y: -4.98, z: 0}
+  m_LocalPosition: {x: -3.33, y: -12.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2081,7 +2081,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
+  m_Sprite: {fileID: 5713217621272151118, guid: 35d62f8d0105ed043a7b9c64195ec36a, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -2109,6 +2109,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   text: {fileID: 3776922784582914207}
+  animator: {fileID: 0}
   uiparent: {fileID: 9189914242811830508}
   stage: {fileID: 0}
   bossProgress: {fileID: 11400000, guid: 4ea535f2e62a3e94580ca8f6ec145082, type: 2}

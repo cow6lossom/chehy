@@ -145,7 +145,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5865448363213683695, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.2
+      value: 11.5
       objectReference: {fileID: 0}
     - target: {fileID: 5865448363213683695, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
       propertyPath: m_LocalPosition.z
@@ -295,11 +295,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1057079911237007214, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.08985
+      value: -3.3
       objectReference: {fileID: 0}
     - target: {fileID: 1057079911237007214, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.30389
+      value: -0.8
       objectReference: {fileID: 0}
     - target: {fileID: 1057079911237007214, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalPosition.z
@@ -332,6 +332,10 @@ PrefabInstance:
     - target: {fileID: 1057079911237007214, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4864250091805172031, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -3.2
       objectReference: {fileID: 0}
     - target: {fileID: 7858769512705047526, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_Name
@@ -499,13 +503,17 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1380832436524774485, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -4.5
+      objectReference: {fileID: 0}
     - target: {fileID: 1700317284345701709, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1700317284345701709, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -0.7
       objectReference: {fileID: 0}
     - target: {fileID: 1700317284345701709, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_LocalPosition.z
@@ -547,6 +555,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: "PlaySystem(\uAC01 \uC52C \uB9C8\uB2E4 \uAC00\uC9C0\uACE0 \uC788\uB294)"
       objectReference: {fileID: 0}
+    - target: {fileID: 8068280763764436006, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: currentBoss
+      value: 
+      objectReference: {fileID: 11400000, guid: 75fa4f4ff2ea3394b983451214515596, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -660,12 +672,22 @@ MonoBehaviour:
   playerIdleAnimationState: IDLE Blend Tree
   playerMovingAnimationBool: IsMoving
   bossCombatBehaviour: {fileID: 615782958}
+  introAdditionalCombatBehaviours: []
+  introAdditionalIdleAnimators: []
+  introAdditionalIdleAnimationState: INTRO_WAIT_IN_WATER
+  introAdditionalMovingAnimationBool: IsMoving
   bossRevealRenderer: {fileID: 2100000002}
   bossAnimator: {fileID: 2100000003}
-  bossPreviewAnimationState: OUT
+  bossPreviewAnimationState: INTRO_EMERGE
   bossPreviewAnimationBool: 
   bossPreviewPreservedBools: []
-  bossIdleAnimationState: IDLE
+  bossApproachAnimationState: INTRO_WAIT_IN_WATER
+  bossFollowUpPreviewState: 
+  secondaryIntroAnimator: {fileID: 2100000911}
+  secondaryIntroRenderer: {fileID: 2100000910}
+  secondaryIntroApproachState: Swim
+  secondaryIntroPreviewState: Emerge
+  bossIdleAnimationState: 
   bossFocusOffset: {x: 0, y: 0.25}
   bossFocusZoom: 3.2
   bossFocusPadding: 0.35
@@ -698,28 +720,81 @@ MonoBehaviour:
   combatantSortingPrecision: 100
   playerSortingYOffset: -0.15
   bossSortingYOffset: 0
+  additionalCombatantRenderers:
+  - {fileID: 2100000910}
   createCharacterShadows: 1
   characterShadowColor: {r: 0, g: 0, b: 0, a: 0.42}
   shadowProjectionScale: 0.45
   shadowProjectionSkew: 0.55
-  playerShadowVerticalOffset: 0.05
+  playerShadowVerticalOffset: 0.35
   bossShadowVerticalOffset: 0.08
   shadowSortingOrderOffset: -1
   attackShakeStrength: 0.1
   attackShakeDuration: 0.1
   damagedShakeStrength: 0.24
   damagedShakeDuration: 0.18
+  repeatedDamagedShakeStrengthMultiplier: 1
+  repeatedDamagedShakeDurationMultiplier: 1
+  damagedShakeCooldown: 0
   attackHitStop: 0.035
   damagedHitStop: 0.07
   enablePlayerDamageFlash: 1
   playerDamageFlashColor: {r: 1, g: 1, b: 1, a: 1}
   playerDamageFlashDuration: 0.1
   enableSlashVfx: 1
-  enableBossHitSparkVfx: 0
-  enablePlayerDamagedSparkVfx: 1
   slashInnerColor: {r: 1, g: 0.96, b: 0.86, a: 1}
   slashOuterColor: {r: 0.95, g: 0.04, b: 0.08, a: 1}
-  hitSparkColor: {r: 1, g: 0.18039216, b: 0.078431375, a: 1}
+  secondSlashInnerColor: {r: 0.74, g: 0.98, b: 1, a: 1}
+  secondSlashOuterColor: {r: 0.16, g: 0.49, b: 1, a: 1}
+  firstSlashDuration: 0.24
+  secondSlashDuration: 0.17
+  enableBossRecoveryFeedback: 0
+  recoveryAccent: {r: 1, g: 0.16, b: 0.34, a: 1}
+  recoveryHitStop: 0.055
+  snailBride: {fileID: 0}
+  dashInputBuffer: 0
+  recoveryHitShakeMultiplier: 1.5
+  bachelors: []
+  openingBachelorShakeWindow: 3
+  openingBachelorShakeStrength: 0.26
+  openingBachelorPulseInterval: 0.42
+--- !u!4 &2100000103 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5865448363213683695, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
+  m_PrefabInstance: {fileID: 39614253}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2100000104 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4032051593695825223, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
+  m_PrefabInstance: {fileID: 39614253}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77a124704f0ce08499af176567436feb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.BootsLotusBoss.BootsLotusHealth
+--- !u!114 &2100000105 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8068280763764436006, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+  m_PrefabInstance: {fileID: 829611386}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77479802b1b248646846d2882cc73ea8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Stage
+--- !u!212 &2100000910 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 8100000000000000201, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
+  m_PrefabInstance: {fileID: 39614253}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &2100000911 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8100000000000000202, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
+  m_PrefabInstance: {fileID: 39614253}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2112725143
 GameObject:
   m_ObjectHideFlags: 0
@@ -751,6 +826,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StageSceneContext
   playerSpawnPoint: {fileID: 1505177367}
   boss: {fileID: 615782958}
+  playerTransformReceiver: {fileID: 0}
+  bossHealthProvider: {fileID: 2100000104}
+  stage: {fileID: 2100000105}
+  bossItemPrefab: {fileID: 8623276729012007584, guid: 58e768af9040e9d42976b75d9e33c045, type: 3}
+  itemDropPoint: {fileID: 2100000103}
 --- !u!4 &2112725145
 Transform:
   m_ObjectHideFlags: 0

@@ -1,4 +1,4 @@
-﻿using Tyu.Scripts.Boss.RedbeanMouse;
+using Tyu.Scripts.Boss.RedbeanMouse;
 using Tyu.Scripts.SO;
 
 namespace Tyu.Scripts.Boss.FSM
@@ -14,6 +14,8 @@ namespace Tyu.Scripts.Boss.FSM
 
         private DealTimeState _dealTimeState;
         private bool _locked;
+
+        public bool IsInRecovery => _dealTimeState != null && currentState == _dealTimeState;
         
         public void LockState()
         {

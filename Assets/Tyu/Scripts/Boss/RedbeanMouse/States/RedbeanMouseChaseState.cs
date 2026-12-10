@@ -33,7 +33,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 return;
             
             renderMd.FlipX(dir);
-            _owner.moveMd.SetMoveDir(dir.normalized);
+            if(distance <= _owner.bossStat.FirDistance)
+                _owner.moveMd.StopMove();
+            else
+                _owner.moveMd.SetMoveDir(dir.normalized);
             
             base.UpdateState();
             if (!_owner._isSecPhase)
@@ -53,8 +56,6 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                     stateMachine.ChangeState(data.Type);
                 }
             }
-            
-            
         }
 
         public override void Enter()

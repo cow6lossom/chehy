@@ -35,14 +35,21 @@ public class BossRewardFlowController : MonoBehaviour
     
     private void BeginReward()
     {
+        // 고정 보상은 패시브 후보 생성 가능 여부와 관계없이 먼저 지급한다.
+        if (GameSession.Instance == null ||
+            GameSession.Instance.CurrencyWallet == null)
+        {
+            Debug.LogError("GameSession 또는 CurrencyWallet이 없습니다.", this);
+            return;
+        }
+
+        GameSession.Instance.CurrencyWallet.Add(250);
+
         if (!GeneratePassiveCandidates())
         {
             Debug.LogError("패시브 보상 후보를 생성하지 못했습니다.", this);
             return;
         }
-
-        //1. 엽전 지급
-        GameSession.Instance.CurrencyWallet.Add(250);
         
         //2.ui관련 스크립트에다가 패시브 선택 ui 띄우라고 요청
         OnPassiveRewardingStarted?.Invoke(passiveCandidates);
