@@ -3,22 +3,33 @@ using UnityEngine;
 
 namespace WSH._01.Scripts.SnailBride
 {
-    public class SnailBrideHealth :  HealthModule, IHealthHavable
+    public class SnailBrideHealth :  HealthModule, IHealthHavable, Tyu.Scripts.IDamageable
     {
         [SerializeField] private bool _secondPage;
+        [SerializeField] private bool _protecting;
 
         public override void GetDamage(float damage)
         {
-            base.GetDamage(ClampGetDamage(damage));
+            if (_protecting)
+                damage *= 0.7f;
+            
+            if (damage <= 0f || _currentHp <= 0f)
+                return;
+
+            if (!_secondPage)
+                damage = Mathf.Min(damage, Mathf.Max(0f, _currentHp - Mathf.Min(2501f, MaxHp)));
+
+            if (damage <= 0f)
+                return;
+
+            base.GetDamage(damage);
         }
 
-        float ClampGetDamage(float damage)
+        public void BeginSecondPhase() => _secondPage = true;
+
+        public void ProtectChange()
         {
-            _currentHp -= damage;
-            
-            if (!_secondPage) // 2페이지가 아닐 때
-                return _currentHp = Mathf.Clamp(_currentHp, 2501, MaxHp);
-            return _currentHp = Mathf.Clamp(_currentHp, 0, MaxHp);
+            _protecting = !_protecting;
         }
 
         public void GetStat(float maxHp)
@@ -35,11 +46,6 @@ namespace WSH._01.Scripts.SnailBride
         public float GetMaxHp()
         {
             return MaxHp;
-        }
-
-        public void HealHp(float value)
-        {
-            _currentHp = Mathf.Clamp(_currentHp + value, 0, MaxHp);
         }
 
         public HealthModule GetHealthModule()

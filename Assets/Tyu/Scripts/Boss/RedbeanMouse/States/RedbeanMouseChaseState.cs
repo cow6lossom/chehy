@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Tyu.Scripts.Boss.FSM;
 using Tyu.Scripts.Modules;
 using Tyu.Scripts.SO;
@@ -11,7 +11,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 {
     public class RedbeanMouseChaseState : MovementState
     {
-
+        private bool _lastAttackWasFlowerHairpin;
         private RedbeanController _owner;
         private Vector2 dir => _owner.TargetPlayer.position - _owner.transform.position;
         private float distance => Mathf.Abs((dir).magnitude);
@@ -31,6 +31,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             if (_owner.ChaseEnter())
                 return;
+            
+            renderMd.FlipX(dir);
+            if(distance <= _owner.bossStat.FirDistance)
+                _owner.moveMd.StopMove();
+            else
+                _owner.moveMd.SetMoveDir(dir.normalized);
+            
             base.UpdateState();
             if (!_owner._isSecPhase)
             {
@@ -42,12 +49,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             }
             else
             {
-                if(_owner.GetNoneCoolAttack.TryGetAttackData(distance, _secAttacks, out var data))
+                var excluded = _lastAttackWasFlowerHairpin ? AttackEnum.FlowerHairpin : AttackEnum.None;
+                if (_owner.GetNoneCoolAttack.TryGetAttackData(distance, _secAttacks, out var data, excluded))
+                {
+                    _lastAttackWasFlowerHairpin = data.AttackType == AttackEnum.FlowerHairpin;
                     stateMachine.ChangeState(data.Type);
+                }
             }
-            
-            renderMd.FlipX(dir);
-            _owner.moveMd.SetMoveDir(dir.normalized);
         }
 
         public override void Enter()

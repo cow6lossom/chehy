@@ -1,4 +1,5 @@
 using System.Collections;
+using Tyu.Scripts.Modules;
 using UnityEngine;
 using WSH._01.Scripts.SO;
 
@@ -7,6 +8,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
     public class SnailBrideRotation : MonoBehaviour
     {
         [SerializeField] private SnailBrideMovement _movement;
+        [SerializeField] private SnailBrideHealth _health;
         
         [SerializeField] private Transform _playerTrm;
 
@@ -15,14 +17,24 @@ namespace WSH._01.Scripts.SnailBride.Skills
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
         public float readyTime;
-        public float recoverlyTime;
+        public float recoveryTime;
         [SerializeField] private float _rollSpeed;
+        [SerializeField] private float _attackTime;
 
         [SerializeField] private bool _attacking;
+        [SerializeField] private bool _canAttack;
+        
+        [SerializeField] private LayerMask _whatIsPlayer;
 
         private void Awake()
         {
             _movement = transform.parent.parent.GetComponentInChildren<SnailBrideMovement>();
+            _health = transform.parent.parent.GetComponentInChildren<SnailBrideHealth>();
+        }
+
+        public void SetPlayer(Transform playerTransform)
+        {
+            _playerTrm = playerTransform;
         }
 
         private void Update()
@@ -31,6 +43,17 @@ namespace WSH._01.Scripts.SnailBride.Skills
                 return;
             
             _playerTrm.position += (transform.position - _playerTrm.position).normalized * (Time.deltaTime * _rollSpeed);
+
+            Collider2D target = Physics2D.OverlapCircle(transform.position, _range, _whatIsPlayer);
+
+            if (target != null && _canAttack)
+            {
+                if (target.TryGetComponent<HealthModule>(out HealthModule health))
+                {
+                    health.GetDamage(_damage);
+                    StartCoroutine(WaitAttack());
+                }
+            }
         }
 
         public void StartAttack()
@@ -41,9 +64,20 @@ namespace WSH._01.Scripts.SnailBride.Skills
         IEnumerator RollLogic()
         {
             yield return new WaitForSeconds(readyTime);
+            _health.ProtectChange();
+            _canAttack = true;
             _attacking = true;
-            yield return new WaitForSeconds(recoverlyTime);
+            yield return new WaitForSeconds(recoveryTime);
+            _health.ProtectChange();
             _attacking = false;
+            _canAttack = false;
+        }
+
+        IEnumerator WaitAttack()
+        {
+            _canAttack = false;
+            yield return new WaitForSeconds(_attackTime);
+            _canAttack = true;
         }
 
         public void GetStat(SnailBrideStatSO stat)
@@ -51,7 +85,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             _damage = stat.Damage;
             _range = stat.Range;
             readyTime = stat.ReadyTime;
-            recoverlyTime = stat.RecoveryTime;
+            recoveryTime = stat.RecoveryTime;
         }
     }
 }

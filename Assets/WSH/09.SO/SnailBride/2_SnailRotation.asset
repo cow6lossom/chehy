@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 855cbfd7c943808409dccece63558e39, type: 3}
   m_Name: 2_SnailRotation
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SO.SnailBrideStatSO
-  <Damage>k__BackingField: 0
-  <Range>k__BackingField: 0
+  <Damage>k__BackingField: 12
+  <Range>k__BackingField: 1
   <ReadyTime>k__BackingField: 1
   <RecoveryTime>k__BackingField: 3
   <CoolTime>k__BackingField: 10

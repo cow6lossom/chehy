@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Chahn._00.Scripts.SnailBride;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 using WSH._01.Scripts.SO;
@@ -9,6 +10,8 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
     public class BachelorWithLive : MonoBehaviour
     {
         [SerializeField] private BachelorMovement _movement;
+        [SerializeField] private BachelorHealth _health;
+        [SerializeField] private BachelorAnimation _animation;
         
         [SerializeField] private Transform _playerTrm;
 
@@ -20,19 +23,46 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [field:SerializeField] public float _dealTime { get; private set; }
 
         [SerializeField] private float _rushSpeed;
+        [SerializeField, Min(0.05f)] private float chargeDuration = 0.4f;
+        public float ChargeDuration => chargeDuration;
+        private float chargeEndsAt;
 
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _attackComplete;
 
         [SerializeField] private LayerMask _whatIsWall;
+        [SerializeField] private LayerMask playerLayers = 1 << 9;
+
+        public event Action ChargeStarted;
+        public event Action<Vector3, Vector2> AttackReleased;
+
+        private Coroutine _attackRoutine;
+        private Coroutine _dealTimeRoutine;
 
         private void Awake()
         {
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
-            _playerTrm = GameObject.FindWithTag("Player").transform;
+            _health = transform.parent.GetComponentInChildren<BachelorHealth>();
+            _animation = transform.parent.GetComponent<BachelorAnimation>();
+            
             _rushSpeed = 10f;
         }
-        
+
+        public void SetPlayer(Transform playerTransform)
+        {
+            _playerTrm = playerTransform;
+        }
+
+        private void OnEnable()
+        {
+            _health.OnDeath += Dead;
+        }
+
+        private void OnDisable()
+        {
+            _health.OnDeath -= Dead;
+        }
+
         private void Update()
         {
             if (!_attacking)
@@ -40,44 +70,63 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
             Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
             
-            if (wall != null)
+            if (wall != null || Time.time >= chargeEndsAt)
             {
-                StartCoroutine(DealTimeLogic());
+                _dealTimeRoutine = StartCoroutine(DealTimeLogic());
 
                 return;
             }
 
-            _movement.Rush(_moveDir, _rushSpeed);
-        }
+            _movement.Skill(_moveDir, _rushSpeed);
 
-        private void OnTriggerEnter2D(Collider2D other)
-        {
-            if (_attacking && !_attackComplete && other.CompareTag("Player"))
-            {
-                if (other.TryGetComponent<HealthModule>(out HealthModule health))
-                {
-                    health.GetDamage(_damage);
-                }
-                _attackComplete = true;
-            }
+            if (_attackComplete)
+                return;
+
+            Collider2D hit = Physics2D.OverlapCircle(transform.position, _range, playerLayers);
+            Player player = hit != null ? hit.GetComponentInParent<Player>() : null;
+            if (player == null)
+                return;
+
+            _attackComplete = true;
+            player.GetDamage(_damage);
         }
 
         public void StartAttack()
         {
-            StartCoroutine(AttackLogic());
+            _animation.PlayChargeReady();
+            _attackRoutine = StartCoroutine(AttackLogic());
         }
         
         public void StopAttack()
         {
-            StopCoroutine(DealTimeLogic());
+            if (_attackRoutine != null)
+            {
+                StopCoroutine(_attackRoutine);
+                _attackRoutine = null;
+            }
+
+            if (_dealTimeRoutine != null)
+            {
+                StopCoroutine(_dealTimeRoutine);
+                _dealTimeRoutine = null;
+            }
+
+            _attacking = false;
+            _attackComplete = false;
+            _animation.SetCharging(false);
         }
 
         IEnumerator AttackLogic()
         {
             _movement.StopMove();
-            yield return new WaitForSeconds(_readyTime);
             GetDirection();
+            yield return new WaitForSeconds(_readyTime);
+            _attackRoutine = null;
+            chargeEndsAt = Time.time + chargeDuration;
+            _animation.SetCharging(true);
             _attacking = true;
+            ChargeStarted?.Invoke();
+            AttackReleased?.Invoke(transform.position, _moveDir);
         }
 
         IEnumerator DealTimeLogic()
@@ -85,8 +134,12 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _attacking = false;
             _attackComplete = false;
             _movement.StopMove();
+            _animation.SetCharging(false);
+            _animation.PlayRecover();
             yield return new WaitForSeconds(_dealTime);
+            _dealTimeRoutine = null;
             _movement.StartMove();
+            _animation.SetMoving(true);
         }
         
         public void GetStat(SnailBrideStatSO stat)
@@ -95,6 +148,11 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _range = stat.Range;
             _readyTime = stat.ReadyTime;
             _dealTime = stat.RecoveryTime;
+        }
+
+        void Dead()
+        {
+            StopAttack();
         }
 
         private void OnDrawGizmos()

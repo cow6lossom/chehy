@@ -1,4 +1,5 @@
 
+using System.Runtime.InteropServices.WindowsRuntime;
 using Tyu.Modules;
 using Tyu.Scripts.Results;
 using Tyu.Scripts.SO;
@@ -6,22 +7,42 @@ using UnityEngine;
 
 public class PlayerAttack : AttackModule
 {
-    [SerializeField] private AttackSettingSO _attackSettingSO;
-    [SerializeField] private PassiveEffectController passiveEffectController;
+    //일반 공격에 사용하는 공격 설정SO 직력화해서 받아오기
+    [SerializeField]private AttackSettingSO _attackSettingSO;
 
-    public void Attack()
+    private PlayerAnimation animationCompo;
+
+    private int attackCount = 1;
+
+    public int NextAttackCombo => attackCount;
+
+    public void Init(PlayerAnimation animation)
     {
-        Attack(false);
+        animationCompo = animation;
     }
 
-    public void Attack(bool isSkill)
+    //일반 공격 실행
+    public void Attack(Vector2 direction)
     {
-        float damage = _attackSettingSO.Damage;
-        float multiplier = passiveEffectController != null ? passiveEffectController.DamageDealtMultiplier : 1f;
+        animationCompo.PlayAttack(direction, attackCount);
 
-        if (isSkill)
-            TryAttack(_attackSettingSO, damage, multiplier, PassiveEvents.RaiseSkillHit);
-        else
-            TryAttack(_attackSettingSO, damage, multiplier, PassiveEvents.RaiseBasicAttackHit);
+        //기존 공격 기능 재사용하기 AttackModule에서 상속받은거 사용하기
+        TryAttack(_attackSettingSO);
+
+        attackCount = attackCount == 1 ? 2 : 1;
+    }
+
+    public void SkillAttack(AttackSettingSO setting)
+    {
+        //공격할 데이터가 없다면 실행하지 않기
+        if (setting == null) return;
+        
+        //스킬에서 전달받은 공격 설정으로 공격 (받은 setting이라는 변수로)
+        TryAttack(setting);
+    }
+
+    public void ResetCombo()
+    {
+        attackCount = 1;
     }
 }

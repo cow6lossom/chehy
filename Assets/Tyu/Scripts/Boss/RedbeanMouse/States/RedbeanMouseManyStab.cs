@@ -18,7 +18,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         private Vector2 _dir;
         private int _attackCount;
         private bool _isDashAttacking;
-        private BossStateMachine stateMahchine;
+        private BossStateMachine stateMachine;
         
         public RedbeanMouseManyStab(AbstractStateMachine _stateMachine, string anim,RenderModule renderMd, 
             RedbeanController owner,List<AttackSettingSO> attacks, List<AttackMoveSO> moves)
@@ -37,10 +37,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public override void Enter()
         {
             base.Enter();
-            Vector2 dir = _owner.GetDirToPlayer();
-            _renderMd.FlipX(dir);
+            _dir = _owner.GetDirToPlayer();
+            _renderMd.FlipX(_dir);
             _isDashAttacking = false;
             _attackCount = 0;
+            _owner.moveMd.OnTweenEnd -= EndAction;
+            _owner.moveMd.OnTweenEnd += EndAction;
+
         }
 
         public override void UpdateState()
@@ -62,11 +65,11 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 case 1: 
                     _owner.attackMd.TryAttack(_firStab);
                     _owner.moveMd.UseTween(_firMove, _dir);
+                    _renderMd.PauseAnimation();
                     break;
                 case 2:
                     _isDashAttacking = true;
                     _owner.moveMd.UseTween(_dashMove, _dir);
-                    _owner.moveMd.OnTweenEnd += EndAction;
                     _renderMd.PauseAnimation();
                     break;
             }
@@ -77,7 +80,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public override void AnimationEndCallback()
         {
             base.AnimationEndCallback();
-            stateMahchine.ChangeToDealTime(AttackEnum.Stab, _firStab.DealTime);
+            stateMachine.ChangeToDealTime(AttackEnum.Stab, _firStab.DealTime);
         }
 
         private void EndAction()
@@ -88,6 +91,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public override void Exit()
         {
+            _owner.moveMd.OnTweenEnd -= EndAction;
             base.Exit();
             _owner.CoolTimeChecker.ResetLastAtk(AttackEnum.Stab);
         }

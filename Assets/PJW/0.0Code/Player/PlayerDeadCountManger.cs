@@ -21,4 +21,11 @@ public class PlayerDeadCountManger : MonoBehaviour
         count++;
         PlayerPrefs.SetInt("Count", count);
     }
+
+    public void ResetCount()
+    {
+        count = 0;
+        PlayerPrefs.SetInt("Count", 0);
+        PlayerPrefs.Save();
+    }
 }

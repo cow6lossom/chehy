@@ -7,35 +7,51 @@ using Random = UnityEngine.Random;
 
 namespace WSH._01.Scripts.SnailBride.Skills
 {
-    public class SnailBrideHandActive :  MonoBehaviour
+    public class SnailBrideHandActive : MonoBehaviour
     {
         [SerializeField] private Transform _playerTrm;
+        [SerializeField] private Bachelor.Bachelor _bachelor;
         
         [SerializeField] private float _damage;
         [SerializeField] private float _range;
         
-        public float _readyTime { get; private set; }
-        public float _recoverlyTime { get; private set; }
+        public float readyTime { get; private set; }
+        public float recoveryTime { get; private set; }
+        public bool IsRecovering => Time.time < recoveryEndsAt;
+        private float recoveryEndsAt;
+        private Coroutine attackRoutine;
 
         [SerializeField] private int randValue = 0;
 
         [SerializeField] private LayerMask _whatIsPlayer;
 
-        private void Awake()
+        public void SetPlayer(Transform playerTransform)
         {
-            _playerTrm = GameObject.FindWithTag("Player").transform;
+            _playerTrm = playerTransform;
         }
 
-        public void SelectAttack()
+        public void GetBachelor(Bachelor.Bachelor target)
         {
+            CancelAttack(_bachelor);
+            _bachelor = target;
+            recoveryEndsAt = 0f;
+        }
+
+        public bool SelectAttack(Bachelor.Bachelor attacker)
+        {
+            if (attacker == null || attacker != _bachelor || !attacker.IsAlive ||
+                _playerTrm == null || attackRoutine != null)
+                return false;
+
             randValue = Random.Range(0, 2);
 
-            StartCoroutine(Attack());
+            attackRoutine = StartCoroutine(Attack(attacker));
+            return true;
         }
 
-        IEnumerator Attack()
+        IEnumerator Attack(Bachelor.Bachelor attacker)
         {
-            yield return new WaitForSeconds(_readyTime);
+            yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
                 XAttack();
@@ -44,7 +60,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 YAttack();
             }
-            yield return new WaitForSeconds(_readyTime);
+            yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
                 YAttack();
@@ -53,14 +69,17 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 XAttack();
             }
-            yield return new WaitForSeconds(_recoverlyTime);
+            recoveryEndsAt = Time.time + recoveryTime;
+            yield return new WaitForSeconds(recoveryTime);
+            attackRoutine = null;
+            attacker.FinishHandSignal();
         }
         
 
         void XAttack() // x축 공격
         {
             Debug.Log("x");
-            Collider2D target = Physics2D.OverlapBox(transform.position, new Vector2(_range, 3.5f), 0, _whatIsPlayer);
+            Collider2D target = Physics2D.OverlapBox( _bachelor.transform.position, new Vector2(_range, 3.5f), 0, _whatIsPlayer);
 
             if (target != null)
             {
@@ -74,7 +93,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
         void YAttack() // y축 공격
         {
             Debug.Log("y");
-            Collider2D target = Physics2D.OverlapBox(transform.position, new Vector2(3.5f, _range), 0, _whatIsPlayer);
+            Collider2D target = Physics2D.OverlapBox(_bachelor.transform.position, new Vector2(3.5f, _range), 0, _whatIsPlayer);
 
             if (target != null)
             {
@@ -85,12 +104,28 @@ namespace WSH._01.Scripts.SnailBride.Skills
             }
         }
 
+        public void CancelAttack(Bachelor.Bachelor attacker)
+        {
+            if (attacker != _bachelor)
+                return;
+
+            if (attackRoutine != null)
+                StopCoroutine(attackRoutine);
+
+            bool interrupted = attackRoutine != null;
+            attackRoutine = null;
+            _bachelor = null;
+            if (interrupted && attacker != null)
+                attacker.FinishHandSignal();
+            recoveryEndsAt = 0f;
+        }
+
         public void GetStat(SnailBrideStatSO stat)
         {
             _damage = stat.Damage;
             _range = stat.Range;
-            _readyTime = stat.ReadyTime;
-            _recoverlyTime = stat.RecoveryTime;
+            readyTime = stat.ReadyTime;
+            recoveryTime = stat.RecoveryTime;
         }
     }
 }

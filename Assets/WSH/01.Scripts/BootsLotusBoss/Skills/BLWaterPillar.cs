@@ -25,6 +25,14 @@ namespace WSH._01.Scripts.BootsLotusBoss
     
         [SerializeField] private LayerMask _whatIsPlayer;
         
+        private LotusBoss lotusVisual;
+        private GameObject waterPath;
+
+        private void Awake()
+        {
+            lotusVisual = _lotus.GetComponent<LotusBoss>();
+        }
+
         void SettingValue()
         {
             _range = new Vector2(blBossStat.Range, 1.5f);
@@ -56,7 +64,25 @@ namespace WSH._01.Scripts.BootsLotusBoss
             Debug.Log(1);
             transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_boots, new Vector3(-8, -5, 0));
             transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_lotus, new Vector3(8, -5, 0));
-            yield return new WaitForSeconds(_noticeTime);
+            const float stompWindup = 0.2f;
+            float windup = Mathf.Min(stompWindup, _noticeTime);
+            waterPath = lotusVisual.PlayEffect(LotusBoss.WaterPath, "Lotus Water Path",
+                _centerTrm.position, new Color(0.65f, 1f, 0.62f, 0.9f), -5, _noticeTime, _range.x);
+
+            yield return new WaitForSeconds(_noticeTime - windup);
+            lotusVisual.PlayStomp();
+            yield return new WaitForSeconds(windup);
+
+            if (waterPath != null)
+                Destroy(waterPath);
+            int columns = Mathf.Max(1, Mathf.CeilToInt(_range.x / 2.4f));
+            for (int i = 0; i < columns; i++)
+            {
+                float x = ((i + 0.5f) / columns - 0.5f) * _range.x;
+                lotusVisual.PlayEffect(LotusBoss.WaterPillar, "Lotus Water Pillar",
+                    _centerTrm.position + Vector3.right * x, new Color(0.40f, 1f, 0.45f), 1,
+                    width: _range.x / columns);
+            }
             Attack();
         }
 
@@ -78,8 +104,9 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         public void Dead()
         {
-            StopCoroutine(NoticeTime());
-            StopCoroutine(DealTime());
+            StopAllCoroutines();
+            if (waterPath != null)
+                Destroy(waterPath);
         }
 
         private void OnDrawGizmos()

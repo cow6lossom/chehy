@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using Tyu.Scripts.SO;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -14,14 +14,15 @@ namespace Tyu.Scripts.Boss
 
         private PatternCoolTimeChecker _coolTimeChecker;
         
-        public bool TryGetAttackData(float distance, List<AttackSettingSO> list, out AttackSettingSO result)
+        public bool TryGetAttackData(float distance, List<AttackSettingSO> list, out AttackSettingSO result,
+            AttackEnum excluded = AttackEnum.None)
         {
             result = null;
             foreach (var attack in list)
             {
-                if(!attack.IsSymbol) continue;
+                if (!attack.IsSymbol || attack.AttackType == excluded) continue;
                 if (attack.HaveRandomPatterns)
-                    if (GetRandomPattern(attack, distance, out var data))
+                    if (GetRandomPattern(attack, distance, out var data, excluded))
                     {
                         result = data;
                         return true;
@@ -38,11 +39,11 @@ namespace Tyu.Scripts.Boss
         }
         
         
-        private bool GetRandomPattern(AttackSettingSO data, float distance,out AttackSettingSO result)
+        private bool GetRandomPattern(AttackSettingSO data, float distance, out AttackSettingSO result, AttackEnum excluded)
         {
             result = null;
             if (distance < data.minDetect || distance > data.maxDetect) return false;
-            var list = new List<AttackSettingSO>(data.RandomPatterns);
+            var list = data.RandomPatterns.FindAll(pattern => pattern.AttackType != excluded);
             for (int i = 0; i < list.Count; ++i)
             {
                 int idx = Random.Range(0, list.Count);

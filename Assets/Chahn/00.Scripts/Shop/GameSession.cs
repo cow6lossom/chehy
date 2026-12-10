@@ -12,6 +12,8 @@ public class GameSession : MonoSingleton<GameSession>
     
     [field: SerializeField]
     public Player player { get; private set; }
+    
+    [field: SerializeField] public BossProgressSO BossProgress { get; private set; }
 
     private void Awake()
     {
@@ -27,6 +29,22 @@ public class GameSession : MonoSingleton<GameSession>
             return;
 
         stageContext.Initialize(player.transform);
+    }
+
+    public void ResetRun()
+    {
+        if (PlayerDeadCountManger.instance != null)
+            PlayerDeadCountManger.instance.ResetCount();
+
+        BossProgress?.ResetProgress();
+        PassiveManager?.ResetPassives();
+        CurrencyWallet?.ResetWallet();
+
+        if (player != null)
+        {
+            player.ResetForNewRun();
+            player.gameObject.SetActive(false);
+        }
     }
     
 }

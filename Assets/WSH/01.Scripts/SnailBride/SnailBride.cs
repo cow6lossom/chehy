@@ -1,11 +1,13 @@
+using System;
 using UnityEngine;
 using WSH._01.Scripts.SO;
 
 namespace WSH._01.Scripts.SnailBride
 {
-    public class SnailBride : MonoBehaviour
+    public class SnailBride : MonoBehaviour, IPlayerTransformReceiver
     {
         [SerializeField] private SnailBrideListSO _skillListSO;
+        [SerializeField] private Transform _playerTrm;
         
         [SerializeField] private SnailBrideSkill _skills;
         [SerializeField] private SnailBrideMovement _movement;
@@ -13,6 +15,14 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private SnailBrideAnimation _animation;
         
         [SerializeField] private bool _secondPage;
+        [SerializeField] private bool _allDie;
+        private bool _initialized;
+
+        public bool IsInRecovery => isActiveAndEnabled && _skills != null && _skills.IsRecovering;
+        public bool IsWaitingForPhaseTwo =>
+            _initialized && !_secondPage && _isLiveBachelorCount <= 0;
+
+        public event Func<Action, bool> PlayPhaseTwoCutscene;
         
         [Header("Bachelor")]
         
@@ -21,7 +31,7 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Awake()
         {
-            _isLiveBachelorCount = transform.GetChild(0).childCount;
+            _isLiveBachelorCount = GetComponentsInChildren<Bachelor.Bachelor>().Length;
 
             _skills = GetComponentInChildren<SnailBrideSkill>();
             _movement = GetComponentInChildren<SnailBrideMovement>();
@@ -29,50 +39,75 @@ namespace WSH._01.Scripts.SnailBride
             _animation = GetComponent<SnailBrideAnimation>();
             
             _skills.SetValue(_skillListSO);
-            _movement.Initialize(_skillListSO.Speed);
             _health.GetStat(_skillListSO.MaxHealth);
+        }
+
+        public void Initialize(Transform playerTransform)
+        {
+            if (_initialized || playerTransform == null)
+                return;
+
+            _playerTrm = playerTransform;
+            _skills.Initialize(playerTransform);
+            _movement.Initialize(_skillListSO.Speed);
+
+            foreach (Bachelor.Bachelor bachelor in GetComponentsInChildren<Bachelor.Bachelor>(true))
+            {
+                bachelor.Initialize(playerTransform);
+            }
+
+            _initialized = true;
         }
         
         private void Update()
         {
-            if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
-            {
-                AllDieBachelor();
-            }
+            if (!_initialized)
+                return;
+
+            _movement.SetMoveDir(_playerTrm.position - transform.position);
             
             if (_secondPage)
                 return;
+            
+            if (_isLiveBachelorCount <= 0)
+            {
+                _skills.AllDie();
+                if (_health._currentHp <= 2501)
+                    BeginPhaseTwoTransition();
+            }
         }
 
         private void OnEnable()
         {
-            EnableTarget();
+            _health.OnDeath += Dead;
         }
 
         private void OnDisable()
         {
-            DisableTarget();
+            _health.OnDeath -= Dead;
         }
 
         public void DieCount()
         {
-            _isLiveBachelorCount--;
-        }
-        
-        void AllDieBachelor()
-        {
-            if(_health._currentHp <= 2501)
-                _secondPage = true;
+            _isLiveBachelorCount = Mathf.Max(0, _isLiveBachelorCount - 1);
         }
 
-        void DisableTarget()
+        private void BeginPhaseTwoTransition()
         {
-            
+            _secondPage = true;
+            if (PlayPhaseTwoCutscene?.Invoke(CompletePhaseTwoTransition) != true)
+                CompletePhaseTwoTransition();
         }
 
-        void EnableTarget()
+        private void CompletePhaseTwoTransition()
         {
-            
+            _health.BeginSecondPhase();
+            _skills.SecondPage();
+        }
+
+        void Dead()
+        {
+            _skills.Dead();
         }
     }
 }
