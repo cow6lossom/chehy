@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using Chahn._00.Scripts.SnailBride;
 using Tyu.Scripts.Modules;
@@ -18,6 +19,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [field:SerializeField] public float recoveryTime { get; private set; }
 
         [SerializeField] private LayerMask _whatIsPlayer;
+        public event Action<Vector3, Vector2> AttackReleased;
 
         private Coroutine _attackRoutine;
         private Coroutine _recoveryRoutine;
@@ -57,6 +59,10 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         {
             Collider2D target =
                 Physics2D.OverlapCircle(transform.position, range, _whatIsPlayer);
+
+            AttackReleased?.Invoke(transform.position, target != null
+                ? (Vector2)(target.bounds.center - transform.position)
+                : Vector2.zero);
 
             if (target != null)
             {

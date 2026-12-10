@@ -133,7 +133,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.85, y: 1.85, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3589723900203748880}
@@ -162,6 +162,7 @@ MonoBehaviour:
   <MaxHp>k__BackingField: 500
   <_currentHp>k__BackingField: 0
   health: 100
+  hitStunDuration: 0.22
 --- !u!50 &6675973212795362099
 Rigidbody2D:
   serializedVersion: 5
@@ -365,6 +366,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dbb1cf633c6604d4eaf4572d4185d10d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDash
+  dashDelay: 0.25
 --- !u!1 &4658676585557396303
 GameObject:
   m_ObjectHideFlags: 0
@@ -506,6 +508,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 698a7b4e83ad93849a72d3ef621c698e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerEffectController
+  playerKnotEffect: {fileID: 0}
+  playerKnotAnim: {fileID: 0}
+  animationLength: 0.417
 --- !u!114 &8928620419823944779
 MonoBehaviour:
   m_ObjectHideFlags: 0

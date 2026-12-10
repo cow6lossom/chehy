@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using PrimeTween;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 using WSH._01.Scripts.SO;
@@ -18,6 +17,9 @@ namespace WSH._01.Scripts.SnailBride.Skills
         
         public float readyTime { get; private set; }
         public float recoveryTime { get; private set; }
+        public bool IsRecovering => Time.time < recoveryEndsAt;
+        private float recoveryEndsAt;
+        private Coroutine attackRoutine;
 
         [SerializeField] private int randValue = 0;
 
@@ -30,20 +32,25 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         public void GetBachelor(Bachelor.Bachelor target)
         {
+            CancelAttack(_bachelor);
             _bachelor = target;
+            recoveryEndsAt = 0f;
         }
 
-        public void SelectAttack()
+        public bool SelectAttack(Bachelor.Bachelor attacker)
         {
+            if (attacker == null || attacker != _bachelor || !attacker.IsAlive ||
+                _playerTrm == null || attackRoutine != null)
+                return false;
+
             randValue = Random.Range(0, 2);
 
-            StartCoroutine(Attack());
+            attackRoutine = StartCoroutine(Attack(attacker));
+            return true;
         }
 
-        IEnumerator Attack()
+        IEnumerator Attack(Bachelor.Bachelor attacker)
         {
-            Tween.Position(_bachelor.transform, _playerTrm.position, 3f);
-            
             yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
@@ -62,7 +69,10 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 XAttack();
             }
+            recoveryEndsAt = Time.time + recoveryTime;
             yield return new WaitForSeconds(recoveryTime);
+            attackRoutine = null;
+            attacker.FinishHandSignal();
         }
         
 
@@ -92,6 +102,22 @@ namespace WSH._01.Scripts.SnailBride.Skills
                     health.GetDamage(_damage);
                 }
             }
+        }
+
+        public void CancelAttack(Bachelor.Bachelor attacker)
+        {
+            if (attacker != _bachelor)
+                return;
+
+            if (attackRoutine != null)
+                StopCoroutine(attackRoutine);
+
+            bool interrupted = attackRoutine != null;
+            attackRoutine = null;
+            _bachelor = null;
+            if (interrupted && attacker != null)
+                attacker.FinishHandSignal();
+            recoveryEndsAt = 0f;
         }
 
         public void GetStat(SnailBrideStatSO stat)

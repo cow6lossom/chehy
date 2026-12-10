@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class PlayerDash : MonoBehaviour
 {
+    [SerializeField] private float dashDelay = 0.25f;
     private PlayerMovment moveCompo;
 
     private Coroutine dashRoutine;
@@ -15,6 +16,7 @@ public class PlayerDash : MonoBehaviour
     private PlayerAnimation animationCompo;
 
     public bool IsDashing => dashRoutine != null;
+    public bool HasAvailableDash => count < 2;
 
     public void Init(PlayerMovment moveCompo,PlayerAnimation animationn)
     {
@@ -24,7 +26,7 @@ public class PlayerDash : MonoBehaviour
 
     public void Dash(Vector2 direction)
     {
-        if (count >= 2) return;
+        if (!HasAvailableDash) return;
 
         if (dashRoutine == null)
             previousSpeed = moveCompo.Speed;
@@ -40,9 +42,9 @@ public class PlayerDash : MonoBehaviour
 
     private IEnumerator DashUse()
     {
-        moveCompo.Speed = 20f;
+        moveCompo.Speed = 17f;
 
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(dashDelay);
 
         moveCompo.Speed = previousSpeed;
         count = 0;
