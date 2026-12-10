@@ -2374,6 +2374,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d087efb7eb241e647bd0cb72823f125f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDeathFlowController
+  slashRevealDuration: 0.12
+  slashHoldDuration: 0.22
+  slashLengthMultiplier: 1.7
+  slashOuterWidth: 0.22
+  slashCoreWidth: 0.075
+  slashOuterColor: {r: 0.45, g: 0, b: 0.02, a: 0.9}
+  slashCoreColor: {r: 1, g: 0.08, b: 0.04, a: 1}
+  deathAnimationHoldDuration: 1.5
+  fadeInDuration: 0.5
+  fadeOutDuration: 0.5
+  gameOverSceneName: EndingScene(6)
 --- !u!1 &1862412843633275307
 GameObject:
   m_ObjectHideFlags: 0

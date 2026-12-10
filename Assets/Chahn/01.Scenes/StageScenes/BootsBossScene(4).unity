@@ -674,7 +674,7 @@ MonoBehaviour:
   bossCombatBehaviour: {fileID: 615782958}
   introAdditionalCombatBehaviours: []
   introAdditionalIdleAnimators: []
-  introAdditionalIdleAnimationState: Idle
+  introAdditionalIdleAnimationState: INTRO_WAIT_IN_WATER
   introAdditionalMovingAnimationBool: IsMoving
   bossRevealRenderer: {fileID: 2100000002}
   bossAnimator: {fileID: 2100000003}
@@ -682,7 +682,12 @@ MonoBehaviour:
   bossPreviewAnimationBool: 
   bossPreviewPreservedBools: []
   bossApproachAnimationState: INTRO_WAIT_IN_WATER
-  bossIdleAnimationState: IDLE
+  bossFollowUpPreviewState: 
+  secondaryIntroAnimator: {fileID: 2100000911}
+  secondaryIntroRenderer: {fileID: 2100000910}
+  secondaryIntroApproachState: Swim
+  secondaryIntroPreviewState: Emerge
+  bossIdleAnimationState: 
   bossFocusOffset: {x: 0, y: 0.25}
   bossFocusZoom: 3.2
   bossFocusPadding: 0.35
@@ -715,6 +720,8 @@ MonoBehaviour:
   combatantSortingPrecision: 100
   playerSortingYOffset: -0.15
   bossSortingYOffset: 0
+  additionalCombatantRenderers:
+  - {fileID: 2100000910}
   createCharacterShadows: 1
   characterShadowColor: {r: 0, g: 0, b: 0, a: 0.42}
   shadowProjectionScale: 0.45
@@ -737,12 +744,20 @@ MonoBehaviour:
   enableSlashVfx: 1
   slashInnerColor: {r: 1, g: 0.96, b: 0.86, a: 1}
   slashOuterColor: {r: 0.95, g: 0.04, b: 0.08, a: 1}
+  secondSlashInnerColor: {r: 0.74, g: 0.98, b: 1, a: 1}
+  secondSlashOuterColor: {r: 0.16, g: 0.49, b: 1, a: 1}
+  firstSlashDuration: 0.24
+  secondSlashDuration: 0.17
   enableBossRecoveryFeedback: 0
   recoveryAccent: {r: 1, g: 0.16, b: 0.34, a: 1}
   recoveryHitStop: 0.055
   snailBride: {fileID: 0}
   dashInputBuffer: 0
   recoveryHitShakeMultiplier: 1.5
+  bachelors: []
+  openingBachelorShakeWindow: 3
+  openingBachelorShakeStrength: 0.26
+  openingBachelorPulseInterval: 0.42
 --- !u!4 &2100000103 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5865448363213683695, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
@@ -770,6 +785,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77479802b1b248646846d2882cc73ea8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Stage
+--- !u!212 &2100000910 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 8100000000000000201, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
+  m_PrefabInstance: {fileID: 39614253}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &2100000911 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 8100000000000000202, guid: 328d267640847944a937fa53a76fb0f5, type: 3}
+  m_PrefabInstance: {fileID: 39614253}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2112725143
 GameObject:
   m_ObjectHideFlags: 0

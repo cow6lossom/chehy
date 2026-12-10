@@ -108,33 +108,29 @@ namespace WSH._01.Scripts.SnailBride
 
         IEnumerator OneSkill()
         {
-            _attacking = true;
-
-            int randValue = Random.Range(0, _bachelorTarget.childCount);
-
-            if (_allDie)
+            if (_allDie || _bachelorTarget.childCount == 0)
                 yield break;
-            
-            while (true)
+
+            int count = _bachelorTarget.childCount;
+            int start = Random.Range(0, count);
+            _bachelor = null;
+            for (int offset = 0; offset < count; offset++)
             {
-                if (_allDie)
-                    yield break;
-                    
-                if (randValue >= _bachelorTarget.childCount)
-                    randValue = 0;
-                
-                if (_bachelorTarget.GetChild(randValue).gameObject.activeInHierarchy)
+                Transform child = _bachelorTarget.GetChild((start + offset) % count);
+                if (child.TryGetComponent(out Bachelor.Bachelor candidate) && candidate.IsAlive)
                 {
+                    _bachelor = candidate;
                     break;
                 }
-                
-                randValue++;
             }
 
-            _bachelor = _bachelorTarget.transform.GetChild(randValue).GetComponent<Bachelor.Bachelor>();
+            if (_bachelor == null)
+                yield break;
+
+            _attacking = true;
             _animation.OneSkill();
-            _bachelor.ThreeSkill();
             _handActive.GetBachelor(_bachelor);
+            _bachelor.ThreeSkill();
             _oneCurrentAttackTime = _oneAttackCoolTime;
             yield return new WaitForSeconds(_handActive.readyTime * 2 + _handActive.recoveryTime);
             _animation.Idle();

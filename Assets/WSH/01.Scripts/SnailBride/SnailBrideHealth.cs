@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WSH._01.Scripts.SnailBride
 {
-    public class SnailBrideHealth :  HealthModule, IHealthHavable
+    public class SnailBrideHealth :  HealthModule, IHealthHavable, Tyu.Scripts.IDamageable
     {
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _protecting;

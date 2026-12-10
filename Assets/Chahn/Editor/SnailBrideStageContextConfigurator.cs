@@ -159,7 +159,8 @@ namespace Chahn.Editor
             serializedPresentation.FindProperty("combatFramingDuration").floatValue = 0.85f;
 
             serializedPresentation.FindProperty("bossScreenWeight").floatValue = 0.5f;
-            serializedPresentation.FindProperty("useManualCombatZoom").boolValue = false;
+            serializedPresentation.FindProperty("useManualCombatZoom").boolValue = true;
+            serializedPresentation.FindProperty("openingBachelorShakeWindow").floatValue = 0f;
             serializedPresentation.FindProperty("manualCombatZoom").floatValue = 6f;
             serializedPresentation.FindProperty("followSharpness").floatValue = 5.2f;
             serializedPresentation.FindProperty("movementLookAheadTime").floatValue = 0.12f;

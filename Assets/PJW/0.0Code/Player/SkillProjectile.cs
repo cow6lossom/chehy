@@ -13,6 +13,12 @@ public class SkillProjectile : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
+        if (collision.CompareTag("Border"))
+        {
+            Destroy(gameObject);
+            return;
+        }
+        
         // 보스의 피격 Collider가 자식 오브젝트에 있어도 부모의 IDamageable을 찾는다.
         IDamageable target = collision.GetComponentInParent<IDamageable>();
 

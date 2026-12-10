@@ -40,4 +40,9 @@ public class PlayerAttack : AttackModule
         //스킬에서 전달받은 공격 설정으로 공격 (받은 setting이라는 변수로)
         TryAttack(setting);
     }
+
+    public void ResetCombo()
+    {
+        attackCount = 1;
+    }
 }

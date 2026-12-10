@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WSH._01.Scripts.SO;
 
@@ -18,6 +19,10 @@ namespace WSH._01.Scripts.SnailBride
         private bool _initialized;
 
         public bool IsInRecovery => isActiveAndEnabled && _skills != null && _skills.IsRecovering;
+        public bool IsWaitingForPhaseTwo =>
+            _initialized && !_secondPage && _isLiveBachelorCount <= 0;
+
+        public event Func<Action, bool> PlayPhaseTwoCutscene;
         
         [Header("Bachelor")]
         
@@ -26,7 +31,7 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Awake()
         {
-            _isLiveBachelorCount = transform.GetChild(0).childCount;
+            _isLiveBachelorCount = GetComponentsInChildren<Bachelor.Bachelor>().Length;
 
             _skills = GetComponentInChildren<SnailBrideSkill>();
             _movement = GetComponentInChildren<SnailBrideMovement>();
@@ -46,8 +51,7 @@ namespace WSH._01.Scripts.SnailBride
             _skills.Initialize(playerTransform);
             _movement.Initialize(_skillListSO.Speed);
 
-            foreach (Bachelor.Bachelor bachelor in
-                     GetComponentsInChildren<Bachelor.Bachelor>(true))
+            foreach (Bachelor.Bachelor bachelor in GetComponentsInChildren<Bachelor.Bachelor>(true))
             {
                 bachelor.Initialize(playerTransform);
             }
@@ -65,14 +69,11 @@ namespace WSH._01.Scripts.SnailBride
             if (_secondPage)
                 return;
             
-            if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
-            {
-                AllDieBachelor();
-            }
-
             if (_isLiveBachelorCount <= 0)
             {
                 _skills.AllDie();
+                if (_health._currentHp <= 2501)
+                    BeginPhaseTwoTransition();
             }
         }
 
@@ -88,12 +89,18 @@ namespace WSH._01.Scripts.SnailBride
 
         public void DieCount()
         {
-            _isLiveBachelorCount--;
+            _isLiveBachelorCount = Mathf.Max(0, _isLiveBachelorCount - 1);
         }
 
-        void AllDieBachelor()
+        private void BeginPhaseTwoTransition()
         {
             _secondPage = true;
+            if (PlayPhaseTwoCutscene?.Invoke(CompletePhaseTwoTransition) != true)
+                CompletePhaseTwoTransition();
+        }
+
+        private void CompletePhaseTwoTransition()
+        {
             _health.BeginSecondPhase();
             _skills.SecondPage();
         }

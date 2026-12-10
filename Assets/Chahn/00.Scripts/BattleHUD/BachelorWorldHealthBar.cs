@@ -20,7 +20,6 @@ namespace Chahn._00.Scripts.BattleHUD
         private void Awake()
         {
             CreateHealthBar();
-            Bind();
         }
 
         private void CreateHealthBar()
@@ -66,7 +65,7 @@ namespace Chahn._00.Scripts.BattleHUD
             return image;
         }
 
-        private void Bind()
+        private void Start()
         {
             if (targetHealth == null)
             {

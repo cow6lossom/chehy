@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using Tyu.Scripts.Modules;
 using Tyu.Scripts.Boss.RedbeanMouse;
 using UnityEngine;
+using UnityEngine.Playables;
 using UnityEngine.Serialization;
+using WSH._01.Scripts.SnailBride.Bachelor;
 using SnailBrideController = WSH._01.Scripts.SnailBride.SnailBride;
 
 namespace Chahn._00.Scripts.BattleFeedback
@@ -57,6 +59,11 @@ namespace Chahn._00.Scripts.BattleFeedback
         [Tooltip("미리보기 공격 중에도 현재 값을 유지할 상태용 Bool입니다. 이동/공격 Bool은 임시로 꺼서 Any State 전이 충돌을 막습니다.")]
         [SerializeField] private string[] bossPreviewPreservedBools = { "Initialized", "Phase2" };
         [SerializeField] private string bossApproachAnimationState;
+        [SerializeField] private string bossFollowUpPreviewState;
+        [SerializeField] private Animator secondaryIntroAnimator;
+        [SerializeField] private SpriteRenderer secondaryIntroRenderer;
+        [SerializeField] private string secondaryIntroApproachState;
+        [SerializeField] private string secondaryIntroPreviewState;
         [SerializeField] private string bossIdleAnimationState = "01_Idle";
         [SerializeField] private Vector2 bossFocusOffset = new(0f, 0.25f);
         [SerializeField, Min(0.1f)] private float bossFocusZoom = 3.2f;
@@ -115,6 +122,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private float playerSortingYOffset = -0.15f;
         [Tooltip("보스의 앞뒤 정렬 기준 Y 위치를 보정합니다. 음수일수록 보스가 더 오래 앞에 표시됩니다.")]
         [SerializeField] private float bossSortingYOffset;
+        [SerializeField] private SpriteRenderer[] additionalCombatantRenderers = System.Array.Empty<SpriteRenderer>();
         [Tooltip("전투 캐릭터가 복잡한 바닥 타일에 묻히지 않도록 발밑에 부드러운 그림자를 만듭니다.")]
         [SerializeField] private bool createCharacterShadows = true;
         [SerializeField] private Color characterShadowColor = new(0f, 0f, 0f, 0.42f);
@@ -163,6 +171,18 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         [Header("Snail Bride Combat")]
         [SerializeField] private SnailBrideController snailBride;
+        [SerializeField] private PlayableDirector snailBridePhaseTwoCutscenePrefab;
+        [Tooltip("Seconds after the last bachelor dies before the camera starts moving toward Snail Bride.")]
+        [SerializeField, Min(0f)] private float snailBrideFocusDelay = 0.5f;
+        [Tooltip("Seconds the camera holds on Snail Bride after zooming in.")]
+        [SerializeField, Min(0f)] private float snailBrideFocusHoldDuration = 0.65f;
+        [FormerlySerializedAs("bachelorFlashDuration")]
+        [SerializeField, Min(0f)] private float bachelorHitSlashDuration = 0.14f;
+        [SerializeField] private Color bachelorHitSlashColor = new(1f, 0.2f, 0.22f, 1f);
+        [SerializeField] private Color bachelorSlashColor = new(0.62f, 0.62f, 0.62f, 1f);
+        private RedbeanCutsceneFlow snailBrideCutsceneFlow;
+        private Coroutine snailBrideFocusRoutine;
+        private bool snailBrideFocusShown;
         [SerializeField, Range(0f, 0.2f)] private float dashInputBuffer;
         [SerializeField, Min(0f)] private float recoveryHitShakeMultiplier = 1.5f;
 
@@ -211,6 +231,16 @@ namespace Chahn._00.Scripts.BattleFeedback
         private Material characterShadowMaterial;
         private SpriteRenderer playerShadowRenderer;
         private SpriteRenderer bossShadowRenderer;
+        [SerializeField] private Bachelor[] bachelors = System.Array.Empty<Bachelor>();
+        private readonly Dictionary<BachelorHealth, System.Action> bachelorDamageHandlers = new();
+        private BachelorNormalAttack[] bachelorNormalAttacks = System.Array.Empty<BachelorNormalAttack>();
+        private BachelorWithLive[] bachelorCharges = System.Array.Empty<BachelorWithLive>();
+        private readonly List<(SpriteRenderer Source, SpriteRenderer Shadow, float LocalGroundY)> bachelorShadows = new();
+        [SerializeField, Min(0f)] private float openingBachelorShakeWindow = 3f;
+        [SerializeField, Min(0f)] private float openingBachelorShakeStrength = 0.26f;
+        [SerializeField, Min(0.1f)] private float openingBachelorPulseInterval = 0.42f;
+        private bool openingBachelorRushSeen;
+        private float openingBachelorShakeStartedAt;
         private SpriteRenderer playerDamageFlashRenderer;
         private Coroutine playerDamageFlashRoutine;
         private int combatantSortingLayerId;
@@ -245,14 +275,22 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
 
             SuspendAdditionalCombatBehavioursForIntro();
+        }
 
+        private void Start()
+        {
             if (playBattleIntro && !string.IsNullOrWhiteSpace(bossApproachAnimationState))
                 TryPlayBossAnimation(bossApproachAnimationState, out _, out _);
+
+            if (playBattleIntro && secondaryIntroAnimator != null)
+                TryPlayIntroAnimation(secondaryIntroAnimator, secondaryIntroApproachState, out _, out _);
         }
 
         private void OnEnable()
         {
             recoveryFeedback?.Clear();
+            openingBachelorRushSeen = false;
+
             hasPlayedDamagedShake = false;
             nextDamagedShakeRealtime = 0f;
             previousTargetPositions.Clear();
@@ -279,6 +317,36 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             bossHealth = ResolveBossHealth();
             CreatePlayerDamageFlash();
+            if (snailBride != null)
+            {
+                snailBride.PlayPhaseTwoCutscene += PlaySnailBridePhaseTwoCutscene;
+                if (bachelors.Length == 0)
+                    bachelors = snailBride.GetComponentsInChildren<Bachelor>(true);
+                bachelorCharges = snailBride.GetComponentsInChildren<BachelorWithLive>(true);
+                bachelorNormalAttacks = snailBride.GetComponentsInChildren<BachelorNormalAttack>(true);
+                foreach (Bachelor bachelor in bachelors)
+                {
+                    if (bachelor == null)
+                        continue;
+
+                    bachelor.CommandRushStarted += HandleBachelorRush;
+                    BachelorHealth health = bachelor.GetComponentInChildren<BachelorHealth>(true);
+                    if (health != null)
+                    {
+                        SpriteRenderer renderer = bachelor.GetComponentInChildren<SpriteRenderer>(true);
+                        System.Action onDamaged = () => HandleBachelorDamaged(renderer);
+                        health.OnDamaged += onDamaged;
+                        bachelorDamageHandlers.Add(health, onDamaged);
+                    }
+                }
+                foreach (BachelorWithLive charge in bachelorCharges)
+                {
+                    charge.ChargeStarted += HandleBachelorRush;
+                    charge.AttackReleased += HandleBachelorAttackReleased;
+                }
+                foreach (BachelorNormalAttack attack in bachelorNormalAttacks)
+                    attack.AttackReleased += HandleBachelorAttackReleased;
+            }
             CreateCharacterShadows();
             approachCameraOffset = transform.position - player.transform.position;
             approachCameraOffset.z = cameraZ;
@@ -324,6 +392,12 @@ namespace Chahn._00.Scripts.BattleFeedback
 
                 case CameraMode.Combat:
                     FollowCombat(unscaledDelta);
+                    if (!snailBrideFocusShown && snailBride != null &&
+                        snailBride.IsWaitingForPhaseTwo && player._currentHp > 0f)
+                    {
+                        snailBrideFocusShown = true;
+                        snailBrideFocusRoutine = StartCoroutine(FocusSnailBrideAfterBachelors());
+                    }
                     if (recoveryFeedback != null)
                         recoveryFeedback.Tick(IsBossInRecovery && player._currentHp > 0f,
                             GetRecoveryPoint(), unscaledDelta);
@@ -337,6 +411,71 @@ namespace Chahn._00.Scripts.BattleFeedback
             previousShakeOffset = Vector3.zero;
             if (value)
                 recoveryFeedback?.Clear();
+        }
+
+        private bool PlaySnailBridePhaseTwoCutscene(System.Action onCompleted)
+        {
+            if (snailBridePhaseTwoCutscenePrefab == null || player == null || player._currentHp <= 0f)
+                return false;
+
+            CancelSnailBrideFocus();
+            if (snailBrideCutsceneFlow == null)
+                snailBrideCutsceneFlow = gameObject.AddComponent<RedbeanCutsceneFlow>();
+
+            return snailBrideCutsceneFlow.PlayPhaseTwo(snailBridePhaseTwoCutscenePrefab,
+                player.transform, snailBride.transform, bossRevealRenderer, onCompleted);
+        }
+
+        private IEnumerator FocusSnailBrideAfterBachelors()
+        {
+            // Let the boss process phase two before taking over the camera, even with zero delay.
+            yield return snailBrideFocusDelay > 0f
+                ? new WaitForSecondsRealtime(snailBrideFocusDelay)
+                : null;
+            if (snailBride == null || !snailBride.IsWaitingForPhaseTwo ||
+                player == null || player._currentHp <= 0f || externalCameraControl)
+            {
+                snailBrideFocusRoutine = null;
+                yield break;
+            }
+
+            cameraMode = CameraMode.IntroCinematic;
+            recoveryFeedback?.Clear();
+            FreezePlayerForIntro();
+
+            Vector3 returnPosition = transform.position;
+            float returnZoom = combatCamera.orthographicSize;
+            Transform target = snailBride.transform;
+            GetFramingBounds(target, bossRevealRenderer, target.position,
+                out Vector2 minimum, out Vector2 maximum);
+            Vector2 center = (minimum + maximum) * 0.5f;
+            Vector2 extent = (maximum - minimum) * 0.5f;
+            float requiredZoom = Mathf.Max(extent.y,
+                extent.x / Mathf.Max(0.01f, combatCamera.aspect)) + bossFocusPadding;
+            float focusZoom = Mathf.Max(requiredZoom, returnZoom * 0.7f);
+
+            yield return MoveCameraUnscaled(new Vector3(center.x, center.y, cameraZ), focusZoom, 0.3f);
+            if (snailBrideFocusHoldDuration > 0f)
+                yield return new WaitForSecondsRealtime(snailBrideFocusHoldDuration);
+            yield return MoveCameraUnscaled(returnPosition, returnZoom, 0.35f);
+
+            snailBrideFocusRoutine = null;
+            cameraMode = CameraMode.Combat;
+            EnablePlayerControl();
+        }
+
+        private void CancelSnailBrideFocus()
+        {
+            if (snailBrideFocusRoutine == null)
+                return;
+
+            StopCoroutine(snailBrideFocusRoutine);
+            snailBrideFocusRoutine = null;
+            if (cameraMode == CameraMode.IntroCinematic)
+            {
+                cameraMode = CameraMode.Combat;
+                EnablePlayerControl();
+            }
         }
 
         private void FollowPlayerApproach(float unscaledDelta)
@@ -391,7 +530,9 @@ namespace Chahn._00.Scripts.BattleFeedback
                 }
             }
 
-            transform.position = followedPosition;
+            Vector3 openingShakeOffset = GetOpeningBachelorShakeOffset(Time.realtimeSinceStartup);
+            previousShakeOffset += openingShakeOffset;
+            transform.position = followedPosition + openingShakeOffset;
             combatCamera.orthographicSize = Mathf.Lerp(combatCamera.orthographicSize, desiredZoom, zoomBlend);
         }
 
@@ -469,6 +610,35 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             playerShadowRenderer = CreateShadowRenderer("Player Combat Shadow", playerFramingRenderer);
             bossShadowRenderer = CreateShadowRenderer("Boss Combat Shadow", bossRevealRenderer);
+            foreach (Bachelor bachelor in bachelors)
+            {
+                if (bachelor == null)
+                    continue;
+
+                SpriteRenderer source = bachelor.GetComponentInChildren<SpriteRenderer>(true);
+                if (source == null || source.sprite == null)
+                    continue;
+
+                SpriteRenderer shadow = new GameObject(bachelor.name + " Ground Shadow").AddComponent<SpriteRenderer>();
+                shadow.sprite = source.sprite;
+                shadow.color = characterShadowColor;
+                shadow.flipY = true;
+                if (effectMaterial != null)
+                    shadow.sharedMaterial = effectMaterial;
+
+                Transform shadowTransform = shadow.transform;
+                Vector3 sourceScale = source.transform.lossyScale;
+                float projectedHeight = Mathf.Abs(sourceScale.y) * shadowProjectionScale;
+                float groundY = source.bounds.min.y + bossShadowVerticalOffset;
+                // Keep the reflected sprite's feet at groundY as its height is compressed.
+                float pivotY = groundY + shadow.sprite.bounds.min.y * projectedHeight;
+                shadowTransform.position = new Vector3(source.transform.position.x, pivotY, source.transform.position.z);
+                shadowTransform.localScale = new Vector3(Mathf.Abs(sourceScale.x), projectedHeight, 1f);
+                shadowTransform.SetParent(bachelor.transform, true);
+                float localGroundY = shadowTransform.localPosition.y -
+                    shadow.sprite.bounds.min.y * shadowTransform.localScale.y;
+                bachelorShadows.Add((source, shadow, localGroundY));
+            }
             UpdateCharacterShadows();
         }
 
@@ -479,6 +649,12 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             ApplyVerticalSorting(playerFramingRenderer, player.transform, playerSortingYOffset);
             ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget(), bossSortingYOffset);
+
+            foreach (SpriteRenderer renderer in additionalCombatantRenderers)
+            {
+                if (renderer != null)
+                    ApplyVerticalSorting(renderer, renderer.transform, bossSortingYOffset);
+            }
         }
 
         private void ApplyVerticalSorting(Renderer targetRenderer, Transform characterRoot, float sortingYOffset)
@@ -512,6 +688,29 @@ namespace Chahn._00.Scripts.BattleFeedback
                 playerShadowVerticalOffset);
             PositionShadow(bossShadowRenderer, bossRevealRenderer,
                 bossShadowVerticalOffset);
+            foreach (var (source, shadow, localGroundY) in bachelorShadows)
+            {
+                if (shadow == null)
+                    continue;
+
+                shadow.enabled = source != null &&
+                                 source.gameObject.activeInHierarchy && source.enabled && source.sprite != null;
+                if (!shadow.enabled)
+                    continue;
+
+                if (shadow.sprite != source.sprite)
+                {
+                    shadow.sprite = source.sprite;
+                    Transform shadowTransform = shadow.transform;
+                    Vector3 localPosition = shadowTransform.localPosition;
+                    localPosition.y = localGroundY + shadow.sprite.bounds.min.y * shadowTransform.localScale.y;
+                    shadowTransform.localPosition = localPosition;
+                }
+
+                shadow.sortingLayerID = source.sortingLayerID;
+                shadow.sortingOrder = source.sortingOrder + shadowSortingOrderOffset;
+                shadow.maskInteraction = source.maskInteraction;
+            }
         }
 
         private void PositionShadow(SpriteRenderer shadowRenderer, Renderer targetRenderer,
@@ -558,6 +757,9 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             playerShadowRenderer = null;
             bossShadowRenderer = null;
+            foreach (var (_, shadow, _) in bachelorShadows)
+                DestroyRuntimeObject(shadow != null ? shadow.gameObject : null);
+            bachelorShadows.Clear();
         }
 
         private void CreatePlayerDamageFlash()
@@ -754,7 +956,26 @@ namespace Chahn._00.Scripts.BattleFeedback
                 yield return new WaitForSecondsRealtime(beforeBossAnimationDelay);
 
             if (IsolateBossPreviewAnimator())
-                yield return PlayBossPreviewAnimationAndWait();
+            {
+                yield return PlayIntroAnimationAndWait(bossAnimator, bossPreviewAnimationState);
+                if (!string.IsNullOrEmpty(bossFollowUpPreviewState))
+                {
+                    yield return new WaitForSecondsRealtime(0.18f);
+                    yield return PlayIntroAnimationAndWait(bossAnimator, bossFollowUpPreviewState);
+                }
+            }
+
+            if (secondaryIntroAnimator != null && !string.IsNullOrEmpty(secondaryIntroPreviewState))
+            {
+                yield return new WaitForSecondsRealtime(0.25f);
+                Transform secondaryTarget = secondaryIntroAnimator.transform;
+                GetFramingBounds(secondaryTarget, secondaryIntroRenderer, secondaryTarget.position,
+                    out Vector2 secondaryMin, out Vector2 secondaryMax);
+                Vector2 secondaryCenter = (secondaryMin + secondaryMax) * 0.5f + bossFocusOffset;
+                Vector3 secondaryFocus = new(secondaryCenter.x, secondaryCenter.y, cameraZ);
+                yield return MoveCameraUnscaled(secondaryFocus, bossFocusZoom, bossFocusDuration);
+                yield return PlayIntroAnimationAndWait(secondaryIntroAnimator, secondaryIntroPreviewState);
+            }
 
             if (afterBossAnimationDelay > 0f)
                 yield return new WaitForSecondsRealtime(afterBossAnimationDelay);
@@ -820,9 +1041,9 @@ namespace Chahn._00.Scripts.BattleFeedback
             combatCamera.orthographicSize = targetZoom;
         }
 
-        private IEnumerator PlayBossPreviewAnimationAndWait()
+        private IEnumerator PlayIntroAnimationAndWait(Animator animator, string stateName)
         {
-            if (!TryPlayBossAnimation(bossPreviewAnimationState,
+            if (!TryPlayIntroAnimation(animator, stateName,
                     out int fullPathHash, out int shortNameHash))
                 yield break;
 
@@ -832,14 +1053,14 @@ namespace Chahn._00.Scripts.BattleFeedback
             while (elapsed < bossAnimationMaximumWait)
             {
                 elapsed += Time.unscaledDeltaTime;
-                AnimatorStateInfo stateInfo = bossAnimator.GetCurrentAnimatorStateInfo(0);
+                AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
                 bool isPreviewState = stateInfo.fullPathHash == fullPathHash ||
                                       stateInfo.shortNameHash == shortNameHash;
 
                 if (isPreviewState)
                 {
                     enteredPreviewState = true;
-                    if (stateInfo.normalizedTime >= 1f && !bossAnimator.IsInTransition(0))
+                    if (stateInfo.normalizedTime >= 1f && !animator.IsInTransition(0))
                         yield break;
                 }
                 else if (enteredPreviewState)
@@ -850,7 +1071,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                 yield return null;
             }
 
-            Debug.LogWarning($"보스 미리보기 애니메이션 '{bossPreviewAnimationState}' 종료를 제한 시간 안에 확인하지 못했습니다.", this);
+            Debug.LogWarning($"보스 미리보기 애니메이션 '{stateName}' 종료를 제한 시간 안에 확인하지 못했습니다.", this);
         }
 
         private bool IsolateBossPreviewAnimator()
@@ -995,29 +1216,32 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
         }
 
-        private bool TryPlayBossAnimation(string stateName,
+        private bool TryPlayBossAnimation(string stateName, out int fullPathHash, out int shortNameHash)
+            => TryPlayIntroAnimation(bossAnimator, stateName, out fullPathHash, out shortNameHash);
+
+        private bool TryPlayIntroAnimation(Animator animator, string stateName,
             out int fullPathHash, out int shortNameHash)
         {
             fullPathHash = 0;
             shortNameHash = 0;
 
-            if (bossAnimator == null || string.IsNullOrWhiteSpace(stateName))
+            if (animator == null || string.IsNullOrWhiteSpace(stateName))
                 return false;
 
             fullPathHash = Animator.StringToHash($"Base Layer.{stateName}");
             shortNameHash = Animator.StringToHash(stateName);
-            if (bossAnimator.HasState(0, fullPathHash))
+            if (animator.HasState(0, fullPathHash))
             {
                 // CrossFade 중에도 Any State 전이가 평가되므로, 격리된 Bool 상태에서 첫 프레임부터 직접 재생합니다.
-                bossAnimator.Play(fullPathHash, 0, 0f);
-                bossAnimator.Update(0f);
+                animator.Play(fullPathHash, 0, 0f);
+                animator.Update(0f);
                 return true;
             }
 
-            if (bossAnimator.HasState(0, shortNameHash))
+            if (animator.HasState(0, shortNameHash))
             {
-                bossAnimator.Play(shortNameHash, 0, 0f);
-                bossAnimator.Update(0f);
+                animator.Play(shortNameHash, 0, 0f);
+                animator.Update(0f);
                 return true;
             }
 
@@ -1253,13 +1477,50 @@ namespace Chahn._00.Scripts.BattleFeedback
             Vector2 slashDirection = direction.sqrMagnitude > 0.01f
                 ? direction.normalized
                 : (Vector2)weapon.right;
-            StartCoroutine(PlaySlashArc(weapon.position, slashDirection, horizontal));
+            StartCoroutine(PlaySlashArc(weapon.position, slashDirection, horizontal,
+                horizontal ? secondSlashInnerColor : slashInnerColor,
+                horizontal ? secondSlashOuterColor : slashOuterColor,
+                horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX"));
+        }
+
+        private void HandleBachelorAttackReleased(Vector3 origin, Vector2 direction)
+        {
+            if (player == null || cameraMode != CameraMode.Combat || externalCameraControl)
+                return;
+
+            if (direction.sqrMagnitude <= 0.01f)
+                direction = player.transform.position - origin;
+            if (direction.sqrMagnitude <= 0.01f)
+                direction = Vector2.right;
+
+            StartCoroutine(PlaySlashArc(origin, direction.normalized, true,
+                bachelorSlashColor, bachelorSlashColor, "Bachelor Slash VFX"));
+        }
+
+        private void HandleBachelorDamaged(SpriteRenderer renderer)
+        {
+            if (cameraMode != CameraMode.Combat || externalCameraControl)
+                return;
+
+            if (renderer != null && bachelorHitSlashDuration > 0f)
+            {
+                Bounds bounds = renderer.bounds;
+                Vector3 chest = bounds.center + Vector3.up * (bounds.extents.y * 0.25f);
+                float size = Mathf.Clamp(bounds.extents.x * 0.65f, 0.16f, 0.38f);
+                Vector3 slash = new(size, size * 0.7f, 0f);
+                StartCoroutine(PlayFeedbackStrokes("Bachelor Hit Slash", chest, bachelorHitSlashColor,
+                    bachelorHitSlashDuration,
+                    new[] { -slash, Vector3.zero, slash }));
+            }
+
+            AddShake(attackShakeStrength, attackShakeDuration);
+            StartHitStop(attackHitStop);
         }
 
         private void HandleBossDamaged()
         {
             if (player == null || (snailBride != null &&
-                (cameraMode != CameraMode.Combat || externalCameraControl || bossHealth._currentHp <= 0f)))
+                (cameraMode != CameraMode.Combat || externalCameraControl)))
                 return;
 
             Transform damagedBoss = bossHealth != null ? bossHealth.transform : GetCameraBossTarget();
@@ -1332,6 +1593,36 @@ namespace Chahn._00.Scripts.BattleFeedback
             return true;
         }
 
+        private void HandleBachelorRush()
+        {
+            if (openingBachelorRushSeen || cameraMode != CameraMode.Combat ||
+                externalCameraControl || openingBachelorShakeWindow <= 0f)
+                return;
+
+            openingBachelorRushSeen = true;
+            openingBachelorShakeStartedAt = Time.realtimeSinceStartup;
+        }
+
+        private Vector3 GetOpeningBachelorShakeOffset(float now)
+        {
+            if (!openingBachelorRushSeen)
+                return Vector3.zero;
+
+            float elapsed = now - openingBachelorShakeStartedAt;
+            float remaining = openingBachelorShakeWindow - elapsed;
+            if (remaining <= 0f)
+                return Vector3.zero;
+
+            float beat = elapsed / openingBachelorPulseInterval;
+            float phase = beat - Mathf.Floor(beat);
+            float falloff = 1f - Mathf.SmoothStep(0f, 1f, phase);
+            float fadeOut = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(remaining / 0.65f));
+            float amplitude = openingBachelorShakeStrength * falloff * fadeOut;
+            float lateral = Mathf.Sin(elapsed * 24f) * Mathf.Sin(phase * Mathf.PI * 2f) * 0.55f;
+            float vertical = -Mathf.Sin(phase * Mathf.PI * 4f);
+            return new Vector3(lateral, vertical, 0f) * amplitude;
+        }
+
         private void AddShake(float strength, float duration)
         {
             if (snailBride != null)
@@ -1379,9 +1670,52 @@ namespace Chahn._00.Scripts.BattleFeedback
             hitStopRoutine = null;
         }
 
-        private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction, bool horizontal)
+        private IEnumerator PlayFeedbackStrokes(string effectName, Vector3 center, Color color,
+            float duration, params Vector3[][] strokes)
         {
-            GameObject slashObject = new(horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX");
+            GameObject effect = new(effectName);
+            effect.transform.SetParent(transform, true);
+            effect.transform.position = center;
+            var lines = new LineRenderer[strokes.Length];
+            for (int i = 0; i < strokes.Length; i++)
+            {
+                GameObject stroke = new("Stroke");
+                stroke.transform.SetParent(effect.transform, false);
+                LineRenderer line = stroke.AddComponent<LineRenderer>();
+                line.useWorldSpace = false;
+                line.sharedMaterial = effectMaterial;
+                line.sortingLayerID = combatantSortingLayerId;
+                line.sortingOrder = 12001;
+                line.numCornerVertices = 4;
+                line.widthCurve = new AnimationCurve(
+                    new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
+                line.positionCount = strokes[i].Length;
+                line.SetPositions(strokes[i]);
+                lines[i] = line;
+            }
+
+            for (float elapsed = 0f; elapsed < duration && isActiveAndEnabled;
+                 elapsed += Time.unscaledDeltaTime)
+            {
+                float progress = elapsed / duration;
+                Color tint = new(color.r, color.g, color.b, color.a * (1f - progress));
+                foreach (LineRenderer line in lines)
+                {
+                    line.startColor = tint;
+                    line.endColor = tint;
+                    line.widthMultiplier = Mathf.Lerp(0.14f, 0.04f, progress);
+                }
+
+                yield return null;
+            }
+
+            Destroy(effect);
+        }
+
+        private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction, bool horizontal,
+            Color innerColor, Color outerColor, string effectName)
+        {
+            GameObject slashObject = new(effectName);
             slashObject.transform.SetParent(transform, false);
             LineRenderer line = slashObject.AddComponent<LineRenderer>();
             line.useWorldSpace = true;
@@ -1400,8 +1734,6 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (effectMaterial != null)
                 line.sharedMaterial = effectMaterial;
 
-            Color innerColor = horizontal ? secondSlashInnerColor : slashInnerColor;
-            Color outerColor = horizontal ? secondSlashOuterColor : slashOuterColor;
             Gradient gradient = new();
             gradient.SetKeys(
                 new[]
@@ -1413,8 +1745,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                 new[]
                 {
                     new GradientAlphaKey(0f, 0f),
-                    new GradientAlphaKey(1f, 0.12f),
-                    new GradientAlphaKey(1f, 0.82f),
+                    new GradientAlphaKey(innerColor.a, 0.12f),
+                    new GradientAlphaKey(innerColor.a, 0.82f),
                     new GradientAlphaKey(0f, 1f)
                 });
             line.colorGradient = gradient;
@@ -1466,12 +1798,36 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             if (bossHealth != null)
                 bossHealth.OnDamaged -= HandleBossDamaged;
+            if (snailBride != null)
+                snailBride.PlayPhaseTwoCutscene -= PlaySnailBridePhaseTwoCutscene;
+
+            foreach (Bachelor bachelor in bachelors)
+                if (bachelor != null)
+                    bachelor.CommandRushStarted -= HandleBachelorRush;
+            foreach (BachelorWithLive charge in bachelorCharges)
+                if (charge != null)
+                {
+                    charge.ChargeStarted -= HandleBachelorRush;
+                    charge.AttackReleased -= HandleBachelorAttackReleased;
+                }
+            bachelorCharges = System.Array.Empty<BachelorWithLive>();
+            foreach (BachelorNormalAttack attack in bachelorNormalAttacks)
+                if (attack != null)
+                    attack.AttackReleased -= HandleBachelorAttackReleased;
+            bachelorNormalAttacks = System.Array.Empty<BachelorNormalAttack>();
+
+            foreach (var entry in bachelorDamageHandlers)
+                if (entry.Key != null)
+                    entry.Key.OnDamaged -= entry.Value;
+            bachelorDamageHandlers.Clear();
+
 
             subscribed = false;
         }
 
         private void OnDisable()
         {
+            CancelSnailBrideFocus();
             if (bindRoutine != null)
                 StopCoroutine(bindRoutine);
 

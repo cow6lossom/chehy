@@ -26,6 +26,9 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
     private Action completionCallback;
     private Player lockedPlayer;
     private Transform bossVisual;
+    private Transform cutsceneOrigin;
+    private Renderer bossRenderer;
+    private bool bossRendererWasEnabled;
     private BossCombatPresentation combatPresentation;
     private CinemachineBrain cinemachineBrain;
     private CinemachineCamera cutsceneCamera;
@@ -41,10 +44,17 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
     private bool brainWasAdded;
     private CinemachineBlendDefinition savedBrainDefaultBlend;
     private bool restoreBossAfterCutscene;
+    private bool resumeCombatAfterCutscene;
 
     public bool PlayPhaseTwo(Transform playerTransform, Action onCompleted)
     {
-        return Play(phaseTwoCutscenePrefab, playerTransform, onCompleted, true);
+        return Play(phaseTwoCutscenePrefab, playerTransform, onCompleted, true, true);
+    }
+
+    public bool PlayPhaseTwo(PlayableDirector directorPrefab, Transform playerTransform,
+        Transform origin, Renderer renderer, Action onCompleted)
+    {
+        return Play(directorPrefab, playerTransform, onCompleted, true, true, origin, renderer);
     }
 
     public bool PlayDeath(Transform playerTransform, Action onCompleted)
@@ -53,14 +63,17 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         if (cutsceneRoutine != null || activeDirector != null)
             CancelCurrentCutscene();
 
-        return Play(deathCutscenePrefab, playerTransform, onCompleted, false);
+        return Play(deathCutscenePrefab, playerTransform, onCompleted, false, false);
     }
 
     private bool Play(
         PlayableDirector directorPrefab,
         Transform playerTransform,
         Action onCompleted,
-        bool restoreBoss)
+        bool restoreBoss,
+        bool resumeCombat,
+        Transform origin = null,
+        Renderer renderer = null)
     {
         if (cutsceneRoutine != null || activeDirector != null)
             return false;
@@ -73,8 +86,12 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
         LockPlayer(playerTransform);
         ResolveSceneReferences();
+        cutsceneOrigin = origin;
+        bossRenderer = renderer;
+        bossRendererWasEnabled = renderer != null && renderer.enabled;
         completionCallback = onCompleted;
         restoreBossAfterCutscene = restoreBoss;
+        resumeCombatAfterCutscene = resumeCombat;
         cutsceneRoutine = StartCoroutine(PlaySequence(directorPrefab));
         return true;
     }
@@ -111,6 +128,8 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         Action completed = completionCallback;
         completionCallback = null;
         cutsceneRoutine = null;
+        ClearBossPresentationOverrides();
+        fadeGroup.blocksRaycasts = false;
         UnlockPlayer();
         completed?.Invoke();
     }
@@ -175,7 +194,7 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         // Timeline 프리팹의 원점을 보스가 서 있던 위치에 맞춘다.
         // 컷씬 동안 숨기는 대상은 렌더 오브젝트뿐이므로 보스 루트 위치는 그대로 유지된다.
         AbstractBoss ownerBoss = GetComponentInParent<AbstractBoss>();
-        Transform spawnTransform = ownerBoss != null
+        Transform spawnTransform = cutsceneOrigin != null ? cutsceneOrigin : ownerBoss != null
             ? ownerBoss.transform
             : transform;
 
@@ -215,9 +234,15 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
     private void CleanupDirector()
     {
+        if (cutsceneCamera != null)
+        {
+            cutsceneCamera.Priority = -1000;
+            cutsceneCamera.gameObject.SetActive(false);
+        }
         if (activeDirector != null)
         {
             activeDirector.Stop();
+            activeDirector.gameObject.SetActive(false);
             Destroy(activeDirector.gameObject);
         }
 
@@ -228,9 +253,12 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
     private void EnsureFadeOverlay()
     {
         if (fadeGroup != null)
+        {
+            fadeGroup.blocksRaycasts = true;
             return;
+        }
 
-        GameObject canvasObject = new("Redbean Cutscene Fade");
+        GameObject canvasObject = new("Cutscene Fade");
         canvasObject.transform.SetParent(transform, false);
 
         Canvas canvas = canvasObject.AddComponent<Canvas>();
@@ -291,6 +319,9 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
     private void SetBossVisualActive(bool active)
     {
+        if (bossRenderer != null)
+            bossRenderer.enabled = active && bossRendererWasEnabled;
+
         if (bossVisual != null)
             bossVisual.gameObject.SetActive(active && bossVisualWasActive);
     }
@@ -312,9 +343,19 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
             SetBossVisualActive(true);
 
         if (fadeGroup != null)
+        {
             fadeGroup.alpha = 0f;
+            fadeGroup.blocksRaycasts = false;
+        }
 
+        ClearBossPresentationOverrides();
         UnlockPlayer();
+    }
+
+    private void ClearBossPresentationOverrides()
+    {
+        cutsceneOrigin = null;
+        bossRenderer = null;
     }
 
     private void LockPlayer(Transform playerTransform)
@@ -355,14 +396,38 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
     {
         if (lockedPlayer != null && lockedPlayer.ActionState != null)
         {
-            lockedPlayer.ActionState.SetState(
-                savedCanMove,
-                savedCanAttack,
-                savedCanDash,
-                savedCanUseSkill);
+            if (resumeCombatAfterCutscene)
+            {
+                // 2페이즈 컷씬 도중 Player.OnDisable과 피격/스킬 해제가 상태를 바꿀 수 있습니다.
+                // 전투 재개 시점에는 저장 당시의 일시적인 false 값을 복원하지 않고 정상 전투 상태로 돌립니다.
+                lockedPlayer.ActionState.ResetState();
+            }
+            else
+            {
+                lockedPlayer.ActionState.SetState(
+                    savedCanMove,
+                    savedCanAttack,
+                    savedCanDash,
+                    savedCanUseSkill);
+            }
+
+            // 컷씬 시작 때 이동 방향을 0으로 지웠으므로 현재 입력을 다시 Movement에 전달합니다.
+            // 키를 계속 누르고 있어 새 InputAction 콜백이 발생하지 않는 경우에도 즉시 이동할 수 있습니다.
+            if (lockedPlayer.MoveCompo != null && lockedPlayer.InputCompo != null)
+            {
+                Vector2 moveDirection = lockedPlayer.ActionState.CanMove
+                    ? lockedPlayer.InputCompo.Dir
+                    : Vector2.zero;
+
+                lockedPlayer.MoveCompo.SetMoveDir(moveDirection);
+                lockedPlayer.AnimationCompo?.ResumeLocomotion(
+                    moveDirection,
+                    lockedPlayer.InputCompo.LastDir);
+            }
         }
 
         lockedPlayer = null;
+        resumeCombatAfterCutscene = false;
     }
 
     private void OnDestroy()

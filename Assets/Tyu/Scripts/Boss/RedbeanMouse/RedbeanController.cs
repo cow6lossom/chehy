@@ -149,15 +149,16 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             renderMd.PlayAnimation();
             renderMd.ChangeAnimBool(Animator.StringToHash("Phase2"),true);
 
-            // 컷씬 직전 공격 상태가 남아 있으면 Animator만 Idle로 보인 채 FSM이 멈출 수 있습니다.
-            // 2페이즈는 항상 Chase부터 다시 시작해 정상적으로 공격 조건을 검사하게 합니다.
-            _behaviourStateMachine.ChangeState(StateEnum.Chase);
+            //컷씬 후 페이즈 2는 chaseState부터 시작한다
             isCutscenePlaying = false;
+            _behaviourStateMachine.ChangeState(StateEnum.Chase);
         }
 
         private void BeginCutscene()
         {
             isCutscenePlaying = true;
+            // 공격 이동 Tween 도중 페이즈가 바뀔 수 있기때문에 컷씬보다 먼저 취소한다
+            moveMd.CancelTween();
             moveMd.StopMove();
             renderMd.PauseAnimation();
             renderMd.gameObject.SetActive(false);

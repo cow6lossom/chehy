@@ -136,14 +136,23 @@ public class Player : HealthModule, IDamageable
     private void HandleDash()
     //대시 가능 여부 확인하고 실행하는 메서드
     {
+        Vector2 dashDirection = InputCompo.Dir;
+
+        // 현재 이동 입력이 없으면 대시 이동과 애니메이션을 모두 실행하지 않는다.
+        if (dashDirection.sqrMagnitude <= 0.01f)
+        {
+            dashBufferExpiresAt = float.NegativeInfinity;
+            return;
+        }
+
         if (ActionState.CanDash && DashCompo.HasAvailableDash)
         {
             dashBufferExpiresAt = float.NegativeInfinity;
-            DashCompo.Dash(InputCompo.LastDir);
+            DashCompo.Dash(dashDirection);
         }
         else if (dashBufferDuration > 0f && _currentHp > 0f)
         {
-            bufferedDashDirection = InputCompo.LastDir;
+            bufferedDashDirection = dashDirection;
             dashBufferExpiresAt = Time.time + dashBufferDuration;
         }
     }
@@ -348,7 +357,12 @@ public class Player : HealthModule, IDamageable
     public void ResetForRetry() //재전투를 위한 초기화
     {
         CancelHitStun(false);
-        _currentHp = MaxHp;
+        SkillCompo.CancelSkill();
+        DashCompo.CancelDash();
+        AttackCompo.ResetCombo();
+
+        // 최대 체력까지 회복하면서 체력 UI가 갱신되도록 OnHpChanged도 발생시킵니다.
+        HealHp(MaxHp);
         health = _currentHp;
 
         ActionState.ResetState();
@@ -356,6 +370,9 @@ public class Player : HealthModule, IDamageable
 
         MoveCompo.SetMoveDir(Vector2.zero);
         MoveCompo.StopMove();
+
+        IsGuarding = false;
+        AnimationCompo.ResetAnimation();
 
         enabled = true;
     }
@@ -370,6 +387,7 @@ public class Player : HealthModule, IDamageable
         SkillCompo.ResetForNewRun();
 
         DashCompo.CancelDash();
+        AttackCompo.ResetCombo();
 
         ActionState.ResetState();
         ItemEffect?.ResetEffects();

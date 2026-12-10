@@ -10,6 +10,7 @@ namespace Chahn._00.Scripts.BattleHUD
     {
         [SerializeField] private HealthBarUI playerHealthBar;
         [SerializeField] private HealthBarUI bossHealthBar;
+        [SerializeField] private HealthModule bossHealthOverride;
 
         [Header("Player Damage Feedback")]
         [SerializeField, Range(0f, 1f)] private float peakDamageAlpha = 0.8f;
@@ -31,7 +32,7 @@ namespace Chahn._00.Scripts.BattleHUD
 
             while (boundPlayer == null)
             {
-                boundPlayer = FindAnyObjectByType<Player>();
+                boundPlayer = GameSession.Instance != null ? GameSession.Instance.player : FindAnyObjectByType<Player>();
 
                 if (boundPlayer == null)
                     yield return null;
@@ -42,6 +43,15 @@ namespace Chahn._00.Scripts.BattleHUD
             CreateDamageFrame();
 
           
+            if (bossHealthOverride != null)
+            {
+                while (bossHealthOverride != null && bossHealthOverride.MaxHp <= 0f)
+                    yield return null;
+
+                bossHealthBar?.Bind(bossHealthOverride);
+                yield break;
+            }
+
             AbstractBoss boss = null;
             while (boss == null)
             {

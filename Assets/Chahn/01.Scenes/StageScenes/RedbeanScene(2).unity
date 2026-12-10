@@ -264,7 +264,7 @@ CapsuleCollider2D:
     m_Bits: 32768
   m_ExcludeLayers:
     serializedVersion: 2
-    m_Bits: 16896
+    m_Bits: 17920
   m_LayerOverridePriority: 0
   m_ForceSendLayers:
     serializedVersion: 2
@@ -5832,10 +5832,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 3445041117800012083, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
-      propertyPath: dashDelay
-      value: 0.25
-      objectReference: {fileID: 0}
     - target: {fileID: 4864250091805172031, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalPosition.x
       value: 6.47
@@ -5843,6 +5839,14 @@ PrefabInstance:
     - target: {fileID: 4864250091805172031, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_LocalPosition.y
       value: -14.47
+      objectReference: {fileID: 0}
+    - target: {fileID: 6300941629270232987, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: inventoryUI
+      value: 
+      objectReference: {fileID: 1413930593}
+    - target: {fileID: 6503230513546118714, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7858769512705047526, guid: e5568e5f5ad7f9c4994788fc9cef2489, type: 3}
       propertyPath: m_Name
@@ -6010,11 +6014,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RedbeanCutsceneFlow
   phaseTwoCutscenePrefab: {fileID: 2082889089961283651, guid: d345659ae77bb604fbc9d7e88406905f, type: 3}
   deathCutscenePrefab: {fileID: 7923164847741706351, guid: 38c223cd915ef324788fd92643d0920a, type: 3}
-  fadeInDuration: 0.35
-  fadeOutDuration: 0.35
+  fadeInDuration: 0.05
+  fadeOutDuration: 0.5
   fadeColor: {r: 0, g: 0, b: 0, a: 1}
   fadeSortingOrder: 32767
   cutsceneCameraPriority: 100
+--- !u!114 &1413930593 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 9090880086896134634, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+  m_PrefabInstance: {fileID: 1622692443}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6cc8b59a72b507b43b2bf5a1638f63f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
 --- !u!1 &1508476069
 GameObject:
   m_ObjectHideFlags: 0
@@ -6142,6 +6157,11 @@ MonoBehaviour:
   - Initialized
   - Phase2
   bossApproachAnimationState: 
+  bossFollowUpPreviewState: 
+  secondaryIntroAnimator: {fileID: 0}
+  secondaryIntroRenderer: {fileID: 0}
+  secondaryIntroApproachState: 
+  secondaryIntroPreviewState: 
   bossIdleAnimationState: 01_Idle
   bossFocusOffset: {x: 0, y: 0.25}
   bossFocusZoom: 3.2
@@ -6175,6 +6195,7 @@ MonoBehaviour:
   combatantSortingPrecision: 100
   playerSortingYOffset: -0.5
   bossSortingYOffset: 1
+  additionalCombatantRenderers: []
   createCharacterShadows: 1
   characterShadowColor: {r: 0, g: 0, b: 0, a: 0.42}
   shadowProjectionScale: 0.45
@@ -6197,12 +6218,20 @@ MonoBehaviour:
   enableSlashVfx: 1
   slashInnerColor: {r: 1, g: 0.96, b: 0.86, a: 1}
   slashOuterColor: {r: 0.95, g: 0.04, b: 0.08, a: 1}
+  secondSlashInnerColor: {r: 0.74, g: 0.98, b: 1, a: 1}
+  secondSlashOuterColor: {r: 0.16, g: 0.49, b: 1, a: 1}
+  firstSlashDuration: 0.24
+  secondSlashDuration: 0.17
   enableBossRecoveryFeedback: 1
   recoveryAccent: {r: 1, g: 0.16, b: 0.34, a: 1}
   recoveryHitStop: 0.055
   snailBride: {fileID: 0}
   dashInputBuffer: 0
   recoveryHitShakeMultiplier: 1.5
+  bachelors: []
+  openingBachelorShakeWindow: 3
+  openingBachelorShakeStrength: 0.26
+  openingBachelorPulseInterval: 0.42
 --- !u!114 &1508476074
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6393,6 +6422,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1700317284345701709, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6379716583841731010, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7616798537709487030, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
