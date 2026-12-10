@@ -6,6 +6,8 @@ namespace WSH._01.Scripts.Tutorial
 {
     public class PopupScreen : MonoBehaviour
     {
+        //[SerializeField] private 
+        
         private GameObject _popup;
         private TextMeshProUGUI _text;
 
@@ -15,9 +17,10 @@ namespace WSH._01.Scripts.Tutorial
             _text =  _popup.GetComponentInChildren<TextMeshProUGUI>();
         }
 
-        void OnPopup()
+        void OnPopup(string text)
         {
-            
+            _popup.SetActive(true);
+            UpdateText(text);
         }
         
         void UpdateText(string text)
