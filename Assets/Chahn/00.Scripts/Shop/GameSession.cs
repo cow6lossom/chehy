@@ -25,11 +25,19 @@ public class GameSession : MonoSingleton<GameSession>
     
     public void EnterStage(StageSceneContext stageContext)
     {
-        if (stageContext == null ||
-            player == null ||
-            CurrencyWallet == null ||
-            PassiveManager == null)
+        if (stageContext == null)
         {
+            Debug.LogError("GameSession.EnterStage에 StageSceneContext가 전달되지 않았습니다.", this);
+            return;
+        }
+
+        if (player == null || CurrencyWallet == null || PassiveManager == null)
+        {
+            Debug.LogError(
+                $"GameSession 스테이지 초기화 실패: " +
+                $"Player={player != null}, CurrencyWallet={CurrencyWallet != null}, " +
+                $"PassiveManager={PassiveManager != null}",
+                this);
             return;
         }
 

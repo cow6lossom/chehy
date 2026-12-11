@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SnailBrideListSO
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.SO.SnailBrideListSO
   <Health>k__BackingField: 5000
-  <MaxHealth>k__BackingField: 5000
+  <MaxHealth>k__BackingField: 1400
   <Speed>k__BackingField: 3
   <SnailBrideList>k__BackingField:
   - {fileID: 11400000, guid: cb84e753fae5ff44992fc969f61c068a, type: 2}

@@ -1,3 +1,4 @@
+using System.Collections;
 using Chahn._00.Scripts.Shop;
 using Chahn._00.Scripts.BattleFeedback;
 using Tyu.Scripts.Modules;
@@ -42,12 +43,18 @@ public class StageSceneContext : MonoBehaviour
 
     private void Start()
     {
-        if (!GameSession.TryGetInstance(out GameSession gameSession)) //GameSession을 찾는다
+        // GameSession은 DefaultExecutionOrder(-1000)으로 이 스크립트보다 먼저 Awake가 실행된다.
+        // 따라서 스테이지 진입 시 싱글톤 Instance를 바로 받아 초기화한다.
+        GameSession gameSession = GameSession.Instance;
+        if (gameSession == null)
         {
-            return; //없으면 리턴
+            Debug.LogError(
+                "StageSceneContext가 GameSession을 찾지 못해 스테이지를 초기화하지 못했습니다.",
+                this);
+            return;
         }
-        
-        gameSession.EnterStage(this); //게임 session에서 찾는다
+
+        gameSession.EnterStage(this);
     }
 
     public void Initialize(
@@ -57,11 +64,17 @@ public class StageSceneContext : MonoBehaviour
     {
         if (player == null || playerSpawnPoint == null)
         {
+            Debug.LogError(
+                $"StageSceneContext 초기화 실패: Player={player != null}, PlayerSpawnPoint={playerSpawnPoint != null}",
+                this);
             return;
         }
 
         if (shopFlowController == null)
         {
+            Debug.LogError(
+                "StageSceneContext 초기화 실패: ShopFlowController가 연결되지 않았습니다.",
+                this);
             return;
         }
 
@@ -127,13 +140,20 @@ public class StageSceneContext : MonoBehaviour
             return;
 
         isBossDefeatProcessed = true;
+        StartCoroutine(CompleteBossDefeat());
+    }
+
+    private IEnumerator CompleteBossDefeat()
+    {
+        if (combatPresentation != null)
+            yield return combatPresentation.PlayBossDefeat();
 
         DropBossItem();
 
         if (stage == null)
         {
             Debug.LogError("보스 처치 흐름에 사용할 Stage가 연결되지 않았습니다.", this);
-            return;
+            yield break;
         }
 
         stage.Execute();

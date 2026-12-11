@@ -35,6 +35,8 @@ namespace Chahn._00.Scripts.Shop
         private SpriteRenderer shopkeeperRenderer;
         private Sprite idleShopkeeperSprite;
         private CanvasGroup shopFade;
+        private Input lockedInput;
+        private bool shopkeeperUnfolded;
         
         private bool IsOpen => shopPanel.activeSelf;
 
@@ -101,8 +103,14 @@ namespace Chahn._00.Scripts.Shop
                 return;
             }
             
-            if (shopOpening == null)
-                shopOpening = StartCoroutine(OpenAfterInteraction());
+            if (shopOpening != null)
+                return;
+
+            lockedInput = GameSession.Instance != null && GameSession.Instance.player != null
+                ? GameSession.Instance.player.InputCompo : null;
+            if (lockedInput != null)
+                lockedInput.SetPanelOpen(this, true);
+            shopOpening = StartCoroutine(OpenAfterInteraction());
         }
 
         private void MainShopPanelEnabled()
@@ -110,6 +118,7 @@ namespace Chahn._00.Scripts.Shop
             if (shopHealUI == null || shopBuyUI == null || shopSellUI == null)
             {
                 Debug.LogWarning("check inspector");
+                Close();
                 return;
             }
             
@@ -124,6 +133,9 @@ namespace Chahn._00.Scripts.Shop
         {
             CancelOpening();
             shopPanel.SetActive(false);
+            if (lockedInput != null)
+                lockedInput.SetPanelOpen(this, false);
+            lockedInput = null;
         }
 
         private void LateUpdate()
@@ -150,27 +162,28 @@ namespace Chahn._00.Scripts.Shop
 
         private IEnumerator OpenAfterInteraction()
         {
-            if (shopkeeperInteractionClip != null && shopkeeperRenderer != null)
+            if (!shopkeeperUnfolded && shopkeeperInteractionClip != null && shopkeeperRenderer != null)
             {
                 for (float elapsed = 0f; elapsed < shopkeeperInteractionClip.length; elapsed += Time.unscaledDeltaTime)
                 {
                     shopkeeperInteractionClip.SampleAnimation(shopInteractable.gameObject, elapsed);
                     yield return null;
                 }
+
+                shopkeeperInteractionClip.SampleAnimation(shopInteractable.gameObject, shopkeeperInteractionClip.length);
+                shopkeeperUnfolded = true;
             }
 
             if (shopCanvas != null)
             {
                 CreateShopFade();
                 yield return FadeShopTo(1f);
-                RestoreShopkeeperSprite();
                 yield return FadeShopTo(0f);
                 ClearShopFade();
             }
             else
             {
                 yield return null;
-                RestoreShopkeeperSprite();
             }
 
             shopOpening = null;
@@ -205,6 +218,13 @@ namespace Chahn._00.Scripts.Shop
             shopFade.alpha = targetAlpha;
         }
 
+        public void ResetShop()
+        {
+            Close();
+            shopkeeperUnfolded = false;
+            RestoreShopkeeperSprite();
+        }
+
         private void RestoreShopkeeperSprite()
         {
             if (shopkeeperRenderer != null)
@@ -227,12 +247,13 @@ namespace Chahn._00.Scripts.Shop
             {
                 StopCoroutine(shopOpening);
                 shopOpening = null;
-                RestoreShopkeeperSprite();
+                if (!shopkeeperUnfolded)
+                    RestoreShopkeeperSprite();
             }
             ClearShopFade();
         }
 
-        private void OnDisable() => CancelOpening();
+        private void OnDisable() => Close();
 
         private void SetActiveTargetPanel(GameObject targetPanel)
         {

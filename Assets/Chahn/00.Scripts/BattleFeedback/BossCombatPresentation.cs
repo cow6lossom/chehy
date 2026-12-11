@@ -20,7 +20,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         {
             Approach,
             IntroCinematic,
-            Combat
+            Combat,
+            PostCombat
         }
 
         [Header("Scene References")]
@@ -69,6 +70,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private string secondaryIntroApproachState;
         [SerializeField] private string secondaryIntroPreviewState;
         [SerializeField] private string secondaryIntroCombatStartState;
+        [SerializeField] private string pairedBossDeathState;
         [SerializeField] private bool frameNearestBossDuringCombat;
         [SerializeField, Min(0.1f)] private float dualBossCameraPanSpeed = 9f;
         private BootsLotusMovement dualBossMovement;
@@ -457,6 +459,10 @@ namespace Chahn._00.Scripts.BattleFeedback
                 case CameraMode.Approach:
                     FollowPlayerApproach(unscaledDelta);
                     TryStartBattleIntro();
+                    break;
+
+                case CameraMode.PostCombat:
+                    FollowPlayerApproach(unscaledDelta);
                     break;
 
                 case CameraMode.Combat:
@@ -1002,12 +1008,6 @@ namespace Chahn._00.Scripts.BattleFeedback
                 }
 
                 PositionLotusShadow(source, shadow);
-                if (shadow != null)
-                {
-                    Color tint = shadow.color;
-                    tint.a *= source.color.a;
-                    shadow.color = tint;
-                }
             }
 
             foreach (var (source, shadow, localGroundY) in bachelorShadows)
@@ -1066,7 +1066,9 @@ namespace Chahn._00.Scripts.BattleFeedback
                 return;
 
             shadowRenderer.sprite = targetSpriteRenderer.sprite;
-            shadowRenderer.color = characterShadowColor;
+            Color tint = characterShadowColor;
+            tint.a *= targetSpriteRenderer.color.a;
+            shadowRenderer.color = tint;
             shadowRenderer.sortingLayerID = targetSpriteRenderer.sortingLayerID;
             shadowRenderer.sortingOrder = targetSpriteRenderer.sortingOrder + shadowSortingOrderOffset;
             shadowRenderer.maskInteraction = targetSpriteRenderer.maskInteraction;
@@ -1419,6 +1421,119 @@ namespace Chahn._00.Scripts.BattleFeedback
             cameraMode = CameraMode.Combat;
             battleIntroCompleted = true;
             battleIntroRoutine = null;
+        }
+
+        public IEnumerator FocusDefeatedBoss()
+        {
+            CancelSnailBrideFocus();
+            cameraMode = CameraMode.IntroCinematic;
+            recoveryFeedback?.Clear();
+            SetAttackWarning(dualBossWarningMarker, null);
+            SetAttackWarning(pondHandWarningMarker, null);
+
+            Transform target = GetCameraBossTarget();
+            if (target == null)
+                yield break;
+
+            GetFramingBounds(target, bossRevealRenderer, target.position, out Vector2 minimum, out Vector2 maximum);
+            if (!string.IsNullOrWhiteSpace(pairedBossDeathState) &&
+                secondaryIntroAnimator != null && IsValidCameraTarget(secondaryIntroAnimator.transform))
+            {
+                Transform secondTarget = secondaryIntroAnimator.transform;
+                GetFramingBounds(secondTarget, secondaryIntroRenderer, secondTarget.position,
+                    out Vector2 secondMinimum, out Vector2 secondMaximum);
+                minimum = Vector2.Min(minimum, secondMinimum);
+                maximum = Vector2.Max(maximum, secondMaximum);
+            }
+            Vector2 center = (minimum + maximum) * 0.5f;
+            Vector2 extent = (maximum - minimum) * 0.5f;
+            float fit = Mathf.Max(extent.y, extent.x / Mathf.Max(0.01f, combatCamera.aspect)) + bossFocusPadding;
+            yield return MoveCameraUnscaled(new Vector3(center.x, center.y, cameraZ),
+                Mathf.Max(bossFocusZoom, fit), 0.4f);
+        }
+
+        public IEnumerator PlayBossDefeat()
+        {
+            if (dualBossMovement != null)
+                dualBossMovement.StopForDefeat();
+
+            if (bossCombatBehaviour != null)
+            {
+                foreach (MonoBehaviour behaviour in bossCombatBehaviour.GetComponentsInChildren<MonoBehaviour>())
+                    behaviour.StopAllCoroutines();
+                bossCombatBehaviour.enabled = false;
+            }
+
+            Coroutine focus = StartCoroutine(FocusDefeatedBoss());
+            float deathEndTime = Time.time;
+            if (!string.IsNullOrWhiteSpace(pairedBossDeathState))
+            {
+                float primaryDuration = StartBossDeathAnimation(bossAnimator);
+                float secondaryDuration = StartBossDeathAnimation(secondaryIntroAnimator);
+                deathEndTime += Mathf.Max(primaryDuration, secondaryDuration);
+            }
+
+            if (focus != null)
+                yield return focus;
+
+            float remainingDeathTime = deathEndTime - Time.time;
+            if (remainingDeathTime > 0f)
+                yield return new WaitForSeconds(remainingDeathTime);
+
+            SpriteRenderer primary = bossRevealRenderer as SpriteRenderer;
+            Color primaryColor = primary != null ? primary.color : Color.white;
+            Color secondaryColor = secondaryIntroRenderer != null ? secondaryIntroRenderer.color : Color.white;
+            const float duration = 0.55f;
+            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            {
+                float alpha = 1f - Mathf.SmoothStep(0f, 1f, elapsed / duration);
+                FadeDefeatedSprite(primary, primaryColor, alpha);
+                FadeDefeatedSprite(secondaryIntroRenderer, secondaryColor, alpha);
+                yield return null;
+            }
+
+            if (bossCombatBehaviour != null)
+                bossCombatBehaviour.gameObject.SetActive(false);
+            else
+                FadeDefeatedSprite(primary, primaryColor, 0f);
+            ClearCharacterShadows();
+        }
+
+        private float StartBossDeathAnimation(Animator animator)
+        {
+            if (!TryPlayIntroAnimation(animator, pairedBossDeathState, out _, out _))
+                return 0f;
+
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            return state.length / Mathf.Max(0.01f, Mathf.Abs(animator.speed * state.speed * state.speedMultiplier));
+        }
+
+        private static void FadeDefeatedSprite(SpriteRenderer sprite, Color color, float alpha)
+        {
+            if (sprite == null)
+                return;
+
+            color.a *= alpha;
+            sprite.color = color;
+        }
+
+        public IEnumerator FrameShopLanding(Vector3 shopPosition)
+        {
+            Vector2 playerPosition = player != null ? player.transform.position : shopPosition;
+            Vector2 center = (playerPosition + (Vector2)shopPosition) * 0.5f;
+            Vector2 distance = (Vector2)shopPosition - playerPosition;
+            float zoom = Mathf.Max(playerReturnZoom,
+                1.5f + 0.5f * Mathf.Max(Mathf.Abs(distance.y),
+                    Mathf.Abs(distance.x) / Mathf.Max(0.01f, combatCamera.aspect)));
+            yield return MoveCameraUnscaled(new Vector3(center.x, center.y, cameraZ), zoom, 0.4f);
+        }
+
+        public void FinishShopReveal()
+        {
+            if (player != null)
+                approachCameraOffset = transform.position - player.transform.position;
+            approachCameraZoom = combatCamera.orthographicSize;
+            cameraMode = CameraMode.PostCombat;
         }
 
         private IEnumerator MoveCameraUnscaled(Vector3 targetPosition, float targetZoom, float duration)

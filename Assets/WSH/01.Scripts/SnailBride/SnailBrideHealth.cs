@@ -7,6 +7,8 @@ namespace WSH._01.Scripts.SnailBride
     {
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _protecting;
+        private float SecondPhaseThreshold => MaxHp * 0.5f;
+        public bool HasReachedSecondPhaseThreshold => _currentHp <= SecondPhaseThreshold;
 
         public override void GetDamage(float damage)
         {
@@ -17,7 +19,7 @@ namespace WSH._01.Scripts.SnailBride
                 return;
 
             if (!_secondPage)
-                damage = Mathf.Min(damage, Mathf.Max(0f, _currentHp - Mathf.Min(2501f, MaxHp)));
+                damage = Mathf.Min(damage, Mathf.Max(0f, _currentHp - SecondPhaseThreshold));
 
             if (damage <= 0f)
                 return;

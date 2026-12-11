@@ -8,6 +8,7 @@ namespace Chahn._00.Scripts.BattleHUD
     public sealed class HealthBarUI : MonoBehaviour
     {
         [SerializeField] private Image fillImage;
+        [SerializeField, Range(0f, 0.05f)] private float minimumVisibleFill;
 
         private HealthModule targetHealth;
         private Image delayedFillImage;
@@ -28,6 +29,15 @@ namespace Chahn._00.Scripts.BattleHUD
             UpdateHealthBar(targetHealth._currentHp);
         }
 
+        public void ClearFillForDeath()
+        {
+            Unbind();
+            if (fillImage != null)
+                fillImage.fillAmount = 0f;
+            if (delayedFillImage != null)
+                delayedFillImage.fillAmount = 0f;
+        }
+
         private void UpdateHealthBar(float currentHp)
         {
             if (fillImage == null || targetHealth == null || targetHealth.MaxHp <= 0f)
@@ -38,7 +48,9 @@ namespace Chahn._00.Scripts.BattleHUD
                 return;
             }
 
-            float normalizedHp = Mathf.Clamp01(currentHp / targetHealth.MaxHp);
+            float normalizedHp = currentHp > 0f
+                ? Mathf.Clamp(currentHp / targetHealth.MaxHp, minimumVisibleFill, 1f)
+                : 0f;
             fillImage.fillAmount = normalizedHp;
 
             if (delayedFillImage == null)

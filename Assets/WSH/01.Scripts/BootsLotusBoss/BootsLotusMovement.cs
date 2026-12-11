@@ -12,6 +12,8 @@ public class BootsLotusMovement : MonoBehaviour
     [SerializeField] private Transform _lotusBossTrm;
 
     private LotusBoss lotusBoss;
+    private Tween bootsMovementTween;
+    private Tween lotusMovementTween;
     [SerializeField, Min(0f)] private float appearanceCameraLeadTime = 0.35f;
     private readonly Dictionary<Transform, (Vector3 Position, float StartsAt)> pendingAppearances = new();
     public float AppearanceCameraLeadTime => appearanceCameraLeadTime;
@@ -31,7 +33,11 @@ public class BootsLotusMovement : MonoBehaviour
             lotusBoss.PlaySubmerge();
         else
             _animation.Enter();
-        Tween.Position(bossTrm, new Vector3(bossTrm.position.x, -5, bossTrm.position.z), 2f, ease: Ease.InOutBack);
+        Tween movement = Tween.Position(bossTrm, new Vector3(bossTrm.position.x, -5, bossTrm.position.z), 2f, ease: Ease.InOutBack);
+        if (bossTrm == _lotusBossTrm)
+            lotusMovementTween = movement;
+        else
+            bootsMovementTween = movement;
     }
 
     public void BossExit(Transform bossTrm, Vector3 pos)
@@ -47,13 +53,23 @@ public class BootsLotusMovement : MonoBehaviour
         if (bossTrm == _lotusBossTrm)
         {
             lotusBoss.PlaySwim();
-            Tween.Position(bossTrm, destination, 1f).OnComplete(lotusBoss.PlayEmerge);
+            lotusMovementTween = Tween.Position(bossTrm, destination, 1f).OnComplete(lotusBoss.PlayEmerge);
         }
         else
         {
             _animation.Out();
-            Tween.Position(bossTrm, destination, 1f);
+            bootsMovementTween = Tween.Position(bossTrm, destination, 1f);
         }
+    }
+
+    public void StopForDefeat()
+    {
+        StopAllCoroutines();
+        pendingAppearances.Clear();
+        if (bootsMovementTween.isAlive)
+            bootsMovementTween.Stop();
+        if (lotusMovementTween.isAlive)
+            lotusMovementTween.Stop();
     }
     
     public IEnumerator DontTouchMove()

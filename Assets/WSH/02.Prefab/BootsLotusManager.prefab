@@ -209,8 +209,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77a124704f0ce08499af176567436feb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::WSH._01.Scripts.BootsLotusBoss.BootsLotusHealth
-  <MaxHp>k__BackingField: 5000
-  <_currentHp>k__BackingField: 5000
+  <MaxHp>k__BackingField: 1200
+  <_currentHp>k__BackingField: 1200
   _attackCompo: {fileID: 0}
   _secondPage: 0
 --- !u!1 &7270341480650022618

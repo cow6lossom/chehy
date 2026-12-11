@@ -72,7 +72,7 @@ namespace WSH._01.Scripts.SnailBride
             if (_isLiveBachelorCount <= 0)
             {
                 _skills.AllDie();
-                if (_health._currentHp <= 2501)
+                if (_health.HasReachedSecondPhaseThreshold)
                     BeginPhaseTwoTransition();
             }
         }

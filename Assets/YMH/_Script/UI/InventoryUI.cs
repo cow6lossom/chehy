@@ -15,6 +15,7 @@ public class InventoryUI : MonoBehaviour
     [SerializeField] private Sprite snailBridePouchBackground;
 
     private bool _isOpen;
+    private Input lockedInput;
 
     public bool IsOpen => _isOpen;
 
@@ -45,11 +46,20 @@ public class InventoryUI : MonoBehaviour
         if (_isCombat && !_isOpen)
             return;
 
-        _isOpen = !_isOpen;
-        _inventoryPanel.SetActive(_isOpen);
-
         if (_isOpen)
-            _equipController.RefreshAll();
+        {
+            CloseInventory();
+            return;
+        }
+
+        lockedInput = GameSession.Instance != null && GameSession.Instance.player != null
+            ? GameSession.Instance.player.InputCompo : null;
+        if (lockedInput != null)
+            lockedInput.SetPanelOpen(this, true, allowInventoryToggle: true);
+
+        _isOpen = true;
+        _inventoryPanel.SetActive(true);
+        _equipController.RefreshAll();
     }
 
     public void SetCombatState(bool isCombat)
@@ -64,5 +74,10 @@ public class InventoryUI : MonoBehaviour
     {
         _isOpen = false;
         _inventoryPanel.SetActive(false);
+        if (lockedInput != null)
+            lockedInput.SetPanelOpen(this, false);
+        lockedInput = null;
     }
+
+    private void OnDisable() => CloseInventory();
 }

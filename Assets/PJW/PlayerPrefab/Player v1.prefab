@@ -112,9 +112,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f820629ab2155c49bf97761352f4a57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
-  <MaxHp>k__BackingField: 500
+  <MaxHp>k__BackingField: 180
   <_currentHp>k__BackingField: 0
-  health: 100
+  health: 180
   animator: {fileID: 0}
 --- !u!50 &5823371231116767961
 Rigidbody2D:

@@ -11,13 +11,14 @@
         [SerializeField] private BachelorMovement _movement;
         
         [SerializeField] private bool _isDead;
+        [SerializeField, Min(1f)] private float startingHealth = 175f;
 
         private void Awake()
         {
             _snailBride = transform.parent.parent.GetComponentInParent<SnailBride>();
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
 
-            Initialize(400);
+            Initialize(startingHealth);
         }
 
         public override void GetDamage(float damage)

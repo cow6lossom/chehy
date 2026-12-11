@@ -99,6 +99,11 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
     private IEnumerator PlaySequence(PlayableDirector directorPrefab)
     {
         EnsureFadeOverlay();
+        if (!restoreBossAfterCutscene && combatPresentation != null)
+        {
+            SetBossVisualActive(true);
+            yield return combatPresentation.FocusDefeatedBoss();
+        }
 
         // 먼저 검게 가린 뒤 실제 전투 캐릭터를 숨겨 전환 순간이 보이지 않게 함
         yield return FadeTo(1f, fadeInDuration);

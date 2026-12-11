@@ -13,6 +13,8 @@ namespace Chahn._00.Scripts.BattleHUD
         [SerializeField] private HealthBarUI playerHealthBar;
         [SerializeField] private HealthBarUI bossHealthBar;
         [SerializeField] private HealthModule bossHealthOverride;
+        [SerializeField] private AnimationClip bossHealthBarDeathClip;
+        [SerializeField] private Sprite[] bossHealthBarDeathFrames;
 
         [Header("Player Portrait")]
         [SerializeField] private Image playerPortrait;
@@ -57,6 +59,43 @@ namespace Chahn._00.Scripts.BattleHUD
         private ItemHandler boundItemHandler;
         private BossCombatPresentation combatPresentation;
         private Canvas introHiddenCanvas;
+
+        private Vector2 GetBossHealthBarDropPoint()
+        {
+            if (bossHealthBar == null || bossHealthBar.transform is not RectTransform bar)
+                return new Vector2(Screen.width * 0.5f, Screen.height * 0.9f);
+
+            Canvas canvas = GetComponent<Canvas>();
+            Camera uiCamera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? canvas.worldCamera : null;
+            return RectTransformUtility.WorldToScreenPoint(uiCamera, bar.TransformPoint(bar.rect.center));
+        }
+
+        public IEnumerator PlayBossHealthBarDeath(System.Action<Vector2> captureDropPoint)
+        {
+            if (bossHealthBar != null)
+            {
+                bossHealthBar.ClearFillForDeath();
+                if (bossHealthBarDeathClip != null && bossHealthBarDeathFrames is { Length: > 0 }
+                    && bossHealthBar.TryGetComponent(out Image background))
+                {
+                    float frameRate = bossHealthBarDeathClip.frameRate;
+                    int lastFrame = bossHealthBarDeathFrames.Length - 1;
+                    for (float elapsed = 0f; elapsed < bossHealthBarDeathClip.length; elapsed += Time.unscaledDeltaTime)
+                    {
+                        int frame = Mathf.Min(Mathf.FloorToInt(elapsed * frameRate), lastFrame);
+                        Sprite sprite = bossHealthBarDeathFrames[frame];
+                        if (sprite != null)
+                            background.sprite = sprite;
+
+                        yield return null;
+                    }
+                }
+            }
+
+            captureDropPoint(GetBossHealthBarDropPoint());
+            gameObject.SetActive(false);
+        }
 
         private void Awake()
         {

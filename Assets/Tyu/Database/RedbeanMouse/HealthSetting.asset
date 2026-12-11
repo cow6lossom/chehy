@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HealthSetting
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.SO.StatementSettingSO
   ownerName: RedbeanMouse
-  <defaultHealth>k__BackingField: 3000
+  <defaultHealth>k__BackingField: 1000
   <secondPhaseHealth>k__BackingField: 50
   <FirSpeed>k__BackingField: 5
   <FirDistance>k__BackingField: 2

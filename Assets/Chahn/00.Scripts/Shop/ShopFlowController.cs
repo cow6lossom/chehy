@@ -1,4 +1,6 @@
-using System;
+using System.Collections;
+using Chahn._00.Scripts.BattleFeedback;
+using Chahn._00.Scripts.BattleHUD;
 using Tyu.Scripts.Modules;
 using UnityEngine;
 
@@ -18,6 +20,8 @@ namespace Chahn._00.Scripts.Shop
         [SerializeField] private InteractModule interactModule;
 
         [SerializeField] private Stage stage;
+        private Coroutine shopReveal;
+        private Vector3 shopLandingPosition;
 
         public void Initialize(
             Player player,
@@ -35,6 +39,8 @@ namespace Chahn._00.Scripts.Shop
         
         private void Awake()
         {
+            if (shopWorldObject != null)
+                shopLandingPosition = shopWorldObject.transform.position;
             HideShop(false);
             stage.GameWinHandler += HandleBossDefeated;
             stage.OnNextStage += HandleNextRoomEntered;
@@ -55,9 +61,47 @@ namespace Chahn._00.Scripts.Shop
                 return;
             }
 
+            if (shopReveal == null && !shopWorldObject.activeSelf)
+                shopReveal = StartCoroutine(RevealShop());
+        }
+
+        private IEnumerator RevealShop()
+        {
+            Camera camera = Camera.main;
+            BattleHUDController hud = FindAnyObjectByType<BattleHUDController>();
+            BossCombatPresentation presentation = camera != null
+                ? camera.GetComponent<BossCombatPresentation>() : null;
+            if (presentation != null)
+                yield return presentation.FrameShopLanding(shopLandingPosition);
+
+            Vector2 dropPoint = new Vector2(Screen.width * 0.5f, Screen.height * 0.9f);
+            if (hud != null)
+                yield return hud.PlayBossHealthBarDeath(point => dropPoint = point);
+
+            Transform shopTransform = shopWorldObject.transform;
+            Vector3 startPosition = shopLandingPosition + Vector3.up * 4f;
+            if (camera != null)
+            {
+                float depth = camera.WorldToScreenPoint(shopLandingPosition).z;
+                startPosition = camera.ScreenToWorldPoint(new Vector3(dropPoint.x, dropPoint.y, depth));
+                startPosition.z = shopLandingPosition.z;
+            }
+
+            shopTransform.position = startPosition;
             shopController?.BeginShopVisit();
             shopWorldObject.SetActive(true);
+            const float fallDuration = 0.55f;
+            for (float elapsed = 0f; elapsed < fallDuration; elapsed += Time.unscaledDeltaTime)
+            {
+                float progress = elapsed / fallDuration;
+                shopTransform.position = Vector3.Lerp(startPosition, shopLandingPosition, progress * progress);
+                yield return null;
+            }
+
+            shopTransform.position = shopLandingPosition;
             shopInteractable.SetAvailable(true);
+            presentation?.FinishShopReveal();
+            shopReveal = null;
         }
         
         // 다음 방 이동 코드 또는 ShopRoomExitTrigger에서 호출
@@ -68,7 +112,12 @@ namespace Chahn._00.Scripts.Shop
 
         private void HideShop(bool endVisit)
         {
-            shopUI?.Close();
+            if (shopReveal != null)
+            {
+                StopCoroutine(shopReveal);
+                shopReveal = null;
+            }
+            shopUI?.ResetShop();
 
             if (shopInteractable != null)
                 shopInteractable.SetAvailable(false);
