@@ -1,21 +1,27 @@
+using System;
 using System.Collections;
 using Tyu.Scripts.Modules;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace WSH._01.Scripts.Tutorial
 {
     public class Dummy : HealthModule
     {
         private SpriteRenderer _spriteRenderer;
+        private Animator _animator;
+        
+        private int _hitHash = Animator.StringToHash("Hit");
         
         private void Awake()
         {
             _spriteRenderer = GetComponent<SpriteRenderer>();
+            _animator = GetComponent<Animator>();
             
             MaxHp = 10;
             _currentHp = MaxHp;
         }
-        
+
         private void OnEnable()
         {
             OnDamaged += OnColorChange;
@@ -34,7 +40,13 @@ namespace WSH._01.Scripts.Tutorial
 
         void OnColorChange()
         {
+            _animator.SetBool(_hitHash, true);
             StartCoroutine(ColorChange());
+        }
+
+        public void EndAnimation()
+        {
+            _animator.SetBool(_hitHash, false);
         }
 
         IEnumerator ColorChange()

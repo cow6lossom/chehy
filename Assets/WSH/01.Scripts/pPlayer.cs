@@ -30,10 +30,5 @@ public class pPlayer : MonoBehaviour
         {
             _rigid.linearVelocity = Vector2.zero;
         }
-
-        if (Keyboard.current.eKey.wasPressedThisFrame)
-        {
-            dummy.GetDamage(10);
-        }
     }
 }
