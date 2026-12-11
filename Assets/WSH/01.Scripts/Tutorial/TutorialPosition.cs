@@ -27,9 +27,7 @@ namespace WSH._01.Scripts.Tutorial
             Collider2D target = Physics2D.OverlapBox(_pos.position, new Vector2 (_range, _range), WhatIsPlayer);
 
             if (target != null)
-            {
                 CompleteQuest();
-            }
         }
 
         private void OnDrawGizmos()

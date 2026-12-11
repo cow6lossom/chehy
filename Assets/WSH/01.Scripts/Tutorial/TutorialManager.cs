@@ -19,6 +19,13 @@ namespace WSH._01.Scripts.Tutorial
         {
             if (transform.childCount <= 0)
                 return;
+            
+            _tutorial[0].gameObject.SetActive(true);
+
+            for (int i = 1; i < transform.childCount; i++)
+            {
+                _tutorial[i].gameObject.SetActive(false);
+            }
 
             if (!_tutorial[0].Message.IsNullOrEmpty())
             {
@@ -35,25 +42,32 @@ namespace WSH._01.Scripts.Tutorial
 
             if (_tutorial[_currentQuest].Complete)
             {
-                Debug.Log(1);
+                _tutorial[_currentQuest].gameObject.SetActive(false);
                 _currentQuest++;
 
                 if (_currentQuest >= _tutorial.Length)
                 {
                     _end = true;
+                    return;
                 }
                 else if (!_tutorial[_currentQuest].Message.IsNullOrEmpty())
                 {
                     _popup.OnPopup(_tutorial[_currentQuest].Message);
                 }
-            }
+            } 
+            
+            _tutorial[_currentQuest].gameObject.SetActive(true);
         }
 
         private void OnValidate()
         {
-            _tutorial = new TutorialQuest[transform.childCount];
+            if (transform.childCount <= 0)
+                return;
 
+            _tutorial = new TutorialQuest[transform.childCount];
             _tutorial = GetComponentsInChildren<TutorialQuest>();
+
+            _tutorial[0].gameObject.SetActive(true);
         }
     }
 }

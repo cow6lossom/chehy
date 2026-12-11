@@ -36,6 +36,7 @@ namespace WSH._01.Scripts.Tutorial
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _movement = GetComponentInChildren<BossMoveModule>();
 
+            IsLive = true;
             MaxHp = 500;
             _currentHp = MaxHp;
             _movement.Speed = _speed;
@@ -46,7 +47,6 @@ namespace WSH._01.Scripts.Tutorial
             OnDamaged += OnColorChange;
             OnDeath += Dead;
             _movement.StartMove();
-            IsLive = true;
         }
 
         private void OnDisable()
