@@ -12,7 +12,9 @@ namespace WSH._01.Scripts.Tutorial
         public override void Awake()
         {
             base.Awake();
-            _pos = transform.GetChild(0).transform;
+            
+            if(0 < transform.childCount)
+                _pos = transform.GetChild(0).transform;
         }
 
         public override void Mission()

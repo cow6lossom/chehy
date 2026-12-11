@@ -6,7 +6,6 @@ namespace WSH._01.Scripts.Tutorial
     public abstract class TutorialQuest : MonoBehaviour
     {
         [field: SerializeField] public bool Complete { get; private set; }
-        [field: SerializeField] public bool OnPopup { get; private set; }
         [field: SerializeField] public string Message { get; private set; }
 
         [field: SerializeField] public LayerMask WhatIsPlayer { get; private set; }

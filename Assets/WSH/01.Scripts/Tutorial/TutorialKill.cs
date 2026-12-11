@@ -11,9 +11,7 @@ namespace WSH._01.Scripts.Tutorial
             base.Mission();
 
             if (!_dummy.IsLive)
-            {
                 CompleteQuest();
-            }
         }
     }
 }
