@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace WSH._01.Scripts.Tutorial
 {
-    public class EnemyDummy : HealthModule
+    public class DummyEnemy : HealthModule
     {
         private Animator _animator;
         private SpriteRenderer _spriteRenderer;

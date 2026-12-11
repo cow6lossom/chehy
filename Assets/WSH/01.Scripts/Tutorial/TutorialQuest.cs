@@ -6,7 +6,7 @@ namespace WSH._01.Scripts.Tutorial
     public abstract class TutorialQuest : MonoBehaviour
     {
         [field: SerializeField] public bool Complete { get; private set; }
-        [field: SerializeField] public string Message { get; private set; }
+        [field: SerializeField,TextArea] public string Message { get; private set; }
 
         [field: SerializeField] public LayerMask WhatIsPlayer { get; private set; }
 
@@ -26,7 +26,7 @@ namespace WSH._01.Scripts.Tutorial
         public void CompleteQuest() // 퀘스트 클리어
         {
             Complete = true;
-            Debug.Log("Mission Complete"); // 끝나고 지울 것
+            Debug.Log("Mission Complete"); // 나중에 지울 것
         }
     }
 }

@@ -4,13 +4,13 @@ namespace WSH._01.Scripts.Tutorial
 {
     public class TutorialKill : TutorialQuest
     {
-        [SerializeField] private EnemyDummy _dummy;
+        [SerializeField] private DummyEnemy dummyEnemy;
 
         public override void Mission()
         {
             base.Mission();
 
-            if (!_dummy.IsLive)
+            if (!dummyEnemy.IsLive)
                 CompleteQuest();
         }
     }

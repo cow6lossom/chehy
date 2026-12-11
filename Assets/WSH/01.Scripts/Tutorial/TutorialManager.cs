@@ -35,6 +35,7 @@ namespace WSH._01.Scripts.Tutorial
 
             if (_tutorial[_currentQuest].Complete)
             {
+                Debug.Log(1);
                 _currentQuest++;
 
                 if (_currentQuest >= _tutorial.Length)
@@ -46,6 +47,13 @@ namespace WSH._01.Scripts.Tutorial
                     _popup.OnPopup(_tutorial[_currentQuest].Message);
                 }
             }
+        }
+
+        private void OnValidate()
+        {
+            _tutorial = new TutorialQuest[transform.childCount];
+
+            _tutorial = GetComponentsInChildren<TutorialQuest>();
         }
     }
 }
