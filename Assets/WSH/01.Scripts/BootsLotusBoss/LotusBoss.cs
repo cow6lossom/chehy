@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WSH._01.Scripts.BootsLotusBoss
 {
-    public class LotusBoss : HealthModule
+    public class LotusBoss : HealthModule, Tyu.Scripts.IDamageable
     {
         [SerializeField] private BootsLotusHealth _healthCompo;
             
@@ -21,6 +21,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         private Animator animator;
         private SpriteRenderer spriteRenderer;
+        public event System.Action<SpriteRenderer> WaterEffectCreated;
 
         private void Awake()
         {
@@ -34,7 +35,15 @@ namespace WSH._01.Scripts.BootsLotusBoss
         public void PlaySwim() => Play(Swim);
         public void PlayEmerge() => Play(Emerge);
         public void PlayStomp() => Play(Stomp);
-        public void PlayGuard() => Play(Guard);
+        public float PlayGuard()
+        {
+            if (animator == null || animator.runtimeAnimatorController == null)
+                return 0f;
+
+            Play(Guard);
+            animator.Update(0f);
+            return animator.GetCurrentAnimatorStateInfo(0).length;
+        }
 
         private void Play(int state)
         {
@@ -55,7 +64,8 @@ namespace WSH._01.Scripts.BootsLotusBoss
             SpriteRenderer renderer = effect.AddComponent<SpriteRenderer>();
             renderer.sharedMaterial = spriteRenderer.sharedMaterial;
             renderer.sortingLayerID = spriteRenderer.sortingLayerID;
-            renderer.sortingOrder = spriteRenderer.sortingOrder + sortingOffset;
+            // World water effects stay below actors as they move across the pond.
+            renderer.sortingOrder = short.MinValue + 8 + sortingOffset;
             renderer.color = tint;
 
             Animator effectAnimator = effect.AddComponent<Animator>();
@@ -64,8 +74,13 @@ namespace WSH._01.Scripts.BootsLotusBoss
             effectAnimator.Play(state, 0, 0f);
             effectAnimator.Update(0f);
 
-            if (width > 0f && renderer.sprite != null)
-                effect.transform.localScale = new Vector3(width / renderer.sprite.bounds.size.x, 1f, 1f);
+            if (width > 0f && renderer.sprite != null && renderer.sprite.bounds.size.x > 0f)
+            {
+                float widthScale = width / renderer.sprite.bounds.size.x;
+                effect.transform.localScale = new Vector3(widthScale, state == PondHand ? widthScale : 1f, 1f);
+            }
+
+            WaterEffectCreated?.Invoke(renderer);
 
             float duration = lifetime > 0f ? lifetime : effectAnimator.GetCurrentAnimatorStateInfo(0).length / speed;
             Destroy(effect, Mathf.Max(0.05f, duration));

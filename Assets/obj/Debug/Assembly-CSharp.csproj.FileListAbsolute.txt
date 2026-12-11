@@ -1,0 +1,2 @@
+C:\UnityProjects\Ahnhy\chehy\Assets\obj\Debug\Assembly-CSharp.dll
+C:\UnityProjects\Ahnhy\chehy\Assets\obj\Debug\Assembly-CSharp.pdb

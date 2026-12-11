@@ -30,6 +30,7 @@ public class BLPondHand : MonoBehaviour
     private GameObject warningEffect;
     private GameObject handEffect;
     private bool defeated;
+    public bool IsWarning { get; private set; }
 
     private void Awake()
     {
@@ -39,6 +40,10 @@ public class BLPondHand : MonoBehaviour
     public void SetPlayer(Transform player)
     {
         _player = player;
+        if (player != null)
+            _lastPassiveTime = Time.time;
+        else
+            CancelPassiveAttack();
     }
     
     void SettingValue()
@@ -76,6 +81,7 @@ public class BLPondHand : MonoBehaviour
     IEnumerator NoticeTime()
     {
         _passiving = true;
+        IsWarning = true;
         transform.position = _player.position;
         const float handImpactTime = 7f / 16f;
         float handWindup = Mathf.Min(handImpactTime, Mathf.Max(0.01f, _noticeTime));
@@ -90,14 +96,45 @@ public class BLPondHand : MonoBehaviour
         }
 
         handEffect = lotusVisual.PlayEffect(LotusBoss.PondHand, "Lotus Pond Hand",
-            transform.position, Color.white, 2, width: _range * 2f, speed: handImpactTime / handWindup);
+            transform.position, Color.white, 2, lifetime: handWindup + 0.6f,
+            width: _range * 2f, speed: handImpactTime / handWindup);
         yield return new WaitForSeconds(handWindup);
 
+        IsWarning = false;
         Attack();
         
         _lastPassiveTime = Time.time;
+        if (handEffect != null)
+            yield return RetractHand();
         _passiving = false;
         _passiveRoutine = null;
+    }
+
+    private IEnumerator RetractHand()
+    {
+        Animator animator = handEffect.GetComponent<Animator>();
+        SpriteRenderer renderer = handEffect.GetComponent<SpriteRenderer>();
+        float impactPose = 7f / 9f;
+        animator.speed = 0f;
+        animator.Play(LotusBoss.PondHand, 0, impactPose);
+        animator.Update(0f);
+        yield return new WaitForSeconds(0.1f);
+
+        const float retractDuration = 0.25f;
+        for (float elapsed = 0f; elapsed < retractDuration && handEffect != null; elapsed += Time.deltaTime)
+        {
+            float progress = Mathf.Clamp01(elapsed / retractDuration);
+            animator.Play(LotusBoss.PondHand, 0, impactPose * (1f - progress));
+            animator.Update(0f);
+            renderer.color = new Color(1f, 1f, 1f, 1f - Mathf.InverseLerp(0.65f, 1f, progress));
+            yield return null;
+        }
+
+        if (handEffect != null)
+            Destroy(handEffect);
+        handEffect = null;
+        warningEffect = lotusVisual.PlayEffect(LotusBoss.PondWarning, "Lotus Pond Ripple",
+            transform.position, new Color(0.75f, 0.9f, 1f, 0.35f), -4, 0.12f, _range * 2f);
     }
 
     public void GetBossStat(BLBossStatDataSO blBossStat)
@@ -109,6 +146,12 @@ public class BLPondHand : MonoBehaviour
     public void Dead()
     {
         defeated = true;
+        CancelPassiveAttack();
+    }
+
+    private void CancelPassiveAttack()
+    {
+        IsWarning = false;
         if (_passiveRoutine != null)
             StopCoroutine(_passiveRoutine);
         if (warningEffect != null)

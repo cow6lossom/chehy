@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Serialization;
 using WSH._01.Scripts.SnailBride.Bachelor;
+using WSH._01.Scripts.BootsLotusBoss;
 using SnailBrideController = WSH._01.Scripts.SnailBride.SnailBride;
 
 namespace Chahn._00.Scripts.BattleFeedback
@@ -34,6 +35,8 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         [Header("Battle Intro")]
         [SerializeField] private bool playBattleIntro = true;
+        [Tooltip("전투 씬에 처음 들어왔을 때 플레이어가 화면에서 보일 위치를 조절합니다. Y가 클수록 카메라가 위로 올라가 플레이어는 화면 아래쪽에 보입니다.")]
+        [SerializeField] private Vector2 stageEntryCameraOffset = new(0f, 1.5f);
         [Tooltip("인트로에서 플레이어를 고정하기 전에 재생할 Animator State 이름입니다.")]
         [SerializeField] private string playerIdleAnimationState = "IDLE Blend Tree";
         [Tooltip("플레이어 이동 애니메이션을 해제할 Animator Bool 이름입니다.")]
@@ -60,10 +63,18 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private string[] bossPreviewPreservedBools = { "Initialized", "Phase2" };
         [SerializeField] private string bossApproachAnimationState;
         [SerializeField] private string bossFollowUpPreviewState;
+        [SerializeField] private string bossPreCombatAnimationState;
         [SerializeField] private Animator secondaryIntroAnimator;
         [SerializeField] private SpriteRenderer secondaryIntroRenderer;
         [SerializeField] private string secondaryIntroApproachState;
         [SerializeField] private string secondaryIntroPreviewState;
+        [SerializeField] private string secondaryIntroCombatStartState;
+        [SerializeField] private bool frameNearestBossDuringCombat;
+        [SerializeField, Min(0.1f)] private float dualBossCameraPanSpeed = 9f;
+        private BootsLotusMovement dualBossMovement;
+        private BootsLotusAttack dualBossAttacks;
+        private Transform dualBossWarningMarker;
+        private Transform pondHandWarningMarker;
         [SerializeField] private string bossIdleAnimationState = "01_Idle";
         [SerializeField] private Vector2 bossFocusOffset = new(0f, 0.25f);
         [SerializeField, Min(0.1f)] private float bossFocusZoom = 3.2f;
@@ -122,6 +133,12 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private float playerSortingYOffset = -0.15f;
         [Tooltip("보스의 앞뒤 정렬 기준 Y 위치를 보정합니다. 음수일수록 보스가 더 오래 앞에 표시됩니다.")]
         [SerializeField] private float bossSortingYOffset;
+        [Tooltip("플레이어가 우렁각시와 거의 겹칠 때 플레이어를 우렁각시 뒤에 표시합니다.")]
+        [SerializeField] private bool putPlayerBehindSnailBrideWhenClose = true;
+        [Tooltip("플레이어와 우렁각시 사이의 거리가 이 값 이하가 되면 플레이어를 뒤로 보냅니다. 월드 단위입니다.")]
+        [SerializeField, Min(0f)] private float snailBrideBehindDistance = 1.5f;
+        [Tooltip("근접 상태에서 플레이어를 우렁각시보다 몇 Sorting Order 뒤에 표시할지 정합니다.")]
+        [SerializeField, Min(1)] private int snailBrideBehindSortingGap = 1;
         [SerializeField] private SpriteRenderer[] additionalCombatantRenderers = System.Array.Empty<SpriteRenderer>();
         [Tooltip("전투 캐릭터가 복잡한 바닥 타일에 묻히지 않도록 발밑에 부드러운 그림자를 만듭니다.")]
         [SerializeField] private bool createCharacterShadows = true;
@@ -132,7 +149,9 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Range(-2f, 2f)] private float shadowProjectionSkew = 0.55f;
         [Tooltip("플레이어 그림자를 발 쪽으로 올리는 월드 좌표 보정값입니다. 값이 클수록 그림자가 발에 가까워집니다.")]
         [SerializeField] private float playerShadowVerticalOffset = 0.35f;
-        [SerializeField] private float bossShadowVerticalOffset = 0.08f;
+        [SerializeField] private float bossShadowVerticalOffset = 0.28f;
+        [SerializeField] private float secondaryBossShadowVerticalOffset = 0.28f;
+        [SerializeField] private float waterShadowVerticalOffset = -0.12f;
         [SerializeField] private int shadowSortingOrderOffset = -1;
 
         [Header("Impact")]
@@ -150,6 +169,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Range(0f, 0.2f)] private float damagedHitStop = 0.075f;
         [Tooltip("플레이어가 피격될 때 캐릭터 모양을 잠깐 흰색으로 표시합니다.")]
         [SerializeField] private bool enablePlayerDamageFlash = true;
+        [Tooltip("Optional sprite shown over the player on damage. Leave empty for the animated silhouette.")]
+        [SerializeField] private Sprite playerDamageFlashSprite;
         [SerializeField] private Color playerDamageFlashColor = Color.white;
         [SerializeField, Min(0.01f)] private float playerDamageFlashDuration = 0.1f;
 
@@ -190,7 +211,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         private RedbeanController redbean;
 
         private bool IsBossInRecovery => redbean != null && redbean.IsInRecovery ||
-                                         snailBride != null && snailBride.IsInRecovery;
+                                         snailBride != null && snailBride.IsInRecovery ||
+                                         dualBossAttacks != null && dualBossAttacks.RecoveryTarget != null;
         private BossRecoveryFeedback recoveryFeedback;
 
         private Camera combatCamera;
@@ -219,6 +241,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         private bool[] additionalBehaviourEnabledBeforeIntro;
         private bool previewAnimatorIsolated;
         private CameraMode cameraMode;
+        private bool battleIntroCompleted;
+        public bool IsBattleIntroComplete => !playBattleIntro || battleIntroCompleted;
         private Coroutine battleIntroRoutine;
         private Vector3 approachCameraOffset;
         private float approachCameraZoom;
@@ -231,8 +255,11 @@ namespace Chahn._00.Scripts.BattleFeedback
         private Material characterShadowMaterial;
         private SpriteRenderer playerShadowRenderer;
         private SpriteRenderer bossShadowRenderer;
+        private LotusBoss lotusShadowSource;
+        private readonly List<(SpriteRenderer Source, SpriteRenderer Shadow)> lotusShadows = new();
         [SerializeField] private Bachelor[] bachelors = System.Array.Empty<Bachelor>();
         private readonly Dictionary<BachelorHealth, System.Action> bachelorDamageHandlers = new();
+        private readonly Dictionary<Bachelor, Renderer> bachelorFramingRenderers = new();
         private BachelorNormalAttack[] bachelorNormalAttacks = System.Array.Empty<BachelorNormalAttack>();
         private BachelorWithLive[] bachelorCharges = System.Array.Empty<BachelorWithLive>();
         private readonly List<(SpriteRenderer Source, SpriteRenderer Shadow, float LocalGroundY)> bachelorShadows = new();
@@ -262,9 +289,23 @@ namespace Chahn._00.Scripts.BattleFeedback
                 characterShadowMaterial = new Material(shadowShader) { name = "Runtime Character Silhouette Shadow Material" };
 
             ResolveIntroReferences();
+            if (bossAnimator != null)
+            {
+                BootsLotus dualBoss = bossAnimator.GetComponentInParent<BootsLotus>();
+                if (dualBoss != null)
+                {
+                    dualBossMovement = dualBoss.GetComponentInChildren<BootsLotusMovement>();
+                    dualBossAttacks = dualBoss.GetComponentInChildren<BootsLotusAttack>();
+                }
+            }
             redbean = enableBossRecoveryFeedback ? boss as RedbeanController : null;
-            if ((redbean != null || snailBride != null) && effectMaterial != null)
+            if ((redbean != null || snailBride != null || dualBossAttacks != null) && effectMaterial != null)
                 recoveryFeedback = new BossRecoveryFeedback(transform, effectMaterial, combatantSortingLayerId, recoveryAccent);
+            if (dualBossAttacks != null && effectMaterial != null)
+            {
+                dualBossWarningMarker = CreateAttackWarning("Boss Attack Warning");
+                pondHandWarningMarker = CreateAttackWarning("Pond Hand Attack Warning");
+            }
             cameraMode = playBattleIntro ? CameraMode.Approach : CameraMode.Combat;
 
             if (playBattleIntro && bossCombatBehaviour != null)
@@ -294,7 +335,33 @@ namespace Chahn._00.Scripts.BattleFeedback
             hasPlayedDamagedShake = false;
             nextDamagedShakeRealtime = 0f;
             previousTargetPositions.Clear();
+            bachelorFramingRenderers.Clear();
             bindRoutine = StartCoroutine(BindWhenReady());
+        }
+
+        /// <summary>
+        /// 전투 씬 진입 시 플레이어가 스폰 지점에 배치된 직후 호출합니다.
+        /// 기존 인트로가 시작되기 전 카메라를 플레이어 시작 구도로 옮겨,
+        /// 씬에 저장된 카메라 위치가 잠깐 보이는 현상을 막습니다.
+        /// </summary>
+        public void PrepareStageEntry(Transform playerTransform)
+        {
+            if (playerTransform == null)
+                return;
+
+            cameraZ = transform.position.z;
+            transform.position = new Vector3(
+                playerTransform.position.x + stageEntryCameraOffset.x,
+                playerTransform.position.y + stageEntryCameraOffset.y,
+                cameraZ);
+
+            // BindWhenReady에서 이 위치를 기준으로 다시 계산하므로
+            // 인트로 전 Approach 모드도 같은 화면 구도를 유지합니다.
+            approachCameraOffset = new Vector3(
+                stageEntryCameraOffset.x,
+                stageEntryCameraOffset.y,
+                0f);
+            previousTargetPositions.Clear();
         }
 
         private IEnumerator BindWhenReady()
@@ -330,6 +397,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                         continue;
 
                     bachelor.CommandRushStarted += HandleBachelorRush;
+                    bachelorFramingRenderers[bachelor] =
+                        bachelor.GetComponentInChildren<SpriteRenderer>(true);
                     BachelorHealth health = bachelor.GetComponentInChildren<BachelorHealth>(true);
                     if (health != null)
                     {
@@ -392,6 +461,7 @@ namespace Chahn._00.Scripts.BattleFeedback
 
                 case CameraMode.Combat:
                     FollowCombat(unscaledDelta);
+                    UpdateDualBossWarnings();
                     if (!snailBrideFocusShown && snailBride != null &&
                         snailBride.IsWaitingForPhaseTwo && player._currentHp > 0f)
                     {
@@ -410,7 +480,71 @@ namespace Chahn._00.Scripts.BattleFeedback
             externalCameraControl = value;
             previousShakeOffset = Vector3.zero;
             if (value)
+            {
                 recoveryFeedback?.Clear();
+                SetAttackWarning(dualBossWarningMarker, null);
+                SetAttackWarning(pondHandWarningMarker, null);
+            }
+        }
+
+        private Transform CreateAttackWarning(string markerName)
+        {
+            Transform marker = new GameObject(markerName).transform;
+            marker.SetParent(transform, false);
+            AddStroke(0.10f, 0.40f, 0.085f);
+            AddStroke(0f, 0.04f, 0.10f);
+            marker.gameObject.SetActive(false);
+            return marker;
+
+            void AddStroke(float bottom, float top, float width)
+            {
+                LineRenderer line = new GameObject("Stroke").AddComponent<LineRenderer>();
+                line.transform.SetParent(marker, false);
+                line.useWorldSpace = false;
+                line.sharedMaterial = effectMaterial;
+                line.sortingLayerID = combatantSortingLayerId;
+                line.sortingOrder = 12004;
+                line.startColor = line.endColor = new Color(1f, 0.7f, 0.14f);
+                line.positionCount = 2;
+                line.SetPosition(0, Vector3.up * bottom);
+                line.SetPosition(1, Vector3.up * top);
+                line.widthMultiplier = width;
+                line.numCapVertices = 2;
+            }
+        }
+
+        private void UpdateDualBossWarnings()
+        {
+            if (dualBossAttacks == null)
+                return;
+
+            bool show = player._currentHp > 0f && bossHealth != null && bossHealth._currentHp > 0f;
+            BLPondHand pondHand = dualBossAttacks.pondHand;
+            Transform bossWarningTarget = show ? dualBossAttacks.WarningTarget : null;
+            Renderer warningRenderer = secondaryIntroAnimator != null &&
+                                       bossWarningTarget == secondaryIntroAnimator.transform
+                ? secondaryIntroRenderer
+                : bossRevealRenderer;
+            SetAttackWarning(dualBossWarningMarker, bossWarningTarget, warningRenderer);
+            SetAttackWarning(pondHandWarningMarker, show && pondHand != null && pondHand.IsWarning
+                ? pondHand.transform : null);
+        }
+
+        private static void SetAttackWarning(Transform marker, Transform target, Renderer renderer = null)
+        {
+            if (marker == null)
+                return;
+
+            marker.gameObject.SetActive(target != null);
+            if (target != null)
+            {
+                marker.position = target.position + Vector3.up * 1.4f;
+                if (renderer != null)
+                {
+                    Bounds bounds = renderer.bounds;
+                    marker.position = new Vector3(bounds.center.x, bounds.max.y + 0.15f, target.position.z);
+                }
+            }
         }
 
         private bool PlaySnailBridePhaseTwoCutscene(System.Action onCompleted)
@@ -495,7 +629,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         private void FollowCombat(float unscaledDelta)
         {
             if (!TryCalculateCombatFraming(unscaledDelta, true,
-                    out Vector3 desiredPosition, out float desiredZoom))
+                    out Vector3 desiredPosition, out float desiredZoom, out Bounds targetBounds))
                 return;
 
             float positionBlend = 1f - Mathf.Exp(-followSharpness * unscaledDelta);
@@ -507,8 +641,23 @@ namespace Chahn._00.Scripts.BattleFeedback
                 ? zoomOutSharpness
                 : zoomInSharpness;
             float zoomBlend = 1f - Mathf.Exp(-activeZoomSharpness * unscaledDelta);
-            Vector3 followedPosition = Vector3.Lerp(transform.position - previousShakeOffset,
-                desiredPosition, positionBlend);
+            Vector3 previousFollowPosition = transform.position - previousShakeOffset;
+            Vector3 followedPosition = Vector3.Lerp(previousFollowPosition, desiredPosition, positionBlend);
+            float zoom = Mathf.Lerp(currentZoom, desiredZoom, zoomBlend);
+            if (frameNearestBossDuringCombat)
+            {
+                zoom = Mathf.Min(maximumZoom, zoom);
+                float horizontalSlack = Mathf.Max(0f, zoom * combatCamera.aspect - targetBounds.extents.x);
+                float verticalSlack = Mathf.Max(0f, zoom - targetBounds.extents.y);
+                Vector3 framedPosition = new(
+                    targetBounds.center.x + Mathf.Clamp(followedPosition.x - targetBounds.center.x,
+                        -horizontalSlack, horizontalSlack),
+                    targetBounds.center.y + Mathf.Clamp(followedPosition.y - targetBounds.center.y,
+                        -verticalSlack, verticalSlack),
+                    followedPosition.z);
+                followedPosition = Vector3.MoveTowards(previousFollowPosition, framedPosition,
+                    dualBossCameraPanSpeed * unscaledDelta);
+            }
             previousShakeOffset = Vector3.zero;
 
             if (Time.realtimeSinceStartup < shakeEndRealtime)
@@ -526,44 +675,99 @@ namespace Chahn._00.Scripts.BattleFeedback
                 else
                 {
                     Vector2 offset = Random.insideUnitCircle * shakeStrength * falloff;
-                    followedPosition += new Vector3(offset.x, offset.y, 0f);
+                    Vector3 shakeOffset = new(offset.x, offset.y, 0f);
+                    followedPosition += shakeOffset;
+                    if (frameNearestBossDuringCombat)
+                        previousShakeOffset = shakeOffset;
                 }
             }
 
             Vector3 openingShakeOffset = GetOpeningBachelorShakeOffset(Time.realtimeSinceStartup);
             previousShakeOffset += openingShakeOffset;
             transform.position = followedPosition + openingShakeOffset;
-            combatCamera.orthographicSize = Mathf.Lerp(combatCamera.orthographicSize, desiredZoom, zoomBlend);
+            combatCamera.orthographicSize = zoom;
         }
 
         private bool TryCalculateCombatFraming(float unscaledDelta, bool predictMovement,
-            out Vector3 desiredPosition, out float desiredZoom)
+            out Vector3 desiredPosition, out float desiredZoom, out Bounds targetBounds,
+            bool includeSecondaryIntroTarget = false)
         {
             desiredPosition = transform.position;
             desiredZoom = combatCamera.orthographicSize;
-
-            Transform resolvedBossTarget = GetCameraBossTarget();
-            if (!IsValidCameraTarget(resolvedBossTarget))
-                return false;
+            targetBounds = default;
+            bool useDualBossFraming = frameNearestBossDuringCombat && cameraMode == CameraMode.Combat;
+            if (useDualBossFraming)
+                predictMovement = false;
 
             Vector2 playerPosition = predictMovement
                 ? PredictTargetPosition(player.transform, unscaledDelta)
                 : player.transform.position;
-            Vector2 bossPosition = predictMovement
-                ? PredictTargetPosition(resolvedBossTarget, unscaledDelta)
-                : resolvedBossTarget.position;
 
             GetFramingBounds(player.transform, playerFramingRenderer, playerPosition,
                 out Vector2 playerMinimum, out Vector2 playerMaximum);
-            GetFramingBounds(resolvedBossTarget, bossRevealRenderer, bossPosition,
-                out Vector2 bossMinimum, out Vector2 bossMaximum);
+
+            // 우렁각시 1페이즈에서는 살아 있는 총각들이 실제 전투 상대다.
+            // 총각이 한 명이라도 살아 있으면 우렁각시는 프레이밍에서 제외하고,
+            // 모든 총각이 사망한 뒤에만 우렁각시를 다시 카메라 기준으로 사용한다.
+            Vector2 bossMinimum = default;
+            Vector2 bossMaximum = default;
+            bool framingLivingBachelors = snailBride != null &&
+                                           TryGetLivingBachelorFramingBounds(
+                                               unscaledDelta,
+                                               predictMovement,
+                                               out bossMinimum,
+                                               out bossMaximum);
+
+            if (!framingLivingBachelors)
+            {
+                Transform resolvedBossTarget = GetCameraBossTarget();
+                Renderer resolvedBossRenderer = bossRevealRenderer;
+                if (!IsValidCameraTarget(resolvedBossTarget))
+                    return false;
+
+                if (useDualBossFraming && secondaryIntroAnimator != null &&
+                    IsValidCameraTarget(secondaryIntroAnimator.transform))
+                {
+                    Transform secondaryTarget = secondaryIntroAnimator.transform;
+                    Vector2 playerWorldPosition = player.transform.position;
+                    float primaryDistance = Vector2.Distance(playerWorldPosition, resolvedBossTarget.position);
+                    float secondaryDistance = Vector2.Distance(playerWorldPosition, secondaryTarget.position);
+                    if (secondaryDistance < primaryDistance)
+                    {
+                        resolvedBossTarget = secondaryTarget;
+                        resolvedBossRenderer = secondaryIntroRenderer;
+                    }
+                }
+
+                Vector2 bossPosition = predictMovement
+                    ? PredictTargetPosition(resolvedBossTarget, unscaledDelta)
+                    : resolvedBossTarget.position;
+                GetFramingBounds(resolvedBossTarget, resolvedBossRenderer, bossPosition,
+                    out bossMinimum, out bossMaximum);
+
+                if (useDualBossFraming && dualBossMovement != null)
+                    BlendUpcomingBossAppearance(ref bossMinimum, ref bossMaximum);
+            }
+
+            if (includeSecondaryIntroTarget && secondaryIntroAnimator != null &&
+                IsValidCameraTarget(secondaryIntroAnimator.transform))
+            {
+                Transform secondaryTarget = secondaryIntroAnimator.transform;
+                GetFramingBounds(secondaryTarget, secondaryIntroRenderer, secondaryTarget.position,
+                    out Vector2 secondaryMinimum, out Vector2 secondaryMaximum);
+                bossMinimum = Vector2.Min(bossMinimum, secondaryMinimum);
+                bossMaximum = Vector2.Max(bossMaximum, secondaryMaximum);
+            }
 
             Vector2 minimumTargetPosition = Vector2.Min(playerMinimum, bossMinimum);
             Vector2 maximumTargetPosition = Vector2.Max(playerMaximum, bossMaximum);
+            targetBounds.SetMinMax(minimumTargetPosition, maximumTargetPosition);
             Vector2 playerCenter = (playerMinimum + playerMaximum) * 0.5f;
             Vector2 bossCenter = (bossMinimum + bossMaximum) * 0.5f;
             Vector2 framingPoint = Vector2.Lerp(playerCenter, bossCenter, bossScreenWeight)
                                    + combatFramingOffset;
+            if (useDualBossFraming)
+                framingPoint = targetBounds.center;
 
             desiredPosition = new Vector3(framingPoint.x, framingPoint.y, cameraZ);
 
@@ -582,7 +786,11 @@ namespace Chahn._00.Scripts.BattleFeedback
             float distanceZoom = minimumZoom + targetSpread * zoomPerDistance;
             float preferredZoom = Mathf.Clamp(distanceZoom, minimumZoom, maximumZoom);
 
-            if (useManualCombatZoom)
+            if (useDualBossFraming)
+            {
+                desiredZoom = Mathf.Clamp(requiredZoom, minimumZoom, maximumZoom);
+            }
+            else if (useManualCombatZoom)
             {
                 float safeManualZoom = keepCombatantsFullyVisible
                     ? Mathf.Max(manualCombatZoom, requiredZoom)
@@ -598,7 +806,46 @@ namespace Chahn._00.Scripts.BattleFeedback
                     minimumZoom,
                     maximumZoom);
             }
+            if (includeSecondaryIntroTarget)
+                desiredZoom = Mathf.Max(desiredZoom, requiredZoom);
             return true;
+        }
+
+        private bool TryGetLivingBachelorFramingBounds(
+            float unscaledDelta,
+            bool predictMovement,
+            out Vector2 minimum,
+            out Vector2 maximum)
+        {
+            minimum = new Vector2(float.PositiveInfinity, float.PositiveInfinity);
+            maximum = new Vector2(float.NegativeInfinity, float.NegativeInfinity);
+            bool foundLivingBachelor = false;
+
+            foreach (Bachelor bachelor in bachelors)
+            {
+                if (bachelor == null || !bachelor.IsAlive)
+                    continue;
+
+                Transform bachelorTransform = bachelor.transform;
+                Vector2 bachelorPosition = predictMovement
+                    ? PredictTargetPosition(bachelorTransform, unscaledDelta)
+                    : bachelorTransform.position;
+
+                bachelorFramingRenderers.TryGetValue(bachelor, out Renderer renderer);
+                if (renderer == null)
+                {
+                    renderer = bachelor.GetComponentInChildren<SpriteRenderer>(true);
+                    bachelorFramingRenderers[bachelor] = renderer;
+                }
+
+                GetFramingBounds(bachelorTransform, renderer, bachelorPosition,
+                    out Vector2 bachelorMinimum, out Vector2 bachelorMaximum);
+                minimum = Vector2.Min(minimum, bachelorMinimum);
+                maximum = Vector2.Max(maximum, bachelorMaximum);
+                foundLivingBachelor = true;
+            }
+
+            return foundLivingBachelor;
         }
 
         private void CreateCharacterShadows()
@@ -610,6 +857,12 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             playerShadowRenderer = CreateShadowRenderer("Player Combat Shadow", playerFramingRenderer);
             bossShadowRenderer = CreateShadowRenderer("Boss Combat Shadow", bossRevealRenderer);
+            if (secondaryIntroRenderer != null &&
+                secondaryIntroRenderer.TryGetComponent(out lotusShadowSource))
+            {
+                AddLotusShadow(secondaryIntroRenderer);
+                lotusShadowSource.WaterEffectCreated += AddLotusShadow;
+            }
             foreach (Bachelor bachelor in bachelors)
             {
                 if (bachelor == null)
@@ -649,12 +902,60 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             ApplyVerticalSorting(playerFramingRenderer, player.transform, playerSortingYOffset);
             ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget(), bossSortingYOffset);
+            KeepWaterAnimationBehindPlayer(bossRevealRenderer, bossAnimator);
 
             foreach (SpriteRenderer renderer in additionalCombatantRenderers)
             {
-                if (renderer != null)
-                    ApplyVerticalSorting(renderer, renderer.transform, bossSortingYOffset);
+                if (renderer == null)
+                    continue;
+
+                ApplyVerticalSorting(renderer, renderer.transform, bossSortingYOffset);
+                if (renderer == secondaryIntroRenderer)
+                    KeepWaterAnimationBehindPlayer(renderer, secondaryIntroAnimator);
             }
+
+            ApplySnailBrideProximitySorting();
+        }
+
+        private void KeepWaterAnimationBehindPlayer(Renderer renderer, Animator animator)
+        {
+            if (renderer == null || playerFramingRenderer == null || !IsPlayingWaterAnimation(animator))
+                return;
+
+            renderer.sortingOrder = Mathf.Min(renderer.sortingOrder, playerFramingRenderer.sortingOrder - 1);
+        }
+
+        private static bool IsPlayingWaterAnimation(Animator animator) =>
+            animator != null && animator.isInitialized && animator.layerCount > 0 &&
+            (IsWaterAnimation(animator.GetCurrentAnimatorStateInfo(0)) ||
+             (animator.IsInTransition(0) && IsWaterAnimation(animator.GetNextAnimatorStateInfo(0))));
+
+        private static bool IsWaterAnimation(AnimatorStateInfo state)
+        {
+            return state.IsTag("WaterSurface") ||
+                   (state.IsTag("EmergingFromWater") && state.normalizedTime < 1f);
+        }
+
+        private void ApplySnailBrideProximitySorting()
+        {
+            if (!putPlayerBehindSnailBrideWhenClose ||
+                snailBride == null ||
+                playerFramingRenderer == null ||
+                bossRevealRenderer == null ||
+                !snailBride.gameObject.activeInHierarchy ||
+                !bossRevealRenderer.gameObject.activeInHierarchy)
+                return;
+
+            float distanceSquared = ((Vector2)player.transform.position -
+                                     (Vector2)snailBride.transform.position).sqrMagnitude;
+            float thresholdSquared = snailBrideBehindDistance * snailBrideBehindDistance;
+            if (distanceSquared > thresholdSquared)
+                return;
+
+            // 거리 안에서는 Y 위치와 관계없이 플레이어를 우렁각시보다 확실히 뒤에 둔다.
+            playerFramingRenderer.sortingLayerID = bossRevealRenderer.sortingLayerID;
+            playerFramingRenderer.sortingOrder = bossRevealRenderer.sortingOrder -
+                                                  Mathf.Max(1, snailBrideBehindSortingGap);
         }
 
         private void ApplyVerticalSorting(Renderer targetRenderer, Transform characterRoot, float sortingYOffset)
@@ -687,7 +988,28 @@ namespace Chahn._00.Scripts.BattleFeedback
             PositionShadow(playerShadowRenderer, playerFramingRenderer,
                 playerShadowVerticalOffset);
             PositionShadow(bossShadowRenderer, bossRevealRenderer,
-                bossShadowVerticalOffset);
+                dualBossAttacks != null && IsPlayingWaterAnimation(bossAnimator)
+                    ? waterShadowVerticalOffset
+                    : bossShadowVerticalOffset);
+            for (int i = lotusShadows.Count - 1; i >= 0; i--)
+            {
+                var (source, shadow) = lotusShadows[i];
+                if (source == null)
+                {
+                    DestroyRuntimeObject(shadow != null ? shadow.gameObject : null);
+                    lotusShadows.RemoveAt(i);
+                    continue;
+                }
+
+                PositionLotusShadow(source, shadow);
+                if (shadow != null)
+                {
+                    Color tint = shadow.color;
+                    tint.a *= source.color.a;
+                    shadow.color = tint;
+                }
+            }
+
             foreach (var (source, shadow, localGroundY) in bachelorShadows)
             {
                 if (shadow == null)
@@ -711,6 +1033,24 @@ namespace Chahn._00.Scripts.BattleFeedback
                 shadow.sortingOrder = source.sortingOrder + shadowSortingOrderOffset;
                 shadow.maskInteraction = source.maskInteraction;
             }
+        }
+
+        private void AddLotusShadow(SpriteRenderer source)
+        {
+            SpriteRenderer shadow = CreateShadowRenderer(source.name + " Combat Shadow", source);
+            if (shadow == null)
+                return;
+
+            lotusShadows.Add((source, shadow));
+            PositionLotusShadow(source, shadow);
+        }
+
+        private void PositionLotusShadow(SpriteRenderer source, SpriteRenderer shadow)
+        {
+            float verticalOffset = source == secondaryIntroRenderer && !IsPlayingWaterAnimation(secondaryIntroAnimator)
+                ? secondaryBossShadowVerticalOffset
+                : waterShadowVerticalOffset;
+            PositionShadow(shadow, source, verticalOffset);
         }
 
         private void PositionShadow(SpriteRenderer shadowRenderer, Renderer targetRenderer,
@@ -757,6 +1097,13 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             playerShadowRenderer = null;
             bossShadowRenderer = null;
+            if (lotusShadowSource != null)
+                lotusShadowSource.WaterEffectCreated -= AddLotusShadow;
+            lotusShadowSource = null;
+            foreach (var (_, shadow) in lotusShadows)
+                DestroyRuntimeObject(shadow != null ? shadow.gameObject : null);
+            lotusShadows.Clear();
+
             foreach (var (_, shadow, _) in bachelorShadows)
                 DestroyRuntimeObject(shadow != null ? shadow.gameObject : null);
             bachelorShadows.Clear();
@@ -767,15 +1114,14 @@ namespace Chahn._00.Scripts.BattleFeedback
             ClearPlayerDamageFlash();
 
             if (!enablePlayerDamageFlash ||
-                playerFramingRenderer is not SpriteRenderer sourceRenderer ||
-                characterShadowMaterial == null)
+                playerFramingRenderer is not SpriteRenderer ||
+                (playerDamageFlashSprite == null && characterShadowMaterial == null))
             {
                 return;
             }
 
             GameObject flashObject = new("Player Damage Flash");
             playerDamageFlashRenderer = flashObject.AddComponent<SpriteRenderer>();
-            playerDamageFlashRenderer.sharedMaterial = characterShadowMaterial;
             playerDamageFlashRenderer.enabled = false;
             UpdatePlayerDamageFlashRenderer();
         }
@@ -788,21 +1134,34 @@ namespace Chahn._00.Scripts.BattleFeedback
                 return;
             }
 
-            playerDamageFlashRenderer.sprite = sourceRenderer.sprite;
+            bool hasCustomSprite = playerDamageFlashSprite != null;
+            playerDamageFlashRenderer.sprite = hasCustomSprite ? playerDamageFlashSprite : sourceRenderer.sprite;
+            Material flashMaterial = hasCustomSprite
+                ? (effectMaterial != null ? effectMaterial : sourceRenderer.sharedMaterial)
+                : characterShadowMaterial;
+            if (playerDamageFlashRenderer.sharedMaterial != flashMaterial)
+                playerDamageFlashRenderer.sharedMaterial = flashMaterial;
             playerDamageFlashRenderer.color = playerDamageFlashColor;
             playerDamageFlashRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
             playerDamageFlashRenderer.sortingOrder = sourceRenderer.sortingOrder + 1;
             playerDamageFlashRenderer.maskInteraction = sourceRenderer.maskInteraction;
             playerDamageFlashRenderer.flipX = sourceRenderer.flipX;
             playerDamageFlashRenderer.flipY = sourceRenderer.flipY;
-            playerDamageFlashRenderer.drawMode = sourceRenderer.drawMode;
-            playerDamageFlashRenderer.size = sourceRenderer.size;
+            playerDamageFlashRenderer.drawMode = hasCustomSprite ? SpriteDrawMode.Simple : sourceRenderer.drawMode;
+            if (!hasCustomSprite)
+                playerDamageFlashRenderer.size = sourceRenderer.size;
             playerDamageFlashRenderer.spriteSortPoint = sourceRenderer.spriteSortPoint;
 
             Transform sourceTransform = sourceRenderer.transform;
             playerDamageFlashRenderer.transform.SetPositionAndRotation(
                 sourceTransform.position, sourceTransform.rotation);
             playerDamageFlashRenderer.transform.localScale = sourceTransform.lossyScale;
+
+            if (hasCustomSprite)
+            {
+                playerDamageFlashRenderer.SetPropertyBlock(null);
+                return;
+            }
 
             shadowPropertyBlock.Clear();
             shadowPropertyBlock.SetFloat(ShadowPivotYId,
@@ -852,6 +1211,37 @@ namespace Chahn._00.Scripts.BattleFeedback
         {
             if (target != null)
                 Destroy(target);
+        }
+
+        private void BlendUpcomingBossAppearance(ref Vector2 minimum, ref Vector2 maximum)
+        {
+            Transform primary = GetCameraBossTarget();
+            Transform secondary = secondaryIntroAnimator != null ? secondaryIntroAnimator.transform : null;
+            dualBossMovement.TryGetAppearancePreview(primary, out Vector2 primaryPosition, out float primaryProgress);
+            Vector2 playerPosition = player.transform.position;
+            Transform target = primary;
+            Renderer renderer = bossRevealRenderer;
+            Vector2 position = primaryPosition;
+            float progress = primaryProgress;
+
+            if (IsValidCameraTarget(secondary))
+            {
+                dualBossMovement.TryGetAppearancePreview(secondary, out Vector2 secondaryPosition, out float secondaryProgress);
+                progress = Mathf.Max(progress, secondaryProgress);
+                if ((secondaryPosition - playerPosition).sqrMagnitude < (primaryPosition - playerPosition).sqrMagnitude)
+                {
+                    target = secondary;
+                    renderer = secondaryIntroRenderer;
+                    position = secondaryPosition;
+                }
+            }
+
+            if (progress <= 0f)
+                return;
+
+            GetFramingBounds(target, renderer, position, out Vector2 upcomingMinimum, out Vector2 upcomingMaximum);
+            minimum = Vector2.Lerp(minimum, upcomingMinimum, progress);
+            maximum = Vector2.Lerp(maximum, upcomingMaximum, progress);
         }
 
         private static void GetFramingBounds(Transform target, Renderer targetRenderer,
@@ -982,23 +1372,37 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             // 공격 Bool을 유지하면 비루프 공격 State가 마지막 프레임에서 멈춘다.
             // 플레이어 화면으로 복귀하고 잠시 대기하는 동안까지 이 자세를 그대로 보여준다.
-            yield return MoveCameraUnscaled(
-                cameraPositionBeforeFocus,
-                playerReturnZoom,
-                returnToPlayerDuration);
+            bool hasPreCombatAnimation = !string.IsNullOrWhiteSpace(bossPreCombatAnimationState);
+            if (!hasPreCombatAnimation)
+            {
+                yield return MoveCameraUnscaled(
+                    cameraPositionBeforeFocus,
+                    playerReturnZoom,
+                    returnToPlayerDuration);
 
-            if (beforeCombatDelay > 0f)
-                yield return new WaitForSecondsRealtime(beforeCombatDelay);
+                if (beforeCombatDelay > 0f)
+                    yield return new WaitForSecondsRealtime(beforeCombatDelay);
+            }
 
             // 플레이어 화면에 머무는 동안에는 공격 마지막 프레임을 유지한다.
             // 전투 프레이밍이 시작되기 직전에 Idle로 전환해, 보스가 다시 보일 때는 Idle 상태가 되게 한다.
-            RestoreBossPreviewAnimatorBools();
-            TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
+            if (!hasPreCombatAnimation)
+            {
+                RestoreBossPreviewAnimatorBools();
+                TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
+            }
 
             if (TryCalculateCombatFraming(Mathf.Max(Time.unscaledDeltaTime, 0.0001f), false,
-                    out Vector3 combatPosition, out float combatZoom))
+                    out Vector3 combatPosition, out float combatZoom, out _, hasPreCombatAnimation))
             {
                 yield return MoveCameraUnscaled(combatPosition, combatZoom, combatFramingDuration);
+            }
+
+            if (hasPreCombatAnimation)
+            {
+                yield return PlayIntroAnimationAndWait(bossAnimator, bossPreCombatAnimationState);
+                RestoreBossPreviewAnimatorBools();
+                TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
             }
 
             previousTargetPositions.Clear();
@@ -1010,8 +1414,10 @@ namespace Chahn._00.Scripts.BattleFeedback
             while (!IsPlayerControlReady())
                 yield return null;
 
+            TryPlayIntroAnimation(secondaryIntroAnimator, secondaryIntroCombatStartState, out _, out _);
             EnableEnemyCombatants();
             cameraMode = CameraMode.Combat;
+            battleIntroCompleted = true;
             battleIntroRoutine = null;
         }
 
@@ -1436,7 +1842,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (health == null)
                 return boss == null && bossDamageSource == null;
 
-            return health.MaxHp > 0f;
+            return true;
         }
 
         private Vector2 PredictTargetPosition(Transform target, float unscaledDelta)
@@ -1545,6 +1951,17 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private Vector3 GetRecoveryPoint()
         {
+            Transform dualBossTarget = dualBossAttacks != null ? dualBossAttacks.RecoveryTarget : null;
+            if (dualBossTarget != null)
+            {
+                Renderer renderer = secondaryIntroAnimator != null && dualBossTarget == secondaryIntroAnimator.transform
+                    ? secondaryIntroRenderer : bossRevealRenderer;
+                if (renderer != null)
+                    return renderer.bounds.center + Vector3.up * (renderer.bounds.extents.y * 0.25f);
+
+                return dualBossTarget.position + Vector3.up * 0.7f;
+            }
+
             if (bossRevealRenderer == null)
                 return redbean != null ? redbean.transform.position + Vector3.up * 0.7f : Vector3.zero;
 
@@ -1827,6 +2244,8 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void OnDisable()
         {
+            SetAttackWarning(dualBossWarningMarker, null);
+            SetAttackWarning(pondHandWarningMarker, null);
             CancelSnailBrideFocus();
             if (bindRoutine != null)
                 StopCoroutine(bindRoutine);

@@ -29,6 +29,9 @@ public class Player : HealthModule, IDamageable
     private bool canAttackBeforeHit;
     private bool canDashBeforeHit;
     private bool canUseSkillBeforeHit;
+    private float shellParryExpiresAt = float.NegativeInfinity;
+    private Coroutine temporaryMaxHealthRoutine;
+    private float activeMaxHealthBonus;
 
     public Input InputCompo {  get; private set; }
 
@@ -53,23 +56,24 @@ public class Player : HealthModule, IDamageable
         ActionState = new PlayerActionState();
         //플레이어의 움직임을 조작할수있는 객체를 만들기
 
-        InputCompo = GetComponentInChildren<Input>();
+        // 튜토리얼에서 비활성화된 상태로 넘어와도 자식 컴포넌트를 찾는다.
+        InputCompo = GetComponentInChildren<Input>(true);
 
-        MoveCompo = GetComponentInChildren<PlayerMovment>();
+        MoveCompo = GetComponentInChildren<PlayerMovment>(true);
 
         MoveCompo.InitActionState(ActionState);
 
-        AttackCompo = GetComponentInChildren<PlayerAttack>();
+        AttackCompo = GetComponentInChildren<PlayerAttack>(true);
 
-        AnimationCompo = GetComponentInChildren<PlayerAnimation>();
+        AnimationCompo = GetComponentInChildren<PlayerAnimation>(true);
 
-        SkillCompo = GetComponentInChildren<PlayerSkill>();
+        SkillCompo = GetComponentInChildren<PlayerSkill>(true);
         
-        ItemEffect = GetComponentInChildren<PlayerItemEffect>();
+        ItemEffect = GetComponentInChildren<PlayerItemEffect>(true);
 
         SkillCompo.Init(this);
 
-        DashCompo = GetComponentInChildren<PlayerDash>();
+        DashCompo = GetComponentInChildren<PlayerDash>(true);
 
         DashCompo.Init(MoveCompo, AnimationCompo);
 
@@ -108,6 +112,7 @@ public class Player : HealthModule, IDamageable
         //아이템 버리기 구독
         InputCompo.OnItemThrow += SkillCompo.ItemThrow;
     }
+
     public Vector2 GetAttackDirection()
     {
         Vector2 mousePos = Mouse.current.position.ReadValue();
@@ -148,6 +153,7 @@ public class Player : HealthModule, IDamageable
         if (ActionState.CanDash && DashCompo.HasAvailableDash)
         {
             dashBufferExpiresAt = float.NegativeInfinity;
+            TryConsumeShellParry();
             DashCompo.Dash(dashDirection);
         }
         else if (dashBufferDuration > 0f && _currentHp > 0f)
@@ -177,6 +183,7 @@ public class Player : HealthModule, IDamageable
         if (dashBufferExpiresAt >= Time.time && ActionState.CanDash && DashCompo.HasAvailableDash && _currentHp > 0f)
         {
             dashBufferExpiresAt = float.NegativeInfinity;
+            TryConsumeShellParry();
             DashCompo.Dash(bufferedDashDirection);
         }
 
@@ -195,6 +202,8 @@ public class Player : HealthModule, IDamageable
     {
         if (DashCompo.IsDashing) return;
         //여기 패링
+
+        if (TryConsumeShellParry()) return;
 
         if (ItemEffect != null && 
             ItemEffect.TryBlockDamage()) return;
@@ -321,6 +330,21 @@ public class Player : HealthModule, IDamageable
         IsGuarding = value;
     }
 
+    public void ActivateShellParry(float duration)
+    {
+        shellParryExpiresAt = Time.time + Mathf.Max(0f, duration);
+    }
+
+    private bool TryConsumeShellParry()
+    {
+        if (Time.time > shellParryExpiresAt)
+            return false;
+
+        shellParryExpiresAt = float.NegativeInfinity;
+        RuntimeSkillVfx.PlayParry(this, transform.position);
+        return true;
+    }
+
     public void Heal(float amount)
     {
         // 사망 상태이거나 올바르지 않은 회복량이면 회복하지 않는다.
@@ -330,6 +354,46 @@ public class Player : HealthModule, IDamageable
         HealHp(amount);
 
         //기존 체력 변수에 동기화 하기
+        health = _currentHp;
+    }
+
+    public void ApplyTemporaryMaxHealthBonus(float amount, float duration)
+    {
+        ClearTemporaryMaxHealthBonus();
+
+        activeMaxHealthBonus = Mathf.Max(0f, amount);
+        MaxHp += activeMaxHealthBonus;
+        HealHp(0f);
+        temporaryMaxHealthRoutine = StartCoroutine(
+            TemporaryMaxHealthRoutine(Mathf.Max(0f, duration)));
+    }
+
+    private IEnumerator TemporaryMaxHealthRoutine(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+        temporaryMaxHealthRoutine = null;
+        RemoveTemporaryMaxHealthBonus();
+    }
+
+    private void ClearTemporaryMaxHealthBonus()
+    {
+        if (temporaryMaxHealthRoutine != null)
+        {
+            StopCoroutine(temporaryMaxHealthRoutine);
+            temporaryMaxHealthRoutine = null;
+        }
+
+        RemoveTemporaryMaxHealthBonus();
+    }
+
+    private void RemoveTemporaryMaxHealthBonus()
+    {
+        if (activeMaxHealthBonus <= 0f) return;
+
+        MaxHp = Mathf.Max(1f, MaxHp - activeMaxHealthBonus);
+        activeMaxHealthBonus = 0f;
+        _currentHp = Mathf.Min(_currentHp, MaxHp);
+        HealHp(0f);
         health = _currentHp;
     }
 
@@ -361,6 +425,9 @@ public class Player : HealthModule, IDamageable
         DashCompo.CancelDash();
         AttackCompo.ResetCombo();
 
+        ClearTemporaryMaxHealthBonus();
+        shellParryExpiresAt = float.NegativeInfinity;
+
         // 최대 체력까지 회복하면서 체력 UI가 갱신되도록 OnHpChanged도 발생시킵니다.
         HealHp(MaxHp);
         health = _currentHp;
@@ -380,6 +447,8 @@ public class Player : HealthModule, IDamageable
     public void ResetForNewRun()//아예 게임 재 시작을 위한 초기화
     {
         CancelHitStun(false);
+        ClearTemporaryMaxHealthBonus();
+        shellParryExpiresAt = float.NegativeInfinity;
         _currentHp = MaxHp;
         health = _currentHp;
 

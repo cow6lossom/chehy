@@ -27,6 +27,10 @@ public class BossSelectionUI : MonoBehaviour
 
     private void Awake()
     {
+        MenuButtonFeedback.Attach(leftArrow);
+        MenuButtonFeedback.Attach(rightArrow);
+        MenuButtonFeedback.Attach(confirmButton);
+
         leftArrow.onClick.AddListener(OnLeftArrowClicked);
         rightArrow.onClick.AddListener(OnRightArrowClicked);
         confirmButton.onClick.AddListener(LoadBossScene);

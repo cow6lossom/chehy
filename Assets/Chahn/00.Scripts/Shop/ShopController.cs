@@ -11,27 +11,31 @@ public class ShopController : MonoBehaviour
 {
     [SerializeField] ShopConfig shopConfig;
     
-    private CurrencyWallet currencyWallet => GameSession.Instance.CurrencyWallet;
-    private PassiveManager passiveManager => GameSession.Instance.PassiveManager;
+    private CurrencyWallet currencyWallet;
+    private PassiveManager passiveManager;
     public bool HasOffers => CurrentOffers.Count > 0; //이미 상점이 한번 뽑혔는지 확인한다 (상점이 처음 뽑혔을때는 리스트가 비어있어야 한다)
     
     private readonly List<ShopOffer> _currentOffers = new();
     public IReadOnlyList<ShopOffer> CurrentOffers => _currentOffers; //접근할때
     public event Action<IReadOnlyList<ShopOffer>> OnOffersGenerated;
 
-    [SerializeField] private MonoBehaviour healthProvider;
-    private IHealthHavable playerHealth;
+    private HealthModule playerHealth;
     public bool HasHealedThisVisit { get; private set; } //체력회복은 상점 들어오고 나서 딱 한번만 가능하기 때문에 추가함
 
-    private void Awake()
+    public void Initialize(
+        HealthModule playerHealth,
+        CurrencyWallet currencyWallet,
+        PassiveManager passiveManager)
     {
-        if (healthProvider is not IHealthHavable provider)
+        if (playerHealth == null || currencyWallet == null || passiveManager == null)
         {
-            Debug.LogError("플레이어가 인터페이스 상속을 안함");
+            Debug.LogError("ShopController 초기화에 필요한 참조가 없습니다.", this);
             return;
         }
-        
-        playerHealth = provider;
+
+        this.playerHealth = playerHealth;
+        this.currencyWallet = currencyWallet;
+        this.passiveManager = passiveManager;
     }
     
 
@@ -39,6 +43,12 @@ public class ShopController : MonoBehaviour
     public void GenerateOffers()
     {
         _currentOffers.Clear();
+
+        if (currencyWallet == null || passiveManager == null || playerHealth == null)
+        {
+            Debug.LogError("ShopController가 StageSceneContext에서 초기화되지 않았습니다.", this);
+            return;
+        }
 
         if (shopConfig == null)
         {
@@ -334,8 +344,8 @@ public class ShopController : MonoBehaviour
         if (playerHealth == null || currencyWallet == null || shopConfig == null) return false;
         if (HasHealedThisVisit) return false;
 
-        float currentHp = playerHealth.GetCurrentHp();
-        float maxHp = playerHealth.GetMaxHp();
+        float currentHp = playerHealth._currentHp;
+        float maxHp = playerHealth.MaxHp;
         
         if (maxHp <= 0f) return false;
         
@@ -358,7 +368,7 @@ public class ShopController : MonoBehaviour
 
         if (!currencyWallet.TrySpend(healCost)) return false;
 
-        float maxHp = playerHealth.GetMaxHp();
+        float maxHp = playerHealth.MaxHp;
         float healAmount = maxHp * healRatio;
         
         playerHealth.HealHp(healAmount);

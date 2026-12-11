@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28d3d30b7ea84f1480f8068924495cef, type: 3}
   m_Name: StabAttack_SO
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.SO.AttackSettingSO
-  <Pos>k__BackingField: {x: 0, y: 1.5}
-  <Size>k__BackingField: {x: 0.8, y: 2}
+  <Pos>k__BackingField: {x: 1.5, y: 0}
+  <Size>k__BackingField: {x: 3, y: 1}
   <Type>k__BackingField: 0
   <AttackType>k__BackingField: 0
   <IsSymbol>k__BackingField: 0

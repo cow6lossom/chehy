@@ -47,7 +47,7 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: 8f4e63fc7ea9f1742be75f6ba01f1fe1, type: 2}
-  m_Tag: 
+  m_Tag: EmergingFromWater
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
@@ -519,7 +519,7 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: c3ee3b96bb9cbb7488ad102bb22c754d, type: 2}
-  m_Tag: 
+  m_Tag: WaterSurface
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
@@ -545,7 +545,7 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: 8f4e63fc7ea9f1742be75f6ba01f1fe1, type: 2}
-  m_Tag: 
+  m_Tag: WaterSurface
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
@@ -571,7 +571,7 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: 8f4e63fc7ea9f1742be75f6ba01f1fe1, type: 2}
-  m_Tag: 
+  m_Tag: EmergingFromWater
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 
@@ -597,7 +597,7 @@ AnimatorState:
   m_CycleOffsetParameterActive: 0
   m_TimeParameterActive: 0
   m_Motion: {fileID: 7400000, guid: c3ee3b96bb9cbb7488ad102bb22c754d, type: 2}
-  m_Tag: 
+  m_Tag: WaterSurface
   m_SpeedParameter: 
   m_MirrorParameter: 
   m_CycleOffsetParameter: 

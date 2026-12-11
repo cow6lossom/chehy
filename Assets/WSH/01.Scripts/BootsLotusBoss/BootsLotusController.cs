@@ -16,6 +16,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
         [Header("Time")] [SerializeField] private float _attackBeginTime;
 
         private bool _initialized;
+        private Transform _player;
         private Coroutine _attackRoutine;
 
         void Awake()
@@ -28,8 +29,8 @@ namespace WSH._01.Scripts.BootsLotusBoss
             if (_initialized || playerTrm == null) return;
             
             InitializeCompo();
+            _player = playerTrm;
             _attack.lotusGrudge.SetPlayer(playerTrm);
-            _attack.pondHand.SetPlayer(playerTrm);
             _initialized = true;
             TryStartAttack();
         }
@@ -41,6 +42,9 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         private void OnDisable()
         {
+            if (_initialized)
+                _attack.pondHand.SetPlayer(null);
+
             if (_attackRoutine == null)
                 return;
 
@@ -53,6 +57,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
             if (!_initialized || !isActiveAndEnabled || _attackRoutine != null)
                 return;
 
+            _attack.pondHand.SetPlayer(_player);
             _attackRoutine = StartCoroutine(OnAttack());
         }
 

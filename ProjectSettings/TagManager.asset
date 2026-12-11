@@ -51,6 +51,9 @@ TagManager:
   - name: Agent
     uniqueID: 2353397211
     locked: 0
+  - name: props
+    uniqueID: 2274888479
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []

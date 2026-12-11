@@ -30,6 +30,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private bool _isLive;
         [SerializeField] private bool _threeAttack;
         private bool _initialized;
+        private Coroutine _deathRoutine;
 
         public event Action CommandRushStarted;
         public bool IsAlive => _isLive && isActiveAndEnabled && _health != null && _health._currentHp > 0f;
@@ -180,6 +181,16 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _handActive?.CancelAttack(this);
             StopAllCoroutines();
             AllCoroutineCancel();
+
+            // 즉시 비활성화하지 않고 사망 애니메이션을 끝까지 보여준 뒤 제거한다.
+            float deathAnimationDuration = _animation.PlayDeath();
+            _deathRoutine = StartCoroutine(DisableAfterDeathAnimation(deathAnimationDuration));
+        }
+
+        private IEnumerator DisableAfterDeathAnimation(float duration)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0f, duration));
+            _deathRoutine = null;
             gameObject.SetActive(false);
         }
 

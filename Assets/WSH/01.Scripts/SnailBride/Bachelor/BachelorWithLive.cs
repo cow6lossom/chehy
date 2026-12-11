@@ -70,7 +70,15 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
             Collider2D wall = Physics2D.OverlapCircle(transform.position, _range, _whatIsWall);
             
-            if (wall != null || Time.time >= chargeEndsAt)
+            if (wall != null)
+            {
+                // 돌진 중 벽과 충돌하면 일반 후딜 대신 기절 애니메이션을 재생한다.
+                _dealTimeRoutine = StartCoroutine(StunLogic());
+
+                return;
+            }
+
+            if (Time.time >= chargeEndsAt)
             {
                 _dealTimeRoutine = StartCoroutine(DealTimeLogic());
 
@@ -114,6 +122,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _attacking = false;
             _attackComplete = false;
             _animation.SetCharging(false);
+            _animation.SetStunned(false);
         }
 
         IEnumerator AttackLogic()
@@ -138,6 +147,23 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _animation.PlayRecover();
             yield return new WaitForSeconds(_dealTime);
             _dealTimeRoutine = null;
+            _movement.StartMove();
+            _animation.SetMoving(true);
+        }
+
+        IEnumerator StunLogic()
+        {
+            _attacking = false;
+            _attackComplete = false;
+            _movement.StopMove();
+            _animation.SetCharging(false);
+            _animation.SetStunned(true);
+
+            // 기존 돌진 후딜 시간을 벽 충돌 기절 시간으로 재사용한다.
+            yield return new WaitForSeconds(_dealTime);
+
+            _dealTimeRoutine = null;
+            _animation.SetStunned(false);
             _movement.StartMove();
             _animation.SetMoving(true);
         }

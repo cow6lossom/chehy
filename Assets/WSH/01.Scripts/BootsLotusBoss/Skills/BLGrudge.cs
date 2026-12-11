@@ -71,6 +71,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
     void Attack()
     { 
+        transform.parent.GetComponent<BootsLotusAttack>().ShowRecovery(_myself, _dealTime);
         Collider2D[] target = Physics2D.OverlapCircleAll(_myself.position, _radiusRange, _whatIsPlayer);
 
         foreach (var player in target)
@@ -92,14 +93,12 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
     public IEnumerator NoticeTime()
     {
         int random = Random.Range(0, 2);
-
-        if (random == 0)
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_myself, new Vector3(-8, -5, 0));
-        else
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_myself, new Vector3(8, -5, 0));
+        BootsLotusMovement movement = transform.root.GetComponentInChildren<BootsLotusMovement>();
+        movement.BossExit(_myself, new Vector3(random == 0 ? -8 : 8, -5, 0));
+        transform.parent.GetComponent<BootsLotusAttack>().SetWarning(_myself);
         
         _targeting = true;
-        yield return new WaitForSeconds(_noticeTime-1);
+        yield return new WaitForSeconds(_noticeTime - 1 + movement.AppearanceCameraLeadTime);
         _targeting = false;
         yield return new WaitForSeconds(1.4f);
         _animation.OneSkill();

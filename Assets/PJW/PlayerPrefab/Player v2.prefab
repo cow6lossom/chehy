@@ -271,7 +271,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ccd94ff298938c84fb3c2cf5425cc082, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ThrowSkill
-  <CoolTime>k__BackingField: 3
+  <CoolTime>k__BackingField: 15
   attackData: {fileID: 11400000, guid: 905604d5802bbbf4b8d88fb43c8b87db, type: 2}
   bullet: {fileID: -6315004096690354500, guid: 3a5accc2347e89343b2c7972784746e2, type: 3}
   speed: 10
@@ -319,9 +319,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 540ef3733619ccb40b294479e4c582d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StabSKill
-  <CoolTime>k__BackingField: 3
+  <CoolTime>k__BackingField: 5
   attackData: {fileID: 11400000, guid: 31d5e3edc7328d940958662243e21c0d, type: 2}
+  sweepAttackData: {fileID: 11400000, guid: a13e7e21bc8b4d7186f912f576abe1d3, type: 2}
   duration: 0.8
+  sweepWindow: 2
+  missCooldown: 5
+  sweepCooldown: 10
 --- !u!1 &4557406561820996925
 GameObject:
   m_ObjectHideFlags: 0
@@ -459,10 +463,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0af11b5c176f274ab505b8df44fd4db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireSKill
-  <CoolTime>k__BackingField: 3
+  <CoolTime>k__BackingField: 18
   attackData: {fileID: 11400000, guid: cd7d557e9b037de4eb04848c235d2115, type: 2}
-  attackCount: 5
-  interval: 0.5
+  orbitRadius: 1.5
+  projectileRadius: 0.35
+  duration: 3
+  revolutions: 3
 --- !u!1 &4919555012344322588
 GameObject:
   m_ObjectHideFlags: 0
@@ -696,8 +702,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e6b312631464804b99637a6d16b68f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShellSkill
-  <CoolTime>k__BackingField: 3
-  duration: 3
+  <CoolTime>k__BackingField: 30
+  duration: 5
 --- !u!1 &7548304431024126881
 GameObject:
   m_ObjectHideFlags: 0
@@ -778,8 +784,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b19352cd908e3104ca425333a7f777b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GinsengSkill
-  <CoolTime>k__BackingField: 3
-  healAmount: 30
+  <CoolTime>k__BackingField: 25
+  healAmount: 10
+  maxHealthBonus: 30
+  buffDuration: 10
   duration: 1
 --- !u!1 &8696871474595991329
 GameObject:

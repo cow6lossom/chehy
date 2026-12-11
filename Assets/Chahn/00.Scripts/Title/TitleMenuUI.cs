@@ -10,7 +10,7 @@ public sealed class TitleMenuUI : MonoBehaviour
 
     [Header("New Game")]
     [SerializeField] private BossProgressSO bossProgress;
-    [SerializeField] private string tutorialSceneName = "KeyTutoScene";
+    [SerializeField] private string tutorialSceneName;
 
     private void Awake()
     {
@@ -36,7 +36,6 @@ public sealed class TitleMenuUI : MonoBehaviour
 
         if (string.IsNullOrWhiteSpace(tutorialSceneName))
         {
-            Debug.LogError("튜토리얼 씬 이름이 설정되지 않았습니다.", this);
             return;
         }
 
