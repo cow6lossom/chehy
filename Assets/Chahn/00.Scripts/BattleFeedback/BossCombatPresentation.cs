@@ -1263,6 +1263,11 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             Unsubscribe();
 
+            EndHitStop();
+        }
+
+        public void EndHitStop()
+        {
             if (hitStopRoutine != null)
             {
                 StopCoroutine(hitStopRoutine);

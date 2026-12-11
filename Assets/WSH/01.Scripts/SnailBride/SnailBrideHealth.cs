@@ -9,12 +9,9 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _protecting;
 
-        private void Update()
+        public void EnterSecondPhase()
         {
-            base.GetDamage(0);
-            
-            if (!_secondPage) // 2페이지가 아닐 때
-                _currentHp = Mathf.Clamp(_currentHp, 2501, MaxHp);
+            _secondPage = true;
         }
 
         public override void GetDamage(float damage)
@@ -22,6 +19,10 @@ namespace WSH._01.Scripts.SnailBride
             if (_protecting)
                 damage *= 0.7f;
             
+            if (_currentHp <= 0f) return;
+            if (!_secondPage)
+                damage = Mathf.Clamp(damage, 0f, Mathf.Max(0f, _currentHp - 2501f));
+
             base.GetDamage(damage);
         }
 

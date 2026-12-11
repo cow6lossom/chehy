@@ -5,7 +5,11 @@ using UnityEngine;
 
 public enum Skill
 {
-    A1, A2, A3, A4, A5
+    // Unity 에셋에 저장된 스킬 번호를 유지한다.
+    A1 = 0,
+    A3 = 2,
+    A4 = 3,
+    A5 = 4
 }
 public class PlayerSkill : MonoBehaviour
 {
@@ -30,10 +34,28 @@ public class PlayerSkill : MonoBehaviour
     private Coroutine skillRoutine;
 
     private Skill startingSkill;
+    private readonly List<Skill> ownedSkills = new List<Skill>();
+    public IReadOnlyList<Skill> OwnedSkills => ownedSkills;
+
+    public void UnlockSkill(Skill skill)
+    {
+        if (!ownedSkills.Contains(skill))
+            ownedSkills.Add(skill);
+    }
+
+    public SkillBase GetSkill(Skill type)
+    {
+        foreach (SkillBase skill in skills)
+            if (skill.SkillType == type)
+                return skill;
+
+        return null;
+    }
 
     private void Awake()
     {
         startingSkill = currentskill;
+        UnlockSkill(startingSkill);
     }
         
 
@@ -160,6 +182,8 @@ public class PlayerSkill : MonoBehaviour
 
         coolTimes.Clear();
         currentskill = startingSkill;
+        ownedSkills.Clear();
+        UnlockSkill(startingSkill);
 
         itemHandler?.ResetItem();
     }

@@ -29,7 +29,7 @@ namespace Chahn._00.Scripts.RewardSystem
 
         private void OnDestroy()
         {
-            confirmButton.onClick.AddListener(HandleConfirmClicked);
+            confirmButton.onClick.RemoveListener(HandleConfirmClicked);
         }
         
         
@@ -82,7 +82,7 @@ namespace Chahn._00.Scripts.RewardSystem
             else //아니면 다시 할당한다
                 selectedPassive = passive;
             
-            confirmButton.interactable = true;
+            confirmButton.interactable = selectedPassive != null;
 
             RefreshSelectionHighlights();
         }

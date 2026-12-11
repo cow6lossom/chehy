@@ -274,7 +274,7 @@ GameObject:
   - component: {fileID: 1593346001757028499}
   - component: {fileID: 4527323803397260795}
   - component: {fileID: 6906492795018348842}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: BootsBoss
   m_TagString: Untagged
   m_Icon: {fileID: -964228994112308473, guid: 0000000000000000d000000000000000, type: 0}
@@ -519,7 +519,7 @@ GameObject:
   - component: {fileID: 7107478042837963417}
   - component: {fileID: 8115623292789356124}
   - component: {fileID: 2117334891313429490}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: LotusBoss
   m_TagString: Untagged
   m_Icon: {fileID: 5132851093641282708, guid: 0000000000000000d000000000000000, type: 0}

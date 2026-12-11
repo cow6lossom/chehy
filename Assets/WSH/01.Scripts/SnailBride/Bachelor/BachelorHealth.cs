@@ -4,7 +4,7 @@
 
     namespace WSH._01.Scripts.SnailBride.Bachelor
 {
-    public class BachelorHealth : HealthModule
+    public class BachelorHealth : HealthModule, Tyu.Scripts.IDamageable
     {
         [SerializeField] private SnailBride _snailBride;
 
@@ -39,6 +39,17 @@
             MaxHp = hp;
             
             _currentHp = MaxHp;
+        }
+
+        public override void GetDamage(float damage)
+        {
+            if (!_isDead)
+                base.GetDamage(damage);
+        }
+
+        private void OnDisable()
+        {
+            OnDeath -= DieCall;
         }
 
         void DieCall()

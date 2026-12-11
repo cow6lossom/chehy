@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WSH._01.Scripts.BootsLotusBoss
 {
-    public class BootsLotus : AbstractBoss
+    public class BootsLotusController : AbstractBoss
     {
         [Header("Boss")]
         [SerializeField] private BootsBoss _bootsBoss;

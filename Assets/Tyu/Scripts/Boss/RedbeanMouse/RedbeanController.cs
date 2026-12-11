@@ -86,6 +86,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         {
             DropItem();
             stage.Execute();
+            gameObject.SetActive(false);
         }
 
         private void OnDestroy()

@@ -226,54 +226,6 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: -0.08}
   m_Size: {x: 0.55, y: 0.9}
   m_Direction: 0
---- !u!1 &2241172470444732751
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 8308214687246771191}
-  - component: {fileID: 8152029578445009047}
-  m_Layer: 0
-  m_Name: ThrowSkill
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &8308214687246771191
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2241172470444732751}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2585889165288342133}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &8152029578445009047
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2241172470444732751}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ccd94ff298938c84fb3c2cf5425cc082, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ThrowSkill
-  <CoolTime>k__BackingField: 3
-  attackData: {fileID: 11400000, guid: 905604d5802bbbf4b8d88fb43c8b87db, type: 2}
-  bullet: {fileID: -6315004096690354500, guid: 3a5accc2347e89343b2c7972784746e2, type: 3}
-  speed: 10
 --- !u!1 &3067940670888987401
 GameObject:
   m_ObjectHideFlags: 0
@@ -318,6 +270,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 540ef3733619ccb40b294479e4c582d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StabSKill
+  <DisplayName>k__BackingField: 찌르기
+  <Description>k__BackingField: 전방의 적을 찌릅니다.
   <CoolTime>k__BackingField: 3
   attackData: {fileID: 11400000, guid: 31d5e3edc7328d940958662243e21c0d, type: 2}
   duration: 0.8
@@ -409,7 +363,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f3a0370cccb3b9845a706417867c2594, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSkill
-  <currentskill>k__BackingField: 1
+  <currentskill>k__BackingField: 4
   interactModule: {fileID: 4442833920043496531}
   inventoryUI: {fileID: 0}
   itemHandler: {fileID: 8928620419823944779}
@@ -457,6 +411,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0af11b5c176f274ab505b8df44fd4db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireSKill
+  <DisplayName>k__BackingField: 연속 공격
+  <Description>k__BackingField: 일정 간격으로 여러 번 공격합니다.
   <CoolTime>k__BackingField: 3
   attackData: {fileID: 11400000, guid: cd7d557e9b037de4eb04848c235d2115, type: 2}
   attackCount: 5
@@ -691,6 +647,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2e6b312631464804b99637a6d16b68f8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShellSkill
+  <DisplayName>k__BackingField: 껍데기 방어
+  <Description>k__BackingField: 잠시 몸을 보호합니다.
   <CoolTime>k__BackingField: 3
   duration: 3
 --- !u!1 &7548304431024126881
@@ -723,7 +681,6 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3204967965053121074}
-  - {fileID: 8308214687246771191}
   - {fileID: 3787551621517000108}
   - {fileID: 4033363379507429784}
   - {fileID: 985581403303251785}
@@ -773,6 +730,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b19352cd908e3104ca425333a7f777b5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GinsengSkill
+  <DisplayName>k__BackingField: 인삼 회복
+  <Description>k__BackingField: 잠시 후 체력을 회복합니다.
   <CoolTime>k__BackingField: 3
   healAmount: 30
   duration: 1

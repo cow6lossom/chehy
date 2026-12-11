@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace WSH._01.Scripts.BootsLotusBoss
 {
-    public class LotusBoss : HealthModule
+    public class LotusBoss : HealthModule, Tyu.Scripts.IDamageable
     {
         [SerializeField] private BootsLotusHealth _healthCompo;
             

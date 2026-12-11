@@ -24,14 +24,13 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Awake()
         {
-            _isLiveBachelorCount = transform.GetChild(0).childCount;
+            _isLiveBachelorCount = GetComponentsInChildren<Bachelor.Bachelor>(true).Length;
 
             _skills = GetComponentInChildren<SnailBrideSkill>();
             _movement = GetComponentInChildren<SnailBrideMovement>();
             _health = GetComponentInChildren<SnailBrideHealth>();
             _animation = GetComponent<SnailBrideAnimation>();
             
-            _skills.SetValue(_skillListSO);
             _health.GetStat(_skillListSO.MaxHealth);
         }
 
@@ -41,6 +40,7 @@ namespace WSH._01.Scripts.SnailBride
                 return;
 
             _playerTrm = playerTransform;
+            _skills.SetValue(_skillListSO);
             _skills.Initialize(playerTransform);
             _movement.Initialize(_skillListSO.Speed);
 
@@ -92,12 +92,14 @@ namespace WSH._01.Scripts.SnailBride
         void AllDieBachelor()
         {
             _secondPage = true;
+            _health.EnterSecondPhase();
             _skills.SecondPage();
         }
 
         void Dead()
         {
             _skills.Dead();
+            gameObject.SetActive(false);
         }
     }
 }

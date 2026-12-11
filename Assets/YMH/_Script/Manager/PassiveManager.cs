@@ -11,6 +11,7 @@ public class PassiveManager : MonoBehaviour
 
 
 
+    public bool HasFreeSlot => _ownedPassives.Count < MaxOwnedCount;
     public IReadOnlyList<PassiveBase> OwnedPassives => _ownedPassives;
     public IReadOnlyList<PassiveBase> EquippedPassives => _equippedPassives;
     public List<PassiveBase> GetAvailablePassives(List<PassiveBase> candidates)

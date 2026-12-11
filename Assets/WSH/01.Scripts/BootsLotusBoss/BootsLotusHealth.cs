@@ -10,7 +10,9 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         private void Awake()
         {
-            _attackCompo = transform.parent.GetComponentInChildren<BootsLotusAttack>(); 
+            _attackCompo = transform.parent.GetComponentInChildren<BootsLotusAttack>();
+            MaxHp = _attackCompo.List.MaxHealth;
+            _currentHp = MaxHp;
         }
 
         private void OnEnable()
@@ -20,9 +22,10 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         public override void GetDamage(float damage)
         {
+            if (_currentHp <= 0f) return;
             float value = _currentHp - damage;
             
-            if (value <= MaxHp / 2 && !_secondPage)
+            if (value > 0f && value <= MaxHp / 2 && !_secondPage)
             {
                 _secondPage = true;
                 transform.parent.GetComponentInChildren<BootsLotusAttack>().InitializeDataSet(true);
@@ -33,6 +36,8 @@ namespace WSH._01.Scripts.BootsLotusBoss
             }
             
             base.GetDamage(damage);
+            if (_currentHp <= 0f)
+                transform.parent.gameObject.SetActive(false);
         }
 
         public void GetDamage(float damage, bool secondPage)

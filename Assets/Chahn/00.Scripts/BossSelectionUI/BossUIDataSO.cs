@@ -8,5 +8,6 @@ public class BossUIDataSO : ScriptableObject
     [field: SerializeField, Min(0)] public int BossId { get; private set; }
     [field: SerializeField] public string BossDescription { get; private set; }
     [field: SerializeField] public Sprite BossPortrait { get; private set; }
+    [field: SerializeField] public Skill RewardSkill { get; private set; }
     [field: SerializeField] public int SceneId { get; private set; }
 }

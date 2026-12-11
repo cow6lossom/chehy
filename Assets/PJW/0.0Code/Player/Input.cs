@@ -57,8 +57,17 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
         }
     }
 
+    public void SetGameplayInput(bool available)
+    {
+        if (available)
+            contols.Player.Enable();
+        else
+            contols.Player.Disable();
+    }
+
     private void Update()
     {
+        if (Mouse.current == null || Camera.main == null) return;
         Vector2 screenMouse = Mouse.current.position.ReadValue();
         Vector2 worldMouse = Camera.main.ScreenToWorldPoint(screenMouse);
         Vector2 direction = worldMouse - (Vector2)transform.parent.position;
