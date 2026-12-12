@@ -399,10 +399,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -334.00006103515625,
-            "y": 455.3333435058594,
-            "width": 209.3333740234375,
-            "height": 280.0000305175781
+            "x": -398.66668701171875,
+            "y": 459.3332824707031,
+            "width": 209.33335876464844,
+            "height": 280.0000915527344
         }
     },
     "m_Slots": [
@@ -419,7 +419,7 @@
         "opposite"
     ],
     "m_Precision": 0,
-    "m_PreviewExpanded": true,
+    "m_PreviewExpanded": false,
     "m_DismissedVersion": 0,
     "m_PreviewMode": 0,
     "m_CustomColors": {
@@ -1500,10 +1500,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -632.2864990234375,
-            "y": 613.8175659179688,
-            "width": 0.0,
-            "height": 0.0
+            "x": -534.0000610351563,
+            "y": 359.3332824707031,
+            "width": 127.33340454101563,
+            "height": 120.00003051757813
         }
     },
     "m_Slots": [
@@ -1522,7 +1522,7 @@
         "divided by"
     ],
     "m_Precision": 0,
-    "m_PreviewExpanded": true,
+    "m_PreviewExpanded": false,
     "m_DismissedVersion": 0,
     "m_PreviewMode": 0,
     "m_CustomColors": {
@@ -1663,10 +1663,10 @@
         "m_Expanded": true,
         "m_Position": {
             "serializedVersion": "2",
-            "x": -503.33343505859375,
-            "y": 499.33331298828125,
-            "width": 209.33334350585938,
-            "height": 280.00006103515625
+            "x": -398.66668701171875,
+            "y": 363.33331298828125,
+            "width": 129.333251953125,
+            "height": 95.99996948242188
         }
     },
     "m_Slots": [
@@ -1681,7 +1681,7 @@
         "clamp"
     ],
     "m_Precision": 0,
-    "m_PreviewExpanded": true,
+    "m_PreviewExpanded": false,
     "m_DismissedVersion": 0,
     "m_PreviewMode": 0,
     "m_CustomColors": {

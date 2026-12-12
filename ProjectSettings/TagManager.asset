@@ -51,6 +51,9 @@ TagManager:
   - name: Agent
     uniqueID: 2353397211
     locked: 0
+  - name: Particle
+    uniqueID: 412294347
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []
