@@ -1,4 +1,3 @@
-using System;
 using System.Collections;
 using Tyu.Scripts;
 using Tyu.Scripts.Modules;
@@ -36,7 +35,7 @@ namespace WSH._01.Scripts.Tutorial
             _spriteRenderer = GetComponent<SpriteRenderer>();
             _movement = GetComponentInChildren<BossMoveModule>();
 
-            MaxHp = 500;
+            IsLive = true;
             _currentHp = MaxHp;
             _movement.Speed = _speed;
         }
@@ -46,7 +45,6 @@ namespace WSH._01.Scripts.Tutorial
             OnDamaged += OnColorChange;
             OnDeath += Dead;
             _movement.StartMove();
-            IsLive = true;
         }
 
         private void OnDisable()

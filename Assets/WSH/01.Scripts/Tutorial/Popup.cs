@@ -1,5 +1,3 @@
-using System;
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,7 +27,7 @@ namespace WSH._01.Scripts.Tutorial
             }
         }
 
-        public void OnPopup(string text) // text = 글자, typing = 한글자씩 나오게 할 것인가?
+        public void OnPopup(string text)
         {
             _popup.SetActive(true);
             _text.text = text;

@@ -18,5 +18,6 @@ namespace Tyu.Scripts.SO
     {
         [field: SerializeField] public AttackEnum Type { get; private set; }
         [field: SerializeField] public string dealTimeAnim { get; private set; }
+        [field:SerializeField] public bool isDefault { get; private set; }
     }
 }

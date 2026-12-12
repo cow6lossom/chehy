@@ -1,34 +1,28 @@
-using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace WSH._01.Scripts.Tutorial
 {
     public class TutorialInteraction : TutorialQuest
     {
-        [SerializeField] private Transform _pos;
-        [SerializeField] private float _range;
-
+        private InteractionAct _act;
+        
+        [SerializeField] private bool _interactionComplete; // 인터렉션하고 난 후에 활동
+                                                            // 예시) 정비를 하기 위한 UI를 뛰우고 그것의 대한 활동
+        
         public override void Awake()
         {
             base.Awake();
-            
-            _pos = transform.GetChild(0).transform;
+
+            _act = GetComponentInChildren<InteractionAct>();
         }
 
         public override void Mission()
         {
             base.Mission();
             
-            Collider2D range = Physics2D.OverlapCircle(_pos.position, _range, WhatIsPlayer);
-
-            if (range != null)
+            if (_interactionComplete)
             {
-                if (Keyboard.current.fKey.wasPressedThisFrame)
-                {
-                    
-                    CompleteQuest();
-                }
+                CompleteQuest();
             }
         }
     }

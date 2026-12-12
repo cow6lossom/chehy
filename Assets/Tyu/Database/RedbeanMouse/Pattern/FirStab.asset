@@ -23,4 +23,4 @@ MonoBehaviour:
   <CoolTime>k__BackingField: 5
   <DealTime>k__BackingField: 3
   <maxDetect>k__BackingField: 3.14
-  <minDetect>k__BackingField: 0.28
+  <minDetect>k__BackingField: 0
