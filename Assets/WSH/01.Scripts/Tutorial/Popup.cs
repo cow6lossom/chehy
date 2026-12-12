@@ -6,14 +6,12 @@ namespace WSH._01.Scripts.Tutorial
 {
     public class Popup : MonoBehaviour
     {
-        private GameObject _popup;
+        [SerializeField] private GameObject _popup;
         
-        private TextMeshProUGUI _text;
+        [SerializeField] private TextMeshProUGUI _text;
 
         private void Awake()
         {
-            _popup = transform.GetChild(0).gameObject;
-            _text =  _popup.GetComponentInChildren<TextMeshProUGUI>();
             Time.timeScale = 1;
         }
 

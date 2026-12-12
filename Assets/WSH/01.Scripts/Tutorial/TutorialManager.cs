@@ -62,10 +62,13 @@ namespace WSH._01.Scripts.Tutorial
             if (transform.childCount <= 0)
                 return;
 
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                transform.GetChild(i).gameObject.SetActive(true);
+            }
+
             _tutorial = new TutorialQuest[transform.childCount];
             _tutorial = GetComponentsInChildren<TutorialQuest>();
-
-            _tutorial[0].gameObject.SetActive(true);
         }
     }
 }
