@@ -20,7 +20,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private ShopFlowController shopFlowController;
         [SerializeField] private Stage stage;
         [SerializeField] private RedbeanMouseHairpin hairpin;
-        [SerializeField] private FlowerHairpin flowerHairpin;
+        [SerializeField] private FlowerHairpinAttack flowerHairpin;
         [SerializeField] private ItemInteractable itemPrefab;
         [SerializeField] private RedbeanCutsceneFlow cutsceneFlow;
 
@@ -77,7 +77,6 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);
             renderMd.Initialize(this, transform);
             _behaviourStateMachine.Initialize(StateEnum.Idle);
-            Debug.Log(3);
             healthMd.OnDeath += DeathEvent;
             renderMd.ChangeAnimBool(Animator.StringToHash("Initialized"),true);
             

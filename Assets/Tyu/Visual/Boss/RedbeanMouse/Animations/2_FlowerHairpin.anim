@@ -37,21 +37,7 @@ AnimationClip:
     - time: 0.5833333
       value: {fileID: -359922473, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
     - time: 0.6666667
-      value: {fileID: 1297123712, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 0.75
-      value: {fileID: 2071785493, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 0.8333333
-      value: {fileID: -361005769, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 0.9166667
-      value: {fileID: -114113040, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 1
-      value: {fileID: -2120644293, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 1.0833334
-      value: {fileID: 1366393240, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 1.1666666
-      value: {fileID: 746535795, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - time: 1.25
-      value: {fileID: 1957531957, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
+      value: {fileID: -359922473, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
@@ -83,20 +69,13 @@ AnimationClip:
     - {fileID: -1690867459, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
     - {fileID: -477980653, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
     - {fileID: -359922473, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: 1297123712, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: 2071785493, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: -361005769, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: -114113040, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: -2120644293, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: 1366393240, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: 746535795, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
-    - {fileID: 1957531957, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
+    - {fileID: -359922473, guid: 363b0df94ddd405fad2d998c64f91c40, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 1.3333334
+    m_StopTime: 0.75
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0
@@ -118,6 +97,13 @@ AnimationClip:
   m_Events:
   - time: 0.5833333
     functionName: CallBackTrigger
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.6666667
+    functionName: EndTrigger
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
