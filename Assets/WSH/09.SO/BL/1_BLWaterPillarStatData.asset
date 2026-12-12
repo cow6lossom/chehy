@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WSH._09.SO.BossStatDataSO
   <Damage>k__BackingField: 16
   <Range>k__BackingField: 15
-  <NoticeTime>k__BackingField: 3
-  <DealTime>k__BackingField: 3
+  <NoticeTime>k__BackingField: 1
+  <DealTime>k__BackingField: 2
   <EnterTime>k__BackingField: 3
   <WhatIsPlayer>k__BackingField:
     serializedVersion: 2

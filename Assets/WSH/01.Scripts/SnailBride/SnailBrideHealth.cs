@@ -13,7 +13,7 @@ namespace WSH._01.Scripts.SnailBride
         public override void GetDamage(float damage)
         {
             if (_protecting)
-                damage *= 0.7f;
+                damage *= 0.3f;
             
             if (damage <= 0f || _currentHp <= 0f)
                 return;

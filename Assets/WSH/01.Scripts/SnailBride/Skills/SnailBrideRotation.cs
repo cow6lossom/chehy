@@ -20,6 +20,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         public float recoveryTime;
         [SerializeField] private float _rollSpeed;
         [SerializeField] private float _attackTime;
+        [SerializeField, Min(0f)] private float spinDuration = 4f;
+        public float SpinDuration => spinDuration;
 
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _canAttack;
@@ -67,7 +69,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             _health.ProtectChange();
             _canAttack = true;
             _attacking = true;
-            yield return new WaitForSeconds(recoveryTime);
+            yield return new WaitForSeconds(spinDuration);
             _health.ProtectChange();
             _attacking = false;
             _canAttack = false;

@@ -55,7 +55,7 @@ public class PlayerAnimation : MonoBehaviour
     //1타,2타 공격에 대한 애니매이션 설정 메서드
     public void PlayAttack(Vector2 direction,int count)
     {
-        if (count == 1)
+        if (count is 1 or 3)
         {
             firstAttackDirection = direction;
             firstAttackImpactPending = true;
@@ -66,7 +66,7 @@ public class PlayerAnimation : MonoBehaviour
         _animator.SetFloat("ActionX", direction.x);
         _animator.SetFloat("ActionY", direction.y);
 
-        if (count == 1)
+        if (count is 1 or 3)
             _animator.SetTrigger("Attack1");
 
         else if (count == 2)

@@ -780,7 +780,7 @@ MonoBehaviour:
   blBossStat: {fileID: 0}
   _damage: 0
   _noticeTime: 0
-  _coolPassiveTime: 20
+  _coolPassiveTime: 8
   _lastPassiveTime: 0
   _range: 0
   _passiving: 0

@@ -128,7 +128,7 @@ public class Player : HealthModule, IDamageable
     private void HandleAttack()
     //일반 공격 가능 여부 확인하고 공격하는 메서드
     {
-        if (!ActionState.CanAttack) return;
+        if (!ActionState.CanAttack || !AttackCompo.CanStartAttack) return;
 
         Vector2 direction = GetAttackDirection();
         if (direction.sqrMagnitude > 0.001f)

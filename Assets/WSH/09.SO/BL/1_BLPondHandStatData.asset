@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b255a9651ded1c43af95f3e2d84573a, type: 3}
   m_Name: 1_BLPondHandStatData
   m_EditorClassIdentifier: Assembly-CSharp::WSH._09.SO.BossStatDataSO
-  <Damage>k__BackingField: 12
-  <Range>k__BackingField: 2
-  <NoticeTime>k__BackingField: 3
+  <Damage>k__BackingField: 100
+  <Range>k__BackingField: 1.5
+  <NoticeTime>k__BackingField: 1.5
   <DealTime>k__BackingField: 0
   <EnterTime>k__BackingField: 3
   <WhatIsPlayer>k__BackingField:

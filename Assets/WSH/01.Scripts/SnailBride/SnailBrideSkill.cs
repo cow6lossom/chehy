@@ -155,7 +155,7 @@ namespace WSH._01.Scripts.SnailBride
             rotationInProgress = true;
             _attacking = true;
             _threeCurrentAttackTime = _threeAttackCoolTime;
-            yield return new WaitForSeconds(_rotation.readyTime + _rotation.recoveryTime);
+            yield return new WaitForSeconds(_rotation.readyTime + _rotation.SpinDuration + _rotation.recoveryTime);
             rotationInProgress = false;
             _animation.FiveSkill();
             _attacking = false;

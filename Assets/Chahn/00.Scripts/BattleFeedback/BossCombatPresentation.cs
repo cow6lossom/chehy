@@ -269,7 +269,9 @@ namespace Chahn._00.Scripts.BattleFeedback
         private LotusBoss lotusShadowSource;
         private readonly List<(SpriteRenderer Source, SpriteRenderer Shadow)> lotusShadows = new();
         [SerializeField] private Bachelor[] bachelors = System.Array.Empty<Bachelor>();
-        private readonly Dictionary<BachelorHealth, System.Action> bachelorDamageHandlers = new();
+        private readonly Dictionary<BachelorHealth, (System.Action Damage, System.Action Death)> bachelorDamageHandlers = new();
+        private Bounds defeatedBachelorBounds;
+        private float bachelorDefeatFocusUntil;
         private readonly Dictionary<Bachelor, Renderer> bachelorFramingRenderers = new();
         private BachelorNormalAttack[] bachelorNormalAttacks = System.Array.Empty<BachelorNormalAttack>();
         private BachelorWithLive[] bachelorCharges = System.Array.Empty<BachelorWithLive>();
@@ -417,8 +419,10 @@ namespace Chahn._00.Scripts.BattleFeedback
                     {
                         SpriteRenderer renderer = bachelor.GetComponentInChildren<SpriteRenderer>(true);
                         System.Action onDamaged = () => HandleBachelorDamaged(renderer);
+                        System.Action onDeath = () => FocusDefeatedBachelor(bachelor, renderer);
                         health.OnDamaged += onDamaged;
-                        bachelorDamageHandlers.Add(health, onDamaged);
+                        health.OnDeath += onDeath;
+                        bachelorDamageHandlers.Add(health, (onDamaged, onDeath));
                     }
                 }
                 foreach (BachelorWithLive charge in bachelorCharges)
@@ -653,6 +657,19 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (!TryCalculateCombatFraming(unscaledDelta, true,
                     out Vector3 desiredPosition, out float desiredZoom, out Bounds targetBounds))
                 return;
+
+            if (Time.unscaledTime < bachelorDefeatFocusUntil)
+            {
+                Bounds framing = defeatedBachelorBounds;
+                GetFramingBounds(player.transform, playerFramingRenderer, player.transform.position,
+                    out Vector2 minimum, out Vector2 maximum);
+                framing.Encapsulate((Vector3)minimum);
+                framing.Encapsulate((Vector3)maximum);
+                float fit = Mathf.Max(framing.extents.y, framing.extents.x / combatCamera.aspect);
+                desiredPosition = new Vector3(framing.center.x, framing.center.y, cameraZ);
+                desiredZoom = Mathf.Max(fit + 0.4f, combatCamera.orthographicSize * 0.88f,
+                    desiredZoom * 0.88f);
+            }
 
             float positionBlend = 1f - Mathf.Exp(-followSharpness * unscaledDelta);
             float currentZoom = combatCamera.orthographicSize;
@@ -1439,6 +1456,21 @@ namespace Chahn._00.Scripts.BattleFeedback
             battleIntroRoutine = null;
         }
 
+        private void FocusDefeatedBachelor(Bachelor bachelor, Renderer renderer)
+        {
+            if (cameraMode != CameraMode.Combat || externalCameraControl)
+                return;
+
+            GetFramingBounds(bachelor.transform, renderer, bachelor.transform.position,
+                out Vector2 minimum, out Vector2 maximum);
+            Bounds framing = new();
+            framing.SetMinMax(minimum, maximum);
+            if (Time.unscaledTime < bachelorDefeatFocusUntil)
+                framing.Encapsulate(defeatedBachelorBounds);
+            defeatedBachelorBounds = framing;
+            bachelorDefeatFocusUntil = Time.unscaledTime + 0.32f;
+        }
+
         public IEnumerator FocusDefeatedBoss()
         {
             CancelSnailBrideFocus();
@@ -1447,11 +1479,20 @@ namespace Chahn._00.Scripts.BattleFeedback
             SetAttackWarning(dualBossWarningMarker, null);
             SetAttackWarning(pondHandWarningMarker, null);
 
-            Transform target = GetCameraBossTarget();
-            if (target == null)
-                yield break;
+            if (TryGetDefeatedBossFraming(null, out Vector3 center, out float fit))
+                yield return MoveCameraUnscaled(center, Mathf.Max(bossFocusZoom, fit), 0.4f);
+        }
 
-            GetFramingBounds(target, bossRevealRenderer, target.position, out Vector2 minimum, out Vector2 maximum);
+        private bool TryGetDefeatedBossFraming(SpriteRenderer overrideSprite, out Vector3 position, out float fit)
+        {
+            position = transform.position;
+            fit = combatCamera.orthographicSize;
+            Transform target = overrideSprite != null ? overrideSprite.transform : GetCameraBossTarget();
+            if (target == null)
+                return false;
+
+            Renderer renderer = overrideSprite != null ? overrideSprite : bossRevealRenderer;
+            GetFramingBounds(target, renderer, target.position, out Vector2 minimum, out Vector2 maximum);
             if (!string.IsNullOrWhiteSpace(pairedBossDeathState) &&
                 secondaryIntroAnimator != null && IsValidCameraTarget(secondaryIntroAnimator.transform))
             {
@@ -1463,9 +1504,9 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
             Vector2 center = (minimum + maximum) * 0.5f;
             Vector2 extent = (maximum - minimum) * 0.5f;
-            float fit = Mathf.Max(extent.y, extent.x / Mathf.Max(0.01f, combatCamera.aspect)) + bossFocusPadding;
-            yield return MoveCameraUnscaled(new Vector3(center.x, center.y, cameraZ),
-                Mathf.Max(bossFocusZoom, fit), 0.4f);
+            fit = Mathf.Max(extent.y, extent.x / Mathf.Max(0.01f, combatCamera.aspect)) + bossFocusPadding;
+            position = new Vector3(center.x, center.y, cameraZ);
+            return true;
         }
 
         public Coroutine StartDefeatFreeze(SpriteRenderer overrideSprite = null)
@@ -1499,6 +1540,11 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             BattleHUDController hud = FindAnyObjectByType<BattleHUDController>();
             float initialFill = hud != null ? hud.BeginBossDefeatDrain() : 0f;
+            Vector3 startingPosition = transform.position;
+            float startingZoom = combatCamera.orthographicSize;
+            bool frameBoss = TryGetDefeatedBossFraming(overrideSprite, out Vector3 focusPosition, out float fit)
+                && !externalCameraControl;
+            float focusZoom = Mathf.Max(startingZoom * 0.85f, fit);
             double start = Time.realtimeSinceStartupAsDouble;
             float progress = 0f;
             while (progress < 1f)
@@ -1506,6 +1552,12 @@ namespace Chahn._00.Scripts.BattleFeedback
                 yield return null;
                 progress = Mathf.Clamp01((float)((Time.realtimeSinceStartupAsDouble - start) / duration));
                 defeatFlashBlack = Mathf.Repeat(progress * 3f, 1f) < 0.5f;
+                if (frameBoss && !externalCameraControl)
+                {
+                    float focusProgress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(progress / 0.28f));
+                    transform.position = Vector3.Lerp(startingPosition, focusPosition, focusProgress);
+                    combatCamera.orthographicSize = Mathf.Lerp(startingZoom, focusZoom, focusProgress);
+                }
                 if (hud != null)
                     hud.SetBossDefeatFill(Mathf.Lerp(initialFill, 0f, progress));
             }
@@ -2457,7 +2509,10 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             foreach (var entry in bachelorDamageHandlers)
                 if (entry.Key != null)
-                    entry.Key.OnDamaged -= entry.Value;
+                {
+                    entry.Key.OnDamaged -= entry.Value.Damage;
+                    entry.Key.OnDeath -= entry.Value.Death;
+                }
             bachelorDamageHandlers.Clear();
 
 

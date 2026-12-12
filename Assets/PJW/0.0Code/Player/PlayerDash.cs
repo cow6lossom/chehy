@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerDash : MonoBehaviour
 {
     [SerializeField] private float dashDelay = 0.5f;
+    [SerializeField, Min(0f)] private float rechargeDelay = 2f;
     private PlayerMovment moveCompo;
 
     private Coroutine dashRoutine;
@@ -12,11 +13,12 @@ public class PlayerDash : MonoBehaviour
     private float previousSpeed;
 
     private int count;
+    private float rechargeAt;
 
     private PlayerAnimation animationCompo;
 
     public bool IsDashing => dashRoutine != null;
-    public bool HasAvailableDash => count < 2;
+    public bool HasAvailableDash => count < 2 || Time.time >= rechargeAt;
 
     public void Init(PlayerMovment moveCompo,PlayerAnimation animationn)
     {
@@ -28,6 +30,9 @@ public class PlayerDash : MonoBehaviour
     {
         if (!HasAvailableDash) return;
 
+        if (Time.time >= rechargeAt)
+            count = 0;
+
         if (dashRoutine == null)
             previousSpeed = moveCompo.Speed;
         else
@@ -36,6 +41,7 @@ public class PlayerDash : MonoBehaviour
         animationCompo.Play(direction);
 
         count++;
+        rechargeAt = Time.time + rechargeDelay;
 
         dashRoutine = StartCoroutine(DashUse());
     }
@@ -47,19 +53,19 @@ public class PlayerDash : MonoBehaviour
         yield return new WaitForSeconds(dashDelay);
 
         moveCompo.Speed = previousSpeed;
-        count = 0;
         dashRoutine = null;
     }
 
     public void CancelDash()
     {
-        if (dashRoutine == null) return;
+        if (dashRoutine != null)
+        {
+            StopCoroutine(dashRoutine);
+            moveCompo.Speed = previousSpeed;
+            dashRoutine = null;
+        }
 
-        StopCoroutine(dashRoutine);
-
-        moveCompo.Speed = previousSpeed;
-
-        dashRoutine = null;
         count = 0;
+        rechargeAt = 0f;
     }
 }
