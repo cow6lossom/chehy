@@ -5889,14 +5889,15 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4faa5660bd0bbe147ba2fb385e4327e9, type: 2}
   - {fileID: 11400000, guid: 81698d1892962114fb84dd254e660b1a, type: 2}
   - {fileID: 11400000, guid: f1bdf00d77b21f04ea26139aba029e85, type: 2}
+  - {fileID: 11400000, guid: 78b1fe5be54dfd9408daa16478e3bf9f, type: 2}
   attackMoves:
   - {fileID: 11400000, guid: 9bd9ec710f676cd41af06599130dd388, type: 2}
   - {fileID: 11400000, guid: c76100602bde1f74ab04da3f78f69a8f, type: 2}
   lotusMaker: {fileID: 2125967697}
   shopFlowController: {fileID: 1622692445}
   stage: {fileID: 1622692444}
-  hairpin: {fileID: 533926161}
-  flowerHairpin: {fileID: 0}
+  hairpin: {fileID: 910200000000000003}
+  flowerHairpin: {fileID: 910200000000000013}
   itemPrefab: {fileID: 8623276729012007584, guid: 14c0df8b71813924c96d73f6613c9ef8, type: 3}
   cutsceneFlow: {fileID: 1296899793}
 --- !u!4 &1296899791
@@ -5920,6 +5921,8 @@ Transform:
   - {fileID: 2125967698}
   - {fileID: 533926166}
   - {fileID: 25178979}
+  - {fileID: 910200000000000002}
+  - {fileID: 910200000000000012}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!70 &1296899792
@@ -22210,6 +22213,120 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 4c5acb5a1b4207e4384360d1305ea901, type: 3}
+--- !u!1001 &910200000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1296899791}
+    m_Modifications:
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+--- !u!4 &910200000000000002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8029269664932301294, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+  m_PrefabInstance: {fileID: 910200000000000001}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &910200000000000003 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 150950528430916503, guid: f2ccb751369788046a25731a0ee54868, type: 3}
+  m_PrefabInstance: {fileID: 910200000000000001}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6709f1701ba143a094654b8f375e04d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Boss.RedbeanMouse.RedbeanMouseHairpin
+--- !u!1001 &910200000000000011
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1296899791}
+    m_Modifications:
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.20999998
+      objectReference: {fileID: 0}
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.9659258
+      objectReference: {fileID: 0}
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.2588191
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+--- !u!4 &910200000000000012 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3871068178691212731, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+  m_PrefabInstance: {fileID: 910200000000000011}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &910200000000000013 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2923333088808227776, guid: 37f3c5e4871b76c4298f4b1a74808508, type: 3}
+  m_PrefabInstance: {fileID: 910200000000000011}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d0f6c1cb18a5654e9e7d8147420e7dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FlowerHairpinAttack
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
