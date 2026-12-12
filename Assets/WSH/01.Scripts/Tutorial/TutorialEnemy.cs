@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace WSH._01.Scripts.Tutorial
@@ -7,6 +8,16 @@ namespace WSH._01.Scripts.Tutorial
         [SerializeField] private Transform _dummyParent;
         
         [SerializeField] private DummyEnemy[] _dummys;
+
+        private void OnEnable()
+        {
+            _dummyParent.gameObject.SetActive(true);
+        }
+
+        private void OnDisable()
+        {
+            _dummyParent.gameObject.SetActive(false);
+        }
 
         public override void Mission()
         {

@@ -36,7 +36,6 @@ namespace WSH._01.Scripts.Tutorial
             _movement = GetComponentInChildren<BossMoveModule>();
 
             IsLive = true;
-            MaxHp = 500;
             _currentHp = MaxHp;
             _movement.Speed = _speed;
         }
