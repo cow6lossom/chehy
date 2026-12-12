@@ -2081,6 +2081,7 @@ GameObject:
   - component: {fileID: 8065486770945753876}
   - component: {fileID: 5125126046650930368}
   - component: {fileID: 2496027694974648725}
+  - component: {fileID: 4706776215760289395}
   m_Layer: 0
   m_Name: Lectern
   m_TagString: Untagged
@@ -2182,10 +2183,32 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 512
   text: {fileID: 3776922784582914207}
-  animator: {fileID: 0}
+  animator: {fileID: 4706776215760289395}
   uiparent: {fileID: 9189914242811830508}
   stage: {fileID: 0}
   bossProgress: {fileID: 11400000, guid: 4ea535f2e62a3e94580ca8f6ec145082, type: 2}
+--- !u!95 &4706776215760289395
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6249440832610246061}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 9aa0bc4f6d6e02f449881d41fdf6214f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &6289781412141722797
 GameObject:
   m_ObjectHideFlags: 0

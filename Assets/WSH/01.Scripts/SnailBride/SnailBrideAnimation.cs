@@ -66,6 +66,14 @@ namespace WSH._01.Scripts.SnailBride
             _aniCompo.SetBool(_fiveSkillHash, true);
         }
 
+        public void EnterSecondPhaseIdle()
+        {
+            SetSecondPhase(true);
+            Idle();
+            _aniCompo.Play("Base Layer.P2_Idle", 0, 0f);
+            _aniCompo.Update(0f);
+        }
+
         public void SetSecondPhase(bool isSecondPhase)
         {
             _aniCompo.SetBool(_secondPhaseHash, isSecondPhase);

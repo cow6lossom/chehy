@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 9161062701890182983}
   - component: {fileID: 9095596831274042838}
   - component: {fileID: 5658058158331535322}
+  - component: {fileID: 4846786161280738477}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -104,6 +105,28 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!95 &4846786161280738477
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 268747513444644339}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 0}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1079213244091441297
 GameObject:
   m_ObjectHideFlags: 0
@@ -539,6 +562,7 @@ GameObject:
   - component: {fileID: 6023482287651861056}
   - component: {fileID: 1022830166974492636}
   - component: {fileID: 5674870336506319275}
+  - component: {fileID: 9126114835396442331}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -563,7 +587,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 336, y: 389}
-  m_SizeDelta: {x: 200, y: 50}
+  m_SizeDelta: {x: 440, y: 110}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1022830166974492636
 CanvasRenderer:
@@ -593,7 +617,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB0B4\uAC00 \uCF69\uC950\uC796\uC544.. \uB0B4\uAC00 \uC2E0\uBD80\uB77C\uACE0 \uD588\uC796\uC544!!!"
+  m_text: "\uB0B4\uAC00 \uCF69\uC950\uC796\uC544..\n<size=145%>\uB0B4\uAC00 \uC2E0\uBD80\uB77C\uACE0 \uD588\uC796\uC544!!!</size>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
   m_sharedMaterial: {fileID: -6073231411989132750, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
@@ -726,6 +750,10 @@ PlayableDirector:
     value: {fileID: 6015666416442065621}
   - key: {fileID: 71737288444955907, guid: 67066148cd1d1034a8720d3200b2c4e8, type: 2}
     value: {fileID: 268747513444644339}
+  - key: {fileID: 1542171990187416549, guid: 67066148cd1d1034a8720d3200b2c4e8, type: 2}
+    value: {fileID: 268747513444644339}
+  - key: {fileID: 4740880686054345412, guid: 67066148cd1d1034a8720d3200b2c4e8, type: 2}
+    value: {fileID: 4846786161280738477}
   m_ExposedReferences:
     m_References: []
 --- !u!114 &6015666416442065621
@@ -850,7 +878,7 @@ MonoBehaviour:
     CustomLookAtTarget: 0
   Lens:
     FieldOfView: 60
-    OrthographicSize: 2.993223
+    OrthographicSize: 2
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
@@ -966,7 +994,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8874161976222125387}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -989,3 +1017,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &9126114835396442331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6073393831005323830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3863ffaac73f4fe48d48040a8b3aed66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneDialogueTypewriter
+  director: {fileID: 2082889089961283651}
+  dialogueStartTime: 3.0166667
+  charactersPerSecond: 13
+  tremble: 0.65

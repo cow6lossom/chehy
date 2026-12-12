@@ -17,6 +17,8 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     private readonly HashSet<UnityEngine.Object> openPanels = new();
     private UnityEngine.Object inventoryPanel;
 
+    public bool IsPanelInputBlocked => openPanels.Count > 0;
+
     public void SetPanelOpen(UnityEngine.Object panel, bool isOpen, bool allowInventoryToggle = false)
     {
         bool changed = isOpen ? openPanels.Add(panel) : openPanels.Remove(panel);

@@ -13,6 +13,8 @@ namespace Chahn._00.Scripts.Shop
         [SerializeField] private ShopInteractable shopInteractable;
         [SerializeField] private ShopUI shopUI;
         [SerializeField] private ShopController shopController;
+        [SerializeField] private BossRewardFlowController bossRewards;
+        [SerializeField, Min(0f)] private float rewardDelayAfterLanding = 2f;
         
 
         [Header("Player Interaction")]
@@ -21,6 +23,7 @@ namespace Chahn._00.Scripts.Shop
 
         [SerializeField] private Stage stage;
         private Coroutine shopReveal;
+        private Transform playerTarget;
         private Vector3 shopLandingPosition;
 
         public void Initialize(
@@ -33,6 +36,8 @@ namespace Chahn._00.Scripts.Shop
                 return;
             }
 
+            playerInput = player.InputCompo;
+            playerTarget = player.transform;
             shopController?.Initialize(player, currencyWallet, passiveManager);
             shopUI?.Initialize(currencyWallet, passiveManager);
         }
@@ -50,6 +55,7 @@ namespace Chahn._00.Scripts.Shop
         {
             stage.GameWinHandler -= HandleBossDefeated;
             stage.OnNextStage -= HandleNextRoomEntered;
+            ReleaseRevealInput();
         }
         
         
@@ -67,6 +73,15 @@ namespace Chahn._00.Scripts.Shop
 
         private IEnumerator RevealShop()
         {
+            if (playerInput != null)
+                playerInput.SetPanelOpen(this, true);
+            BattlefieldOutsideDarkness arena = FindAnyObjectByType<BattlefieldOutsideDarkness>();
+            if (arena != null && arena.TryGetArenaCenter(out Vector3 center))
+            {
+                center.z = shopLandingPosition.z;
+                shopLandingPosition = center;
+            }
+
             Camera camera = Camera.main;
             BattleHUDController hud = FindAnyObjectByType<BattleHUDController>();
             BossCombatPresentation presentation = camera != null
@@ -90,24 +105,53 @@ namespace Chahn._00.Scripts.Shop
             shopTransform.position = startPosition;
             shopController?.BeginShopVisit();
             shopWorldObject.SetActive(true);
+            Vector3 cameraOffset = camera != null ? camera.transform.position - startPosition : Vector3.zero;
             const float fallDuration = 0.55f;
             for (float elapsed = 0f; elapsed < fallDuration; elapsed += Time.unscaledDeltaTime)
             {
                 float progress = elapsed / fallDuration;
                 shopTransform.position = Vector3.Lerp(startPosition, shopLandingPosition, progress * progress);
+                presentation?.FollowFallingShop(shopTransform.position, cameraOffset, progress * progress);
                 yield return null;
             }
 
             shopTransform.position = shopLandingPosition;
+            presentation?.FollowFallingShop(shopLandingPosition, cameraOffset, 1f);
+            yield return null;
+
+            float rewardStartTime = Time.unscaledTime + rewardDelayAfterLanding;
+            if (presentation != null)
+                yield return presentation.ReturnCameraToPlayer(playerTarget);
+
+            float remainingDelay = rewardStartTime - Time.unscaledTime;
+            if (remainingDelay > 0f)
+                yield return new WaitForSecondsRealtime(remainingDelay);
+
             shopInteractable.SetAvailable(true);
-            presentation?.FinishShopReveal();
             shopReveal = null;
+            try
+            {
+                if (bossRewards != null)
+                    bossRewards.BeginReward();
+                else
+                    Debug.LogError("Boss reward controller is missing.", this);
+            }
+            finally
+            {
+                ReleaseRevealInput();
+            }
         }
         
         // 다음 방 이동 코드 또는 ShopRoomExitTrigger에서 호출
         public void HandleNextRoomEntered()
         {
             HideShop(true);
+        }
+
+        private void ReleaseRevealInput()
+        {
+            if (playerInput != null)
+                playerInput.SetPanelOpen(this, false);
         }
 
         private void HideShop(bool endVisit)
@@ -117,7 +161,8 @@ namespace Chahn._00.Scripts.Shop
                 StopCoroutine(shopReveal);
                 shopReveal = null;
             }
-            shopUI?.ResetShop();
+            ReleaseRevealInput();
+            shopUI?.Close();
 
             if (shopInteractable != null)
                 shopInteractable.SetAvailable(false);

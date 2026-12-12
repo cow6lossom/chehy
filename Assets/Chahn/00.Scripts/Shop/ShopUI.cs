@@ -36,7 +36,6 @@ namespace Chahn._00.Scripts.Shop
         private Sprite idleShopkeeperSprite;
         private CanvasGroup shopFade;
         private Input lockedInput;
-        private bool shopkeeperUnfolded;
         
         private bool IsOpen => shopPanel.activeSelf;
 
@@ -133,6 +132,7 @@ namespace Chahn._00.Scripts.Shop
         {
             CancelOpening();
             shopPanel.SetActive(false);
+            RestoreShopkeeperSprite();
             if (lockedInput != null)
                 lockedInput.SetPanelOpen(this, false);
             lockedInput = null;
@@ -162,7 +162,7 @@ namespace Chahn._00.Scripts.Shop
 
         private IEnumerator OpenAfterInteraction()
         {
-            if (!shopkeeperUnfolded && shopkeeperInteractionClip != null && shopkeeperRenderer != null)
+            if (shopkeeperInteractionClip != null && shopkeeperRenderer != null)
             {
                 for (float elapsed = 0f; elapsed < shopkeeperInteractionClip.length; elapsed += Time.unscaledDeltaTime)
                 {
@@ -171,7 +171,6 @@ namespace Chahn._00.Scripts.Shop
                 }
 
                 shopkeeperInteractionClip.SampleAnimation(shopInteractable.gameObject, shopkeeperInteractionClip.length);
-                shopkeeperUnfolded = true;
             }
 
             if (shopCanvas != null)
@@ -218,13 +217,6 @@ namespace Chahn._00.Scripts.Shop
             shopFade.alpha = targetAlpha;
         }
 
-        public void ResetShop()
-        {
-            Close();
-            shopkeeperUnfolded = false;
-            RestoreShopkeeperSprite();
-        }
-
         private void RestoreShopkeeperSprite()
         {
             if (shopkeeperRenderer != null)
@@ -247,8 +239,6 @@ namespace Chahn._00.Scripts.Shop
             {
                 StopCoroutine(shopOpening);
                 shopOpening = null;
-                if (!shopkeeperUnfolded)
-                    RestoreShopkeeperSprite();
             }
             ClearShopFade();
         }

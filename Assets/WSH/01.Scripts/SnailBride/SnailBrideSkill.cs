@@ -184,10 +184,18 @@ namespace WSH._01.Scripts.SnailBride
             _roll.Dead();
         }
 
-        public void SecondPage()
+        public void SecondPage(bool skipTransform = false)
         {
             if (_secondPage)
                 return;
+
+            if (skipTransform)
+            {
+                _secondPage = true;
+                _attacking = false;
+                _animation.EnterSecondPhaseIdle();
+                return;
+            }
 
             StartCoroutine(SecondPageTransition());
         }

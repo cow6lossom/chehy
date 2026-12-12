@@ -327,6 +327,10 @@ MonoBehaviour:
   quitButton: {fileID: 1156741896}
   bossProgress: {fileID: 11400000, guid: 4ea535f2e62a3e94580ca8f6ec145082, type: 2}
   tutorialSceneName: TutorialScene(1)
+  openingSlides:
+  - {fileID: -6352952761486075432, guid: 98f8b024a50e0db42a7dc202d6f41e55, type: 3}
+  - {fileID: 1712541092, guid: 98f8b024a50e0db42a7dc202d6f41e55, type: 3}
+  - {fileID: -644919927, guid: 98f8b024a50e0db42a7dc202d6f41e55, type: 3}
 --- !u!114 &379867828
 MonoBehaviour:
   m_ObjectHideFlags: 0

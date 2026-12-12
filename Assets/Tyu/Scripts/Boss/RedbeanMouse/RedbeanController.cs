@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Security;
+using Chahn._00.Scripts.BattleFeedback;
 using Chahn._00.Scripts.Shop;
 using Key._00.Scripts.Skill;
 using Tyu.Scripts.Boss.FSM;
@@ -94,6 +96,14 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 return;
 
             isDead = true;
+            StartCoroutine(PlayDeathFlow());
+        }
+
+        private IEnumerator PlayDeathFlow()
+        {
+            if (Camera.main != null && Camera.main.TryGetComponent(out BossCombatPresentation presentation))
+                yield return presentation.StartDefeatFreeze(renderMd.GetComponentInChildren<SpriteRenderer>());
+
             BeginCutscene();
 
             if (cutsceneFlow == null ||

@@ -6,57 +6,45 @@ using Random = UnityEngine.Random;
 public class BossRewardFlowController : MonoBehaviour
 {
 
-    [SerializeField] private Stage stage;
+    [SerializeField] private RewardUI rewardUI;
     [SerializeField] private ShopConfig shopConfig;
 
     [SerializeField, Min(1)]
     private int passiveCandidateCount = 3;
 
-    public event Action<IReadOnlyList<PassiveBase>> OnPassiveRewardingStarted;
-
     private readonly List<PassiveBase> passiveCandidates = new();
     
+    private bool rewardsStarted;
     private bool isRewarding;
     private bool isPassiveSelected;
     private bool isPouchSelected;
  
 
-    private void OnEnable()
+    public void BeginReward()
     {
-        if (stage != null)
-            stage.GameWinHandler += BeginReward;
-    }
+        if (rewardsStarted)
+            return;
 
-    private void OnDisable()
-    {
-        if (stage != null)
-            stage.GameWinHandler -= BeginReward;
-    }
-    
-    private void BeginReward()
-    {
-        // 고정 보상은 패시브 후보 생성 가능 여부와 관계없이 먼저 지급한다.
-        if (GameSession.Instance == null ||
-            GameSession.Instance.CurrencyWallet == null)
+        if (GameSession.Instance == null || GameSession.Instance.CurrencyWallet == null)
         {
-            Debug.LogError("GameSession 또는 CurrencyWallet이 없습니다.", this);
+            Debug.LogError("Boss rewards require a currency wallet.", this);
             return;
         }
 
+        rewardsStarted = true;
         GameSession.Instance.CurrencyWallet.Add(250);
 
-        if (!GeneratePassiveCandidates())
+        if (rewardUI == null)
         {
-            Debug.LogError("패시브 보상 후보를 생성하지 못했습니다.", this);
+            Debug.LogError("Boss reward UI is missing.", this);
             return;
         }
-        
-        //2.ui관련 스크립트에다가 패시브 선택 ui 띄우라고 요청
-        OnPassiveRewardingStarted?.Invoke(passiveCandidates);
-        
+
+        bool hasPassiveCandidates = GeneratePassiveCandidates();
         isRewarding = true;
         isPouchSelected = false;
         isPassiveSelected = false;
+        rewardUI.Open(hasPassiveCandidates ? passiveCandidates : Array.Empty<PassiveBase>());
     }
 
     private bool GeneratePassiveCandidates()
@@ -161,8 +149,6 @@ public class BossRewardFlowController : MonoBehaviour
         return true;
     }
     
-    //흐름: 보스죽음-> stage.Execute 실행 -> stage.GameWinHandler실행 -> BeginReward실행 ->
-    //엽전 지급 -> OnPassiveRewardingStarted실행됨 그럼 구독하고 있는 PassiveSelectionUI가 켜짐 -> Passive선택 ->
     //PassiveSelected 실행됨 -> 선택되고 true면 RewardUI스크립트에서 ui 표시하고 등등함 -> 그럼 이제 PouchSelection UI가 켜짐 ->
     //복주머니 선택함 -> PouchSelected 호출됨 -> if (true) 면 ui관련된거 표시되거나 하고 꺼짐(RewardUI스크립트에서)
    

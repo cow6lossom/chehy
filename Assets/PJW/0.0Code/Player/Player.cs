@@ -61,7 +61,7 @@ public class Player : HealthModule, IDamageable
 
         MoveCompo = GetComponentInChildren<PlayerMovment>(true);
 
-        MoveCompo.InitActionState(ActionState);
+        MoveCompo.InitActionState(ActionState, InputCompo);
 
         AttackCompo = GetComponentInChildren<PlayerAttack>(true);
 
@@ -180,6 +180,9 @@ public class Player : HealthModule, IDamageable
 
     private void Update()
     {
+        if (InputCompo.IsPanelInputBlocked)
+            dashBufferExpiresAt = float.NegativeInfinity;
+
         if (dashBufferExpiresAt >= Time.time && ActionState.CanDash && DashCompo.HasAvailableDash && _currentHp > 0f)
         {
             dashBufferExpiresAt = float.NegativeInfinity;
@@ -233,7 +236,6 @@ public class Player : HealthModule, IDamageable
 
             AnimationCompo.PlayDeath();
 
-            PlayerDeadCountManger.instance.Count();
             
             // 씬을 유지하는 플레이어이므로 여기서 오브젝트를 파괴하지 않는다.
             // 게임 오버 흐름에서 입력/화면 전환을 담당한다.

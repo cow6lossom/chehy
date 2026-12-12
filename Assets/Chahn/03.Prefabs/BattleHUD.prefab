@@ -352,6 +352,7 @@ RectTransform:
   - {fileID: 7458217983830394160}
   - {fileID: 5864460456198725181}
   - {fileID: 8722208394073457246}
+  - {fileID: 910000000000000002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -455,7 +456,7 @@ MonoBehaviour:
   defaultSkillIcon: {fileID: -162104985464464151, guid: 25c6c66f2ad106b4f840afa1f8b3a28b, type: 3}
   ginsengSkillIcon: {fileID: 7869069373430822018, guid: 36650ac97832c0f41a0b62efff6e85d5, type: 3}
   sweepSkillIcon: {fileID: -4462485533211234549, guid: 88ae3b1cce886124791bdaaffe8b0823, type: 3}
-  redbeanSkillIcon: {fileID: -4956705054372615485, guid: cb3db76134579c6479f53de0d157d843, type: 3}
+  redbeanSkillIcon: {fileID: -4462485533211234549, guid: 88ae3b1cce886124791bdaaffe8b0823, type: 3}
   janghwaHongryeonSkillIcon: {fileID: 879415875751462576, guid: 37a862f31841f7c4fbebd7dd629164a4, type: 3}
   snailBrideSkillIcon: {fileID: 7019262121468922156, guid: 438f57944e5c3f940be6cb1688ad3560, type: 3}
   heldItemIcon: {fileID: 910000000000000004}
@@ -574,7 +575,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7082744168152751629}
-  - {fileID: 910000000000000002}
   m_Father: {fileID: 954943264618229772}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -663,11 +663,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 5864460456198725181}
+  m_Father: {fileID: 954943264618229772}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 0, y: 50}
+  m_AnchoredPosition: {x: 85, y: 180}
   m_SizeDelta: {x: 72, y: 72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &910000000000000003

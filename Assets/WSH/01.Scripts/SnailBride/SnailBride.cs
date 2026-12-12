@@ -95,14 +95,14 @@ namespace WSH._01.Scripts.SnailBride
         private void BeginPhaseTwoTransition()
         {
             _secondPage = true;
-            if (PlayPhaseTwoCutscene?.Invoke(CompletePhaseTwoTransition) != true)
-                CompletePhaseTwoTransition();
+            if (PlayPhaseTwoCutscene?.Invoke(() => CompletePhaseTwoTransition(skipTransform: true)) != true)
+                CompletePhaseTwoTransition(skipTransform: false);
         }
 
-        private void CompletePhaseTwoTransition()
+        private void CompletePhaseTwoTransition(bool skipTransform)
         {
             _health.BeginSecondPhase();
-            _skills.SecondPage();
+            _skills.SecondPage(skipTransform);
         }
 
         void Dead()

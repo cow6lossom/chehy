@@ -7,6 +7,7 @@ public class PlayerMovment : MovementModule
 //만들어진 MovementModule상속받아 MovementModule의 기능들을 상속받아 사용
 {
     private PlayerActionState actionState;
+    private Input playerInput;
     //플레이어가 움직일수있는 여부에 대한 설정 받아오기위한 객체
 
     private Vector2 normalDirection;
@@ -25,9 +26,10 @@ public class PlayerMovment : MovementModule
     //스킬 사용 직전의 이동 속도 저장
     //previous = 1.	이전의2.	바로 앞의 (이거는 뜻을 모를까봐 썻다.) 변수 의미 = 이전속도
 
-    public void InitActionState(PlayerActionState state)
+    public void InitActionState(PlayerActionState state, Input input)
     {
         actionState = state;
+        playerInput = input;
     }
     //Player에서 new PlayerActionState이렇게 하면서 움직임,스킬,등...을 조절하는 객체를 만들어서
     //다른 곳에서 받아야하니 PlayerMovement에서 받을수있게 메서드를 받고 전달받음
@@ -49,6 +51,12 @@ public class PlayerMovment : MovementModule
 
     private void FixedUpdate()
     {
+      if (playerInput != null && playerInput.IsPanelInputBlocked)
+      {
+            StopMove();
+            return;
+      }
+
       if(isSkillMoving)
       {
             //스킬 이동 방향 적용하기

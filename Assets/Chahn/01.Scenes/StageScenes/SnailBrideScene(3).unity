@@ -335,6 +335,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -35
       objectReference: {fileID: 0}
+    - target: {fileID: 8068280763764436006, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: currentBoss
+      value: 
+      objectReference: {fileID: 11400000, guid: a85ffd0b09bc36e4086aac1f3e1c4835, type: 2}
+    - target: {fileID: 1733734561686393909, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: bossRewardSkill
+      value: 3
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects:

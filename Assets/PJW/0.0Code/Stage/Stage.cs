@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Stage : MonoBehaviour
 {
@@ -42,8 +41,7 @@ public class Stage : MonoBehaviour
 
     public void ChangeStage(int stageNum)
     {
-        OnNextStage?.Invoke();
-        SceneManager.LoadScene(stageNum);
+        SceneFadeTransition.LoadScene(stageNum, 0.5f, 0.5f, () => OnNextStage?.Invoke());
     }
     
 }

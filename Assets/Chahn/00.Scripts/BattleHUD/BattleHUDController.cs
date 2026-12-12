@@ -60,6 +60,44 @@ namespace Chahn._00.Scripts.BattleHUD
         private BossCombatPresentation combatPresentation;
         private Canvas introHiddenCanvas;
 
+        public void ShowTutorialFocus(int section)
+        {
+            if (playerPortrait != null)
+                playerPortrait.sprite = normalPortrait;
+            UpdateCurrentSkillIcon(Skill.A1);
+            if (heldItemIcon != null)
+            {
+                heldItemIcon.sprite = marinatedItemIcon;
+                heldItemIcon.enabled = marinatedItemIcon != null;
+                IconFrame.Update(heldItemIcon, iconFrameSprite, ref heldItemFrame);
+            }
+
+            SetTutorialHighlight(playerPortrait, section, 0);
+            SetTutorialHighlight(playerHealthBar, section, 0);
+            SetTutorialHighlight(currentSkillIcon, section, 1);
+            SetTutorialHighlight(heldItemIcon, section, 1);
+            SetTutorialHighlight(bossHealthBar, section, 2);
+        }
+
+        public void EndTutorialPreview()
+        {
+            UpdateHeldItemIcon(null);
+            if (bossHealthBar != null)
+                bossHealthBar.gameObject.SetActive(false);
+        }
+
+        private static void SetTutorialHighlight(Component target, int section, int targetSection)
+        {
+            if (target == null)
+                return;
+
+            if (!target.TryGetComponent(out CanvasGroup group))
+                group = target.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = section == -1 || section == targetSection ? 1f : 0f;
+            group.blocksRaycasts = false;
+            target.transform.localScale = Vector3.one * (section == targetSection ? 1.25f : 1f);
+        }
+
         private Vector2 GetBossHealthBarDropPoint()
         {
             if (bossHealthBar == null || bossHealthBar.transform is not RectTransform bar)
@@ -70,6 +108,10 @@ namespace Chahn._00.Scripts.BattleHUD
                 ? canvas.worldCamera : null;
             return RectTransformUtility.WorldToScreenPoint(uiCamera, bar.TransformPoint(bar.rect.center));
         }
+
+        public float BeginBossDefeatDrain() => bossHealthBar != null ? bossHealthBar.BeginDefeatDrain() : 0f;
+
+        public void SetBossDefeatFill(float amount) => bossHealthBar?.SetDefeatFill(amount);
 
         public IEnumerator PlayBossHealthBarDeath(System.Action<Vector2> captureDropPoint)
         {
@@ -209,14 +251,6 @@ namespace Chahn._00.Scripts.BattleHUD
                 introHiddenCanvas.enabled = true;
                 introHiddenCanvas = null;
             }
-
-            if (boundPlayer == null || boundPlayer.SkillCompo == null ||
-                boundPlayer.SkillCompo.currentskill != Skill.A1)
-                return;
-
-            bool sweepAvailable = stabSkill != null && stabSkill.CanSweep;
-            if (showingSweep != sweepAvailable)
-                UpdateCurrentSkillIcon(Skill.A1);
         }
 
         private void UpdateCurrentSkillIcon(Skill skill)
@@ -224,10 +258,9 @@ namespace Chahn._00.Scripts.BattleHUD
             if (currentSkillIcon == null)
                 return;
 
-            showingSweep = skill == Skill.A1 && stabSkill != null && stabSkill.CanSweep;
             currentSkillIcon.sprite = skill switch
             {
-                Skill.A1 when showingSweep => sweepSkillIcon != null ? sweepSkillIcon : defaultSkillIcon,
+                Skill.A1 => defaultSkillIcon,
                 Skill.A2 => redbeanSkillIcon,
                 Skill.A3 => janghwaHongryeonSkillIcon,
                 Skill.A4 => snailBrideSkillIcon,

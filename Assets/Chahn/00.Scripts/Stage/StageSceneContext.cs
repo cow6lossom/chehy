@@ -146,7 +146,10 @@ public class StageSceneContext : MonoBehaviour
     private IEnumerator CompleteBossDefeat()
     {
         if (combatPresentation != null)
+            {
+                yield return combatPresentation.StartDefeatFreeze();
             yield return combatPresentation.PlayBossDefeat();
+            }
 
         DropBossItem();
 

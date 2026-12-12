@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Chahn._00.Scripts.BattleHUD;
 using Tyu.Scripts.Modules;
 using Tyu.Scripts.Boss.RedbeanMouse;
 using UnityEngine;
@@ -223,6 +224,14 @@ namespace Chahn._00.Scripts.BattleFeedback
         private Material effectMaterial;
         private Coroutine bindRoutine;
         private Coroutine hitStopRoutine;
+        private Coroutine defeatFreeze;
+        private float defeatPreviousTimeScale;
+        private Input defeatLockedInput;
+        private SpriteRenderer defeatPrimarySprite;
+        private SpriteRenderer defeatSecondarySprite;
+        private Color defeatPrimaryColor;
+        private Color defeatSecondaryColor;
+        private bool defeatFlashBlack;
         private float originalFixedDeltaTime;
         private float shakeEndRealtime;
         private float shakeStrength;
@@ -247,7 +256,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         public bool IsBattleIntroComplete => !playBattleIntro || battleIntroCompleted;
         private Coroutine battleIntroRoutine;
         private Vector3 approachCameraOffset;
-        private float approachCameraZoom;
+        private float stageEntryCameraZoom;
         private readonly Dictionary<Transform, Vector2> previousTargetPositions = new();
         private readonly Dictionary<int, bool> previewAnimatorBoolSnapshot = new();
         private static readonly int ShadowPivotYId = Shader.PropertyToID("_ShadowPivotY");
@@ -277,6 +286,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         private void Awake()
         {
             combatCamera = GetComponent<Camera>();
+            stageEntryCameraZoom = combatCamera.orthographicSize;
             cameraZ = transform.position.z;
             originalFixedDeltaTime = Time.fixedDeltaTime;
             shadowPropertyBlock = new MaterialPropertyBlock();
@@ -352,6 +362,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                 return;
 
             cameraZ = transform.position.z;
+            combatCamera.orthographicSize = stageEntryCameraZoom;
             transform.position = new Vector3(
                 playerTransform.position.x + stageEntryCameraOffset.x,
                 playerTransform.position.y + stageEntryCameraOffset.y,
@@ -421,7 +432,6 @@ namespace Chahn._00.Scripts.BattleFeedback
             CreateCharacterShadows();
             approachCameraOffset = transform.position - player.transform.position;
             approachCameraOffset.z = cameraZ;
-            approachCameraZoom = combatCamera.orthographicSize;
 
             player.OnBasicAttackStarted += HandleBasicAttack;
             player.AnimationCompo.OnFirstAttackImpact += HandleFirstAttackImpact;
@@ -439,6 +449,12 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void LateUpdate()
         {
+            if (defeatFreeze != null)
+            {
+                ApplyDefeatFlash();
+                return;
+            }
+
             if (player == null)
                 return;
 
@@ -457,12 +473,12 @@ namespace Chahn._00.Scripts.BattleFeedback
             switch (cameraMode)
             {
                 case CameraMode.Approach:
-                    FollowPlayerApproach(unscaledDelta);
+                    FollowPlayer(unscaledDelta, approachCameraOffset, stageEntryCameraZoom);
                     TryStartBattleIntro();
                     break;
 
                 case CameraMode.PostCombat:
-                    FollowPlayerApproach(unscaledDelta);
+                    FollowPlayer(unscaledDelta, Vector3.zero, stageEntryCameraZoom);
                     break;
 
                 case CameraMode.Combat:
@@ -618,17 +634,17 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
         }
 
-        private void FollowPlayerApproach(float unscaledDelta)
+        private void FollowPlayer(float unscaledDelta, Vector3 offset, float zoom)
         {
             float positionBlend = 1f - Mathf.Exp(-followSharpness * unscaledDelta);
             Vector3 playerPosition = player.transform.position;
-            Vector3 desiredPosition = playerPosition + approachCameraOffset;
+            Vector3 desiredPosition = playerPosition + offset;
             desiredPosition.z = cameraZ;
 
             transform.position = Vector3.Lerp(transform.position, desiredPosition, positionBlend);
             combatCamera.orthographicSize = Mathf.Lerp(
                 combatCamera.orthographicSize,
-                approachCameraZoom,
+                zoom,
                 1f - Mathf.Exp(-zoomSharpness * unscaledDelta));
         }
 
@@ -1452,6 +1468,75 @@ namespace Chahn._00.Scripts.BattleFeedback
                 Mathf.Max(bossFocusZoom, fit), 0.4f);
         }
 
+        public Coroutine StartDefeatFreeze(SpriteRenderer overrideSprite = null)
+        {
+            if (defeatFreeze == null)
+                defeatFreeze = StartCoroutine(FreezeDefeat(overrideSprite));
+            return defeatFreeze;
+        }
+
+        private IEnumerator FreezeDefeat(SpriteRenderer overrideSprite)
+        {
+            const float duration = 1f;
+            CancelSnailBrideFocus();
+            defeatPreviousTimeScale = hitStopRoutine != null ? timeScaleBeforeHitStop : Time.timeScale;
+            if (hitStopRoutine != null)
+            {
+                StopCoroutine(hitStopRoutine);
+                hitStopRoutine = null;
+            }
+
+            defeatLockedInput = player != null ? player.InputCompo : null;
+            defeatLockedInput?.SetPanelOpen(this, true);
+            Time.timeScale = 0f;
+
+            defeatPrimarySprite = overrideSprite != null ? overrideSprite : bossRevealRenderer as SpriteRenderer;
+            defeatSecondarySprite = !string.IsNullOrWhiteSpace(pairedBossDeathState) ? secondaryIntroRenderer : null;
+            defeatPrimaryColor = defeatPrimarySprite != null ? defeatPrimarySprite.color : Color.white;
+            defeatSecondaryColor = defeatSecondarySprite != null ? defeatSecondarySprite.color : Color.white;
+            defeatFlashBlack = true;
+            ApplyDefeatFlash();
+
+            BattleHUDController hud = FindAnyObjectByType<BattleHUDController>();
+            float initialFill = hud != null ? hud.BeginBossDefeatDrain() : 0f;
+            double start = Time.realtimeSinceStartupAsDouble;
+            float progress = 0f;
+            while (progress < 1f)
+            {
+                yield return null;
+                progress = Mathf.Clamp01((float)((Time.realtimeSinceStartupAsDouble - start) / duration));
+                defeatFlashBlack = Mathf.Repeat(progress * 3f, 1f) < 0.5f;
+                if (hud != null)
+                    hud.SetBossDefeatFill(Mathf.Lerp(initialFill, 0f, progress));
+            }
+            RestoreDefeatFreeze();
+        }
+
+        private void ApplyDefeatFlash()
+        {
+            ApplyDefeatFlash(defeatPrimarySprite, defeatPrimaryColor);
+            ApplyDefeatFlash(defeatSecondarySprite, defeatSecondaryColor);
+        }
+
+        private void ApplyDefeatFlash(SpriteRenderer sprite, Color original)
+        {
+            if (sprite != null)
+                sprite.color = defeatFlashBlack ? new Color(0f, 0f, 0f, original.a) : original;
+        }
+
+        private void RestoreDefeatFreeze()
+        {
+            if (defeatPrimarySprite != null)
+                defeatPrimarySprite.color = defeatPrimaryColor;
+            if (defeatSecondarySprite != null)
+                defeatSecondarySprite.color = defeatSecondaryColor;
+            defeatLockedInput?.SetPanelOpen(this, false);
+            defeatLockedInput = null;
+            Time.timeScale = defeatPreviousTimeScale;
+            Time.fixedDeltaTime = originalFixedDeltaTime * defeatPreviousTimeScale;
+            defeatFreeze = null;
+        }
+
         public IEnumerator PlayBossDefeat()
         {
             if (dualBossMovement != null)
@@ -1519,20 +1604,25 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         public IEnumerator FrameShopLanding(Vector3 shopPosition)
         {
-            Vector2 playerPosition = player != null ? player.transform.position : shopPosition;
-            Vector2 center = (playerPosition + (Vector2)shopPosition) * 0.5f;
-            Vector2 distance = (Vector2)shopPosition - playerPosition;
-            float zoom = Mathf.Max(playerReturnZoom,
-                1.5f + 0.5f * Mathf.Max(Mathf.Abs(distance.y),
-                    Mathf.Abs(distance.x) / Mathf.Max(0.01f, combatCamera.aspect)));
-            yield return MoveCameraUnscaled(new Vector3(center.x, center.y, cameraZ), zoom, 0.4f);
+            cameraMode = CameraMode.IntroCinematic;
+            Vector3 viewCenter = shopPosition + Vector3.up * 1.5f;
+            viewCenter.z = cameraZ;
+            yield return MoveCameraUnscaled(viewCenter, playerReturnZoom, 0.4f);
         }
 
-        public void FinishShopReveal()
+        public void FollowFallingShop(Vector3 shopPosition, Vector3 initialOffset, float progress)
         {
-            if (player != null)
-                approachCameraOffset = transform.position - player.transform.position;
-            approachCameraZoom = combatCamera.orthographicSize;
+            Vector3 cameraPosition = shopPosition + Vector3.Lerp(initialOffset, Vector3.zero, progress);
+            cameraPosition.z = cameraZ;
+            transform.position = cameraPosition;
+        }
+
+        public IEnumerator ReturnCameraToPlayer(Transform playerTarget)
+        {
+            Vector3 targetPosition = playerTarget != null ? playerTarget.position : transform.position;
+            targetPosition.z = cameraZ;
+            yield return MoveCameraUnscaled(targetPosition, stageEntryCameraZoom, 0.4f);
+
             cameraMode = CameraMode.PostCombat;
         }
 
@@ -2247,12 +2337,30 @@ namespace Chahn._00.Scripts.BattleFeedback
         private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction, bool horizontal,
             Color innerColor, Color outerColor, string effectName)
         {
+            return PlaySlashArc(transform, effectMaterial, combatantSortingLayerId, center, direction,
+                horizontal, innerColor, outerColor, horizontal ? secondSlashDuration : firstSlashDuration, effectName);
+        }
+
+        public static IEnumerator PlayPracticeBasicSlash(Transform owner, Material material, int sortingLayerId,
+            Vector3 center, Vector2 direction, bool horizontal)
+        {
+            return PlaySlashArc(owner, material, sortingLayerId, center, direction, horizontal,
+                horizontal ? new Color(0.74f, 0.98f, 1f, 1f) : new Color(1f, 0.96f, 0.86f, 1f),
+                horizontal ? new Color(0.16f, 0.49f, 1f, 1f) : new Color(0.95f, 0.04f, 0.08f, 1f),
+                horizontal ? 0.17f : 0.24f,
+                horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX");
+        }
+
+        private static IEnumerator PlaySlashArc(Transform owner, Material material, int sortingLayerId,
+            Vector3 center, Vector2 direction, bool horizontal, Color innerColor, Color outerColor,
+            float lifetime, string effectName)
+        {
             GameObject slashObject = new(effectName);
-            slashObject.transform.SetParent(transform, false);
+            slashObject.transform.SetParent(owner, false);
             LineRenderer line = slashObject.AddComponent<LineRenderer>();
             line.useWorldSpace = true;
             line.positionCount = 15;
-            line.sortingLayerID = combatantSortingLayerId;
+            line.sortingLayerID = sortingLayerId;
             line.sortingOrder = 12000;
             line.numCapVertices = 3;
             line.numCornerVertices = 2;
@@ -2263,8 +2371,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                 new Keyframe(1f, 0f));
             line.widthMultiplier = 0.15f;
 
-            if (effectMaterial != null)
-                line.sharedMaterial = effectMaterial;
+            if (material != null)
+                line.sharedMaterial = material;
 
             Gradient gradient = new();
             gradient.SetKeys(
@@ -2301,7 +2409,6 @@ namespace Chahn._00.Scripts.BattleFeedback
                 line.SetPosition(i, arcCenter + (Vector3)(sweepAxis * length + bowAxis * bow));
             }
 
-            float lifetime = horizontal ? secondSlashDuration : firstSlashDuration;
             float elapsed = 0f;
             while (elapsed < lifetime)
             {
@@ -2359,6 +2466,11 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void OnDisable()
         {
+            if (defeatFreeze != null)
+            {
+                StopCoroutine(defeatFreeze);
+                RestoreDefeatFreeze();
+            }
             SetAttackWarning(dualBossWarningMarker, null);
             SetAttackWarning(pondHandWarningMarker, null);
             CancelSnailBrideFocus();

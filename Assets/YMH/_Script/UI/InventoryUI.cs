@@ -19,6 +19,12 @@ public class InventoryUI : MonoBehaviour
 
     public bool IsOpen => _isOpen;
 
+    public void ReserveTutorialGuideSpace()
+    {
+        if (_inventoryPanel.transform is RectTransform panel)
+            panel.anchorMax = new Vector2(panel.anchorMax.x, 0.84f);
+    }
+
     public void SetPouchBackground(Skill skill)
     {
         if (pouchBackground == null)
@@ -54,6 +60,8 @@ public class InventoryUI : MonoBehaviour
 
         lockedInput = GameSession.Instance != null && GameSession.Instance.player != null
             ? GameSession.Instance.player.InputCompo : null;
+        if (lockedInput != null && !lockedInput.isActiveAndEnabled)
+            lockedInput = null;
         if (lockedInput != null)
             lockedInput.SetPanelOpen(this, true, allowInventoryToggle: true);
 

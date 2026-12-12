@@ -20,15 +20,13 @@ public class RewardUI : MonoBehaviour
         => bossRewardSkill;
 
     private Player player;
+    private Input lockedInput;
 
     private Skill currentSkill;
     
 
     private void OnEnable()
     {
-        rewardFlowController.OnPassiveRewardingStarted
-            += OpenPassiveSelection;
-
         passiveSelectionUI.OnConfirmed
             += HandlePassiveConfirmed;
 
@@ -38,21 +36,32 @@ public class RewardUI : MonoBehaviour
 
     private void OnDisable()
     {
-        rewardFlowController.OnPassiveRewardingStarted
-            -= OpenPassiveSelection;
-
         passiveSelectionUI.OnConfirmed
             -= HandlePassiveConfirmed;
 
         pouchSelectionUI.OnConfirmed
             -= HandlePouchConfirmed;
+
+        ReleasePlayerInput();
     }
 
-    private void OpenPassiveSelection(
-        IReadOnlyList<PassiveBase> candidates)
+    public void Open(IReadOnlyList<PassiveBase> candidates)
     {
-        pouchSelectionUI.Close();
-        passiveSelectionUI.Open(candidates);
+        Player rewardPlayer = GameSession.Instance != null ? GameSession.Instance.player : null;
+        lockedInput = rewardPlayer != null ? rewardPlayer.InputCompo : null;
+        if (lockedInput != null)
+            lockedInput.SetPanelOpen(this, true);
+
+        gameObject.SetActive(true);
+        if (candidates.Count > 0)
+        {
+            pouchSelectionUI.Close();
+            passiveSelectionUI.Open(candidates);
+        }
+        else
+        {
+            OpenPouchSelection();
+        }
     }
 
     private void HandlePassiveConfirmed(
@@ -61,6 +70,11 @@ public class RewardUI : MonoBehaviour
         if (!rewardFlowController.PassiveSelected(passive))
             return;
         
+        OpenPouchSelection();
+    }
+
+    private void OpenPouchSelection()
+    {
         player = GameSession.Instance.player;
         currentSkill = player.SkillCompo.currentskill;
 
@@ -75,6 +89,14 @@ public class RewardUI : MonoBehaviour
             return;
 
         pouchSelectionUI.Close();
+        gameObject.SetActive(false);
+    }
+
+    private void ReleasePlayerInput()
+    {
+        if (lockedInput != null)
+            lockedInput.SetPanelOpen(this, false);
+        lockedInput = null;
     }
     
 }

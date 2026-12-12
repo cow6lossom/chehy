@@ -1,9 +1,9 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class PlayerDeathFlowController : MonoBehaviour
 {
+    private static readonly int DeadState = Animator.StringToHash("Dead");
     [Header("Pre-Death Presentation")]
     [SerializeField, Min(0f)] private float slashRevealDuration = 0.12f;
     [SerializeField, Min(0f)] private float slashHoldDuration = 0.22f;
@@ -15,9 +15,11 @@ public class PlayerDeathFlowController : MonoBehaviour
 
     [Header("Death Transition")]
     [SerializeField, Min(0f)] private float deathAnimationHoldDuration = 0.35f;
+    [SerializeField, Min(0f)] private float deathDropDistance = 0.22f;
+    [SerializeField, Min(0f)] private float deathDropDuration = 0.2f;
     [SerializeField, Min(0f)] private float fadeInDuration = 0.5f;
     [SerializeField, Min(0f)] private float fadeOutDuration = 0.5f;
-    [SerializeField] private string gameOverSceneName = "TitleScene(0)";
+    [SerializeField] private string gameOverSceneName = "EndingScene(6)";
 
     private Player player;
     private bool isProcessingDeath;
@@ -29,6 +31,8 @@ public class PlayerDeathFlowController : MonoBehaviour
     private LineRenderer slashOuter;
     private LineRenderer slashCore;
     private Material slashMaterial;
+    private Transform droppedVisual;
+    private Vector3 visualRestPosition;
 
     public void Initialize(Player targetPlayer)
     {
@@ -49,6 +53,7 @@ public class PlayerDeathFlowController : MonoBehaviour
             player.OnDeath -= HandlePlayerDeath;
 
         RestorePlayerDeathPresentation();
+        RestoreDroppedVisual();
     }
 
     private void HandlePlayerDeath()
@@ -59,51 +64,70 @@ public class PlayerDeathFlowController : MonoBehaviour
         isProcessingDeath = true;
 
         PreparePlayerDeathPresentation();
-        StartCoroutine(RestartRoutine());
+        StartCoroutine(PlayDeathAndLoadEnding());
     }
 
-    private IEnumerator RestartRoutine()
+    private IEnumerator PlayDeathAndLoadEnding()
     {
         yield return PlayDeathSlash();
+        Animator deathAnimator = playerAnimator;
         RestorePlayerDeathPresentation();
+
+        yield return WaitForDeathAnimation(deathAnimator);
+        if (deathAnimator != null && player != null && deathAnimator.transform != player.transform)
+            yield return DropPlayerVisual(deathAnimator.transform);
 
         // 사망 포즈가 너무 빨리 가려지지 않도록 잠시 보여 준 뒤 검게 전환합니다.
         yield return new WaitForSecondsRealtime(deathAnimationHoldDuration);
         
-        int deathCount =
-            PlayerDeadCountManger.instance.count;
-
-        if (deathCount >= 4)
-        {
-            SceneFadeTransition.LoadScene(
-                gameOverSceneName,
-                fadeInDuration,
-                fadeOutDuration,
-                ResetEntireGameBeforeLoad);
-            yield break;
-        }
-
-        Scene currentScene =
-            SceneManager.GetActiveScene();
-
         SceneFadeTransition.LoadScene(
-            currentScene.buildIndex,
+            gameOverSceneName,
             fadeInDuration,
             fadeOutDuration,
-            PrepareCurrentBattleRetry);
+            () =>
+            {
+                RestoreDroppedVisual();
+                GameSession.Instance?.ResetRun();
+            });
     }
 
-    private void PrepareCurrentBattleRetry()
+    private static IEnumerator WaitForDeathAnimation(Animator animator)
     {
-        GameSession.Instance.CurrencyWallet.LoseHalfCoins();
-        player.ResetForRetry();
+        float timeout = Time.realtimeSinceStartup + 2f;
+        while (animator != null && animator.isActiveAndEnabled && Time.realtimeSinceStartup < timeout)
+        {
+            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.shortNameHash == DeadState && state.normalizedTime >= 1f)
+                yield break;
+
+            yield return null;
+        }
     }
 
-    private void ResetEntireGameBeforeLoad()
+    private IEnumerator DropPlayerVisual(Transform visual)
     {
-        PlayerDeadCountManger.instance.count = 0;
-        PlayerPrefs.SetInt("Count", 0);
-        GameSession.Instance.ResetRun();
+        droppedVisual = visual;
+        visualRestPosition = visual.localPosition;
+        Vector3 offset = visual.parent.InverseTransformVector(Vector3.down * deathDropDistance);
+        for (float elapsed = 0f; elapsed < deathDropDuration; elapsed += Time.unscaledDeltaTime)
+        {
+            if (visual == null)
+                yield break;
+
+            float progress = elapsed / deathDropDuration;
+            visual.localPosition = visualRestPosition + offset * (progress * progress);
+            yield return null;
+        }
+
+        if (visual != null)
+            visual.localPosition = visualRestPosition + offset;
+    }
+
+    private void RestoreDroppedVisual()
+    {
+        if (droppedVisual != null)
+            droppedVisual.localPosition = visualRestPosition;
+        droppedVisual = null;
     }
 
     private void PreparePlayerDeathPresentation()

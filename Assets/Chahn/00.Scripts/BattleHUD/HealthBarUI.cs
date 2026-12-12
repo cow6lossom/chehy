@@ -13,10 +13,12 @@ namespace Chahn._00.Scripts.BattleHUD
         private HealthModule targetHealth;
         private Image delayedFillImage;
         private Coroutine delayedFillRoutine;
+        private float lastPositiveFill;
 
         public void Bind(HealthModule healthModule)
         {
             Unbind();
+            lastPositiveFill = 0f;
 
             targetHealth = healthModule;
             gameObject.SetActive(targetHealth != null);
@@ -32,10 +34,22 @@ namespace Chahn._00.Scripts.BattleHUD
         public void ClearFillForDeath()
         {
             Unbind();
+            SetDefeatFill(0f);
+        }
+
+        public float BeginDefeatDrain()
+        {
+            Unbind();
+            SetDefeatFill(lastPositiveFill);
+            return lastPositiveFill;
+        }
+
+        public void SetDefeatFill(float amount)
+        {
             if (fillImage != null)
-                fillImage.fillAmount = 0f;
+                fillImage.fillAmount = amount;
             if (delayedFillImage != null)
-                delayedFillImage.fillAmount = 0f;
+                delayedFillImage.fillAmount = amount;
         }
 
         private void UpdateHealthBar(float currentHp)
@@ -52,6 +66,8 @@ namespace Chahn._00.Scripts.BattleHUD
                 ? Mathf.Clamp(currentHp / targetHealth.MaxHp, minimumVisibleFill, 1f)
                 : 0f;
             fillImage.fillAmount = normalizedHp;
+            if (normalizedHp > 0f)
+                lastPositiveFill = normalizedHp;
 
             if (delayedFillImage == null)
                 return;
