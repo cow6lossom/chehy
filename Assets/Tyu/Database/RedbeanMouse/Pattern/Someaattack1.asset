@@ -22,5 +22,5 @@ MonoBehaviour:
   <Damage>k__BackingField: 4
   <CoolTime>k__BackingField: 5
   <DealTime>k__BackingField: 1.3
-  <maxDetect>k__BackingField: 2.17
+  <maxDetect>k__BackingField: 1
   <minDetect>k__BackingField: 0
