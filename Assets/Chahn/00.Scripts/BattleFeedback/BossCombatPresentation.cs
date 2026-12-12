@@ -6,6 +6,7 @@ using Tyu.Scripts.Boss.RedbeanMouse;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Serialization;
+using UnityEngine.UI;
 using WSH._01.Scripts.SnailBride.Bachelor;
 using WSH._01.Scripts.BootsLotusBoss;
 using SnailBrideController = WSH._01.Scripts.SnailBride.SnailBride;
@@ -37,6 +38,14 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         [Header("Battle Intro")]
         [SerializeField] private bool playBattleIntro = true;
+        [Tooltip("전투 카메라 구도가 완성된 뒤 화면 중앙에 떨어지는 보스명 스프라이트입니다.")]
+        [SerializeField] private Sprite battleStartTitleSprite;
+        [SerializeField, Min(0.01f)] private float battleStartTitleFallDuration = 0.38f;
+        [SerializeField, Min(0f)] private float battleStartTitleHoldDuration = 1f;
+        [SerializeField, Min(0.1f)] private float battleStartTitleScale = 2.5f;
+        [SerializeField, Min(0f)] private float battleStartTitleFallHeight = 420f;
+        [SerializeField, Min(0f)] private float battleStartImpactShakeDuration = 0.32f;
+        [SerializeField, Min(0f)] private float battleStartImpactShakeStrength = 0.28f;
         [Tooltip("전투 씬에 처음 들어왔을 때 플레이어가 화면에서 보일 위치를 조절합니다. Y가 클수록 카메라가 위로 올라가 플레이어는 화면 아래쪽에 보입니다.")]
         [SerializeField] private Vector2 stageEntryCameraOffset = new(0f, 1.5f);
         [Tooltip("인트로에서 플레이어를 고정하기 전에 재생할 Animator State 이름입니다.")]
@@ -255,6 +264,9 @@ namespace Chahn._00.Scripts.BattleFeedback
         private bool battleIntroCompleted;
         public bool IsBattleIntroComplete => !playBattleIntro || battleIntroCompleted;
         private Coroutine battleIntroRoutine;
+        private GameObject battleStartTitleOverlay;
+        private Vector3 battleStartImpactCameraPosition;
+        private bool battleStartImpactShaking;
         private Vector3 approachCameraOffset;
         private float stageEntryCameraZoom;
         private readonly Dictionary<Transform, Vector2> previousTargetPositions = new();
@@ -1440,6 +1452,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                 TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
             }
 
+            yield return PlayBattleStartTitle();
+
             previousTargetPositions.Clear();
             EnablePlayerControl();
 
@@ -1454,6 +1468,87 @@ namespace Chahn._00.Scripts.BattleFeedback
             cameraMode = CameraMode.Combat;
             battleIntroCompleted = true;
             battleIntroRoutine = null;
+        }
+
+        private IEnumerator PlayBattleStartTitle()
+        {
+            if (battleStartTitleSprite == null)
+                yield break;
+
+            battleStartTitleOverlay = new GameObject(
+                "Battle Start Title Overlay",
+                typeof(RectTransform),
+                typeof(Canvas),
+                typeof(CanvasScaler));
+
+            Canvas canvas = battleStartTitleOverlay.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = short.MaxValue;
+
+            CanvasScaler scaler = battleStartTitleOverlay.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            GameObject imageObject = new("Boss Name", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            imageObject.transform.SetParent(battleStartTitleOverlay.transform, false);
+            Image image = imageObject.GetComponent<Image>();
+            image.sprite = battleStartTitleSprite;
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+
+            RectTransform imageRect = image.rectTransform;
+            imageRect.anchorMin = imageRect.anchorMax = new Vector2(0.5f, 0.5f);
+            imageRect.pivot = new Vector2(0.5f, 0.5f);
+            imageRect.sizeDelta = battleStartTitleSprite.rect.size * battleStartTitleScale;
+
+            float fallDuration = Mathf.Max(0.01f, battleStartTitleFallDuration);
+            Vector2 startPosition = Vector2.up * battleStartTitleFallHeight;
+            for (float elapsed = 0f; elapsed < fallDuration; elapsed += Time.unscaledDeltaTime)
+            {
+                float progress = Mathf.Clamp01(elapsed / fallDuration);
+                float accelerated = progress * progress * progress;
+                imageRect.anchoredPosition = Vector2.LerpUnclamped(startPosition, Vector2.zero, accelerated);
+                yield return null;
+            }
+
+            imageRect.anchoredPosition = Vector2.zero;
+            battleStartImpactCameraPosition = transform.position;
+            battleStartImpactShaking = true;
+
+            float holdDuration = Mathf.Max(0f, battleStartTitleHoldDuration);
+            for (float elapsed = 0f; elapsed < holdDuration; elapsed += Time.unscaledDeltaTime)
+            {
+                if (elapsed < battleStartImpactShakeDuration && battleStartImpactShakeStrength > 0f)
+                {
+                    float falloff = 1f - Mathf.Clamp01(elapsed / Mathf.Max(0.01f, battleStartImpactShakeDuration));
+                    Vector2 offset = Random.insideUnitCircle * (battleStartImpactShakeStrength * falloff);
+                    transform.position = battleStartImpactCameraPosition + new Vector3(offset.x, offset.y, 0f);
+                }
+                else
+                {
+                    transform.position = battleStartImpactCameraPosition;
+                }
+
+                yield return null;
+            }
+
+            ClearBattleStartTitle();
+        }
+
+        private void ClearBattleStartTitle()
+        {
+            if (battleStartImpactShaking)
+            {
+                transform.position = battleStartImpactCameraPosition;
+                battleStartImpactShaking = false;
+            }
+
+            if (battleStartTitleOverlay != null)
+            {
+                Destroy(battleStartTitleOverlay);
+                battleStartTitleOverlay = null;
+            }
         }
 
         private void FocusDefeatedBachelor(Bachelor bachelor, Renderer renderer)
@@ -2537,6 +2632,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                 StopCoroutine(battleIntroRoutine);
                 battleIntroRoutine = null;
             }
+
+            ClearBattleStartTitle();
 
             RestoreBossPreviewAnimatorBools();
             EnableCombatants();

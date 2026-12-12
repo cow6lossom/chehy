@@ -9,6 +9,16 @@ public sealed class TitleMenuUI : MonoBehaviour
     [SerializeField] private Button startButton;
     [SerializeField] private Button quitButton;
 
+    [Header("Title Intro")]
+    [SerializeField] private Image backgroundImage;
+    [SerializeField] private Sprite introStillSprite;
+    [SerializeField] private Sprite introImpactSprite;
+    [SerializeField] private RectTransform presentationRoot;
+    [SerializeField, Min(0f)] private float introHoldDuration = 2f;
+    [SerializeField, Min(0f)] private float shakeDuration = 0.35f;
+    [SerializeField] private Vector2 shakeOffset = new(-22f, -14f);
+    [SerializeField, Min(0f)] private float shakeJitter = 4f;
+
     [Header("New Game")]
     [SerializeField] private BossProgressSO bossProgress;
     [SerializeField] private string tutorialSceneName;
@@ -18,14 +28,25 @@ public sealed class TitleMenuUI : MonoBehaviour
     private const float SlideFadeDuration = 0.35f;
 
     private bool startingGame;
+    private Vector2 presentationStartPosition;
 
     private void Awake()
     {
+        if (presentationRoot != null)
+            presentationStartPosition = presentationRoot.anchoredPosition;
+
+        SetMenuVisible(false);
+
+        if (backgroundImage != null && introStillSprite != null)
+            backgroundImage.sprite = introStillSprite;
+
         if (startButton != null)
             startButton.onClick.AddListener(StartGame);
 
         if (quitButton != null)
             quitButton.onClick.AddListener(QuitGame);
+
+        StartCoroutine(PlayTitleIntro());
     }
 
     private void OnDestroy()
@@ -49,6 +70,54 @@ public sealed class TitleMenuUI : MonoBehaviour
 
         bossProgress?.ResetProgress();
         StartCoroutine(PlayOpening());
+    }
+
+    private IEnumerator PlayTitleIntro()
+    {
+        yield return new WaitForSecondsRealtime(introHoldDuration);
+
+        if (backgroundImage != null && introImpactSprite != null)
+            backgroundImage.sprite = introImpactSprite;
+
+        yield return ShakePresentation();
+        SetMenuVisible(true);
+    }
+
+    private IEnumerator ShakePresentation()
+    {
+        if (presentationRoot == null || shakeDuration <= 0f)
+            yield break;
+
+        for (float elapsed = 0f; elapsed < shakeDuration; elapsed += Time.unscaledDeltaTime)
+        {
+            float progress = Mathf.Clamp01(elapsed / shakeDuration);
+            float remaining = 1f - progress;
+            float recovery = Mathf.SmoothStep(0f, 1f, progress);
+            Vector2 impact = Vector2.Lerp(shakeOffset, Vector2.zero, recovery);
+            Vector2 jitter = new Vector2(
+                Mathf.Sin(elapsed * 62f),
+                Mathf.Cos(elapsed * 47f)) * (shakeJitter * remaining);
+
+            presentationRoot.anchoredPosition = presentationStartPosition + impact + jitter;
+            yield return null;
+        }
+
+        presentationRoot.anchoredPosition = presentationStartPosition;
+    }
+
+    private void SetMenuVisible(bool visible)
+    {
+        SetButtonVisible(startButton, visible);
+        SetButtonVisible(quitButton, visible);
+    }
+
+    private static void SetButtonVisible(Button button, bool visible)
+    {
+        if (button == null)
+            return;
+
+        button.interactable = visible;
+        button.gameObject.SetActive(visible);
     }
 
     private IEnumerator PlayOpening()

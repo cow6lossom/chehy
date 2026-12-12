@@ -6104,6 +6104,7 @@ MonoBehaviour:
   bossDamageSource: {fileID: 0}
   playerFramingRenderer: {fileID: 0}
   playBattleIntro: 1
+  battleStartTitleSprite: {fileID: 4349749412033873687, guid: c49ca2c30c343d6478ae46494cad24a4, type: 3}
   stageEntryCameraOffset: {x: 0, y: 1.5}
   playerIdleAnimationState: IDLE Blend Tree
   playerMovingAnimationBool: IsMoving

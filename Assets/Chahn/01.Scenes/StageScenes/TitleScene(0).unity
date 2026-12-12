@@ -194,7 +194,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -7159689906582817214, guid: 907b0a7d61675574c8aa4a2e31c2da60, type: 3}
+  m_Sprite: {fileID: 5532926017131212399, guid: de280c44f48272c42bfaf09ce86c6c5f, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -325,6 +325,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TitleMenuUI
   startButton: {fileID: 589448033}
   quitButton: {fileID: 1156741896}
+  backgroundImage: {fileID: 264701838}
+  introStillSprite: {fileID: 5532926017131212399, guid: de280c44f48272c42bfaf09ce86c6c5f, type: 3}
+  introImpactSprite: {fileID: -7159689906582817214, guid: 907b0a7d61675574c8aa4a2e31c2da60, type: 3}
+  presentationRoot: {fileID: 264701837}
+  introHoldDuration: 2
+  shakeDuration: 0.35
+  shakeOffset: {x: -22, y: -14}
+  shakeJitter: 4
   bossProgress: {fileID: 11400000, guid: 4ea535f2e62a3e94580ca8f6ec145082, type: 2}
   tutorialSceneName: TutorialScene(1)
   openingSlides:
@@ -686,9 +694,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2530564911472380330, guid: 4c94aaac72a35d54fa5353b70dd81495, type: 3}
+  m_Sprite: {fileID: 3744054710114670871, guid: c49ca2c30c343d6478ae46494cad24a4, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -807,7 +815,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1053726083
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1081,7 +1089,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1153524333
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1284,9 +1292,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 2530564911472380330, guid: 4c94aaac72a35d54fa5353b70dd81495, type: 3}
+  m_Sprite: {fileID: -802383532834392978, guid: c49ca2c30c343d6478ae46494cad24a4, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1992,7 +2000,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.07450981, g: 0.07450981, b: 0.07450981, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
