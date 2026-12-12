@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PlayerDash : MonoBehaviour
 {
-    [SerializeField] private float dashDelay = 0.25f;
+    [SerializeField] private float dashDelay = 0.5f;
     private PlayerMovment moveCompo;
 
     private Coroutine dashRoutine;
@@ -42,7 +42,7 @@ public class PlayerDash : MonoBehaviour
 
     private IEnumerator DashUse()
     {
-        moveCompo.Speed = 17f;
+        moveCompo.Speed = 13f;
 
         yield return new WaitForSeconds(dashDelay);
 

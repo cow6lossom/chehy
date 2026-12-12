@@ -12,9 +12,11 @@ namespace Chahn._00.Scripts.Inventory
         [SerializeField] private Stage stage;
 
         private PlayerSkill boundPlayerSkill;
+        private bool hasStarted;
 
         private void Start()
         {
+            hasStarted = true;
             BindSceneInventory();
         }
 
@@ -22,6 +24,9 @@ namespace Chahn._00.Scripts.Inventory
         {
             if (stage != null)
                 stage.GameWinHandler += HandleBossDefeated;
+
+            if (hasStarted)
+                BindSceneInventory();
         }
 
         private void OnDisable()
@@ -30,7 +35,10 @@ namespace Chahn._00.Scripts.Inventory
                 stage.GameWinHandler -= HandleBossDefeated;
 
             if (boundPlayerSkill != null)
+            {
+                boundPlayerSkill.OnSkillChanged -= inventoryUI.SetPouchBackground;
                 boundPlayerSkill.ClearInventoryUI(inventoryUI);
+            }
 
             boundPlayerSkill = null;
         }
@@ -59,6 +67,8 @@ namespace Chahn._00.Scripts.Inventory
 
             inventoryUI.Initialize(session.PassiveManager);
             inventoryUI.SetCombatState(stage == null || !stage.IsCleared);
+            inventoryUI.SetPouchBackground(boundPlayerSkill.currentskill);
+            boundPlayerSkill.OnSkillChanged += inventoryUI.SetPouchBackground;
             boundPlayerSkill.SetInventoryUI(inventoryUI);
         }
 

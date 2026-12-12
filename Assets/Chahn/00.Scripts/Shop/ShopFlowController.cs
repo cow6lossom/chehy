@@ -18,6 +18,20 @@ namespace Chahn._00.Scripts.Shop
         [SerializeField] private InteractModule interactModule;
 
         [SerializeField] private Stage stage;
+
+        public void Initialize(
+            Player player,
+            CurrencyWallet currencyWallet,
+            PassiveManager passiveManager)
+        {
+            if (player == null || currencyWallet == null || passiveManager == null)
+            {
+                return;
+            }
+
+            shopController?.Initialize(player, currencyWallet, passiveManager);
+            shopUI?.Initialize(currencyWallet, passiveManager);
+        }
         
         private void Awake()
         {

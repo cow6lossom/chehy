@@ -47,6 +47,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         void Attack()
         {
+            transform.parent.GetComponent<BootsLotusAttack>().ShowRecovery(_lotus, _dealTime);
             Collider2D[] target = Physics2D.OverlapBoxAll(_centerTrm.position, _range, _whatIsPlayer);
 
             foreach (var player in target)
@@ -62,14 +63,17 @@ namespace WSH._01.Scripts.BootsLotusBoss
         public IEnumerator NoticeTime()
         {
             Debug.Log(1);
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_boots, new Vector3(-8, -5, 0));
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_lotus, new Vector3(8, -5, 0));
+            BootsLotusMovement movement = transform.root.GetComponentInChildren<BootsLotusMovement>();
+            movement.BossExit(_boots, new Vector3(-8, -5, 0));
+            movement.BossExit(_lotus, new Vector3(8, -5, 0));
+            transform.parent.GetComponent<BootsLotusAttack>().SetWarning(_lotus);
             const float stompWindup = 0.2f;
             float windup = Mathf.Min(stompWindup, _noticeTime);
             waterPath = lotusVisual.PlayEffect(LotusBoss.WaterPath, "Lotus Water Path",
-                _centerTrm.position, new Color(0.65f, 1f, 0.62f, 0.9f), -5, _noticeTime, _range.x);
+                _centerTrm.position, new Color(0.65f, 1f, 0.62f, 0.9f), -5,
+                _noticeTime + movement.AppearanceCameraLeadTime, _range.x);
 
-            yield return new WaitForSeconds(_noticeTime - windup);
+            yield return new WaitForSeconds(_noticeTime - windup + movement.AppearanceCameraLeadTime);
             lotusVisual.PlayStomp();
             yield return new WaitForSeconds(windup);
 

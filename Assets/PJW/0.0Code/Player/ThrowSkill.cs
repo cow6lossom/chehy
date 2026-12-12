@@ -29,7 +29,8 @@ public class ThrowSkill : SkillBase
         //투사체 생성하기
         Rigidbody2D projectile = Instantiate(bullet, context.Heatlh.transform.position, Quaternion.identity);
 
-        projectile.GetComponent<SkillProjectile>().Init(attackData.Damage);
+        SkillProjectile skillProjectile = projectile.GetComponent<SkillProjectile>();
+        skillProjectile.Init(context.Attack.BaseDamage * 1.8f);
 
         //투사체 이동
         projectile.linearVelocity = direction * speed;

@@ -25,10 +25,15 @@ public class GameSession : MonoSingleton<GameSession>
     
     public void EnterStage(StageSceneContext stageContext)
     {
-        if (stageContext == null || player == null)
+        if (stageContext == null ||
+            player == null ||
+            CurrencyWallet == null ||
+            PassiveManager == null)
+        {
             return;
+        }
 
-        stageContext.Initialize(player.transform);
+        stageContext.Initialize(player, CurrencyWallet, PassiveManager);
     }
 
     public void ResetRun()

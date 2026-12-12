@@ -1,5 +1,6 @@
 
 using System.Runtime.InteropServices.WindowsRuntime;
+using System;
 using Tyu.Modules;
 using Tyu.Scripts.Results;
 using Tyu.Scripts.SO;
@@ -15,6 +16,7 @@ public class PlayerAttack : AttackModule
     private int attackCount = 1;
 
     public int NextAttackCombo => attackCount;
+    public float BaseDamage => _attackSettingSO != null ? _attackSettingSO.Damage : 0f;
 
     public void Init(PlayerAnimation animation)
     {
@@ -39,6 +41,20 @@ public class PlayerAttack : AttackModule
         
         //스킬에서 전달받은 공격 설정으로 공격 (받은 setting이라는 변수로)
         TryAttack(setting);
+    }
+
+    public bool SkillAttack(AttackSettingSO setting, float damageMultiplier)
+    {
+        if (setting == null) return false;
+
+        bool didHit = false;
+        TryAttack(
+            setting,
+            BaseDamage,
+            damageMultiplier,
+            _ => didHit = true);
+
+        return didHit;
     }
 
     public void ResetCombo()

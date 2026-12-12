@@ -30,12 +30,17 @@ public class PlayerDeathFlowController : MonoBehaviour
     private LineRenderer slashCore;
     private Material slashMaterial;
 
-    private void Start()
+    public void Initialize(Player targetPlayer)
     {
-        player = GameSession.Instance.player;
+        if (player != null)
+            player.OnDeath -= HandlePlayerDeath;
+
+        player = targetPlayer;
 
         if (player != null)
             player.OnDeath += HandlePlayerDeath;
+        else
+            Debug.LogError("PlayerDeathFlowController에 전달된 Player가 없습니다.", this);
     }
 
     private void OnDestroy()

@@ -19,6 +19,7 @@ public sealed class BossCardUI : MonoBehaviour
 
     private bool isDefeated;
     private bool isSelected;
+    private MenuButtonFeedback feedback;
     
     public BossUIDataSO BossUIData => bossUIData;
 
@@ -29,6 +30,7 @@ public sealed class BossCardUI : MonoBehaviour
         if (bossCard != null)
             bossCard.onClick.AddListener(HandleOnSelect);
 
+        feedback = MenuButtonFeedback.Attach(bossCard);
         Init();
         RefreshVisualState();
     }
@@ -88,10 +90,12 @@ public sealed class BossCardUI : MonoBehaviour
 
     private void RefreshVisualState()
     {
+        feedback?.SetAvailable(!isDefeated && bossUIData != null);
+
         if (selectedHighlight != null)
             selectedHighlight.SetActive(isSelected);
 
-        if (bossDefeatedImage != null)
+        if (bossDefeatedImage != null && isActiveAndEnabled)
             bossDefeatedImage.SetActive(isDefeated);
     }
 }

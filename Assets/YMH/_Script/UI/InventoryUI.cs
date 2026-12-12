@@ -1,15 +1,38 @@
 
 using UnityEngine;
+using UnityEngine.UI;
 
 public class InventoryUI : MonoBehaviour
 {
     [SerializeField] private GameObject _inventoryPanel;
     [SerializeField] private bool _isCombat;
     [SerializeField] private PassiveEquipController _equipController;
+    [Header("Pouch Background")]
+    [SerializeField] private Image pouchBackground;
+    [SerializeField] private Sprite defaultPouchBackground;
+    [SerializeField] private Sprite redbeanPouchBackground;
+    [SerializeField] private Sprite janghwaHongryeonPouchBackground;
+    [SerializeField] private Sprite snailBridePouchBackground;
 
     private bool _isOpen;
 
     public bool IsOpen => _isOpen;
+
+    public void SetPouchBackground(Skill skill)
+    {
+        if (pouchBackground == null)
+            return;
+
+        Sprite background = skill switch
+        {
+            Skill.A2 => redbeanPouchBackground,
+            Skill.A3 => janghwaHongryeonPouchBackground,
+            Skill.A4 => snailBridePouchBackground,
+            _ => defaultPouchBackground
+        };
+
+        pouchBackground.sprite = background != null ? background : defaultPouchBackground;
+    }
 
     public void Initialize(PassiveManager passiveManager)
     {

@@ -110,8 +110,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.07252989, y: -0.000000029802322}
-  m_Size: {x: 0.15910955, y: 0.37624305}
+  m_Offset: {x: 0.008660714, y: -0.051323257}
+  m_Size: {x: 0.14542341, y: 0.39221066}
   m_Direction: 0
 --- !u!1 &5524167833675941425
 GameObject:
@@ -175,7 +175,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6201158895650501948
 Transform:
   m_ObjectHideFlags: 0
@@ -380,31 +380,35 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 241158881712397416, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_Size.x
-      value: 0.4266992
+      value: 0.38564047
       objectReference: {fileID: 0}
     - target: {fileID: 241158881712397416, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_Size.y
-      value: 0.5446033
+      value: 0.65409344
       objectReference: {fileID: 0}
     - target: {fileID: 241158881712397416, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_Offset.x
-      value: 0.050770923
+      value: 0.0051500797
       objectReference: {fileID: 0}
     - target: {fileID: 241158881712397416, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_Offset.y
-      value: -0.0038434565
+      value: -0.1133337
       objectReference: {fileID: 0}
     - target: {fileID: 882976225703402882, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_Name
       value: Player v2
       objectReference: {fileID: 0}
+    - target: {fileID: 2883460046055007618, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
+      propertyPath: dashDelay
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 4920865017613720974, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.4675198
+      value: 6.47
       objectReference: {fileID: 0}
     - target: {fileID: 4920865017613720974, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -7.64262
+      value: -14.37
       objectReference: {fileID: 0}
     - target: {fileID: 4920865017613720974, guid: b9d591b1eb7385c49ab38f161f653952, type: 3}
       propertyPath: m_LocalPosition.z

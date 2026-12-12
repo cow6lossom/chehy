@@ -14,12 +14,14 @@ public class ShopOfferSlotUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI offerPriceText;
     [SerializeField] private Image offerIcon;
     [SerializeField] private Button buyButton;
+    [SerializeField] private TextMeshProUGUI buyButtonText;
     
     public event Action<ShopOffer> OnPurchaseRequested;
 
 
     private void Awake()
     {
+        MenuButtonFeedback.Attach(buyButton);
         buyButton.onClick.AddListener(HandleBuyButtonClicked); //버튼 누루면
     }
 
@@ -42,10 +44,10 @@ public class ShopOfferSlotUI : MonoBehaviour
         CurrentOffer = offer;
         offerNameText.text = CurrentOffer.Name;
         offerDescriptionText.text = CurrentOffer.PassiveDesc;
-        offerLevelText.text = CurrentOffer.Level.ToString();
+        offerLevelText.text = $"Lv. {CurrentOffer.Level}";
         offerPriceText.text = CurrentOffer.Price.ToString();
         offerIcon.sprite = CurrentOffer.PassiveIcon;
-        buyButton.interactable = true;
+        SetPurchaseAvailable(true);
     }
 
     public void SetPurchaseAvailable(bool value)
@@ -54,5 +56,8 @@ public class ShopOfferSlotUI : MonoBehaviour
             value && 
             CurrentOffer != null && 
             !CurrentOffer.IsPurchased;
+
+        if (buyButtonText != null)
+            buyButtonText.text = CurrentOffer != null && CurrentOffer.IsPurchased ? "매진" : "구매";
     }
 }

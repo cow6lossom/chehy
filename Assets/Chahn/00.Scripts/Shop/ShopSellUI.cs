@@ -31,8 +31,13 @@ public class ShopSellUI : MonoBehaviour
    private readonly List<PassiveSlotUI> ownedSlotInstances = new(); //코드로 생성한 보유 패시브 슬롯
    private readonly List<PassiveSlotUI> selectedSlotInstances = new(); //코드로 생성한 선택한 패시브 슬롯
    
-   private PassiveManager passiveManager => GameSession.Instance.PassiveManager;
+   private PassiveManager passiveManager;
    private int TotalSellPrice { get; set; }
+
+   public void Initialize(PassiveManager manager)
+   {
+       passiveManager = manager;
+   }
    
    private void Awake()
    {
@@ -58,12 +63,19 @@ public class ShopSellUI : MonoBehaviour
    private void RefreshOwnedSlots()
    {
        ClearSlotInstances(ownedSlotInstances);
+
+       if (passiveManager == null)
+       {
+           Debug.LogError("ShopSellUI가 PassiveManager로 초기화되지 않았습니다.", this);
+           return;
+       }
        
        IReadOnlyList<PassiveBase> ownedPassives = passiveManager.OwnedPassives;
 
        foreach (PassiveBase passiveBase in ownedPassives)
        {
            PassiveSlotUI slot = Instantiate(ownedSlotPrefab, ownedSlotContainer);
+           MenuButtonFeedback.AttachToChildren(slot.gameObject);
            
            slot.SetPassive(passiveBase, HandleOwnedPassiveSelected);
            
@@ -92,6 +104,7 @@ public class ShopSellUI : MonoBehaviour
        foreach (PassiveBase passive in selectedPassives)
        {
            PassiveSlotUI slot = Instantiate(selectedSlotPrefab, selectedSlotContainer);
+           MenuButtonFeedback.AttachToChildren(slot.gameObject);
            
            slot.SetPassive(passive, HandleSelectedPassiveRemoved);
            

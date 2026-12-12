@@ -62,6 +62,7 @@ GameObject:
   - component: {fileID: 3881647222283507114}
   - component: {fileID: 5493032056342336686}
   - component: {fileID: 903612403533166799}
+  - component: {fileID: 71743621035391885}
   m_Layer: 5
   m_Name: PassiveSlot 1
   m_TagString: Untagged
@@ -116,8 +117,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 4c94aaac72a35d54fa5353b70dd81495, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -185,6 +186,26 @@ MonoBehaviour:
   _button: {fileID: 5493032056342336686}
   _iconImage: {fileID: 3881647222283507114}
   _equippedBorder: {fileID: 0}
+--- !u!114 &71743621035391885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1073569843677711044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebbfb3019dcd4ac28f78d1ed1b792373, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButtonFeedback
+  enableHoverScale: 1
+  hoverScalePercent: 4
+  hoverDuration: 0.16
+  enableClickShake: 0
+  shakeDegrees: 3
+  shakeDuration: 0.22
+  enablePressScale: 1
+  pressScalePercent: 6
 --- !u!1 &1349180810995103911
 GameObject:
   m_ObjectHideFlags: 0
@@ -273,6 +294,7 @@ GameObject:
   - component: {fileID: 2731813842542258189}
   - component: {fileID: 6620098459367181230}
   - component: {fileID: 3992118282296309004}
+  - component: {fileID: 548148828893689544}
   m_Layer: 5
   m_Name: PassiveSlot 2
   m_TagString: Untagged
@@ -327,8 +349,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 4c94aaac72a35d54fa5353b70dd81495, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -396,6 +418,26 @@ MonoBehaviour:
   _button: {fileID: 6620098459367181230}
   _iconImage: {fileID: 2731813842542258189}
   _equippedBorder: {fileID: 0}
+--- !u!114 &548148828893689544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1353627347848958261}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebbfb3019dcd4ac28f78d1ed1b792373, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButtonFeedback
+  enableHoverScale: 1
+  hoverScalePercent: 4
+  hoverDuration: 0.16
+  enableClickShake: 0
+  shakeDegrees: 3
+  shakeDuration: 0.22
+  enablePressScale: 1
+  pressScalePercent: 6
 --- !u!1 &1468445462768677383
 GameObject:
   m_ObjectHideFlags: 0
@@ -547,6 +589,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InventoryUI
   _inventoryPanel: {fileID: 4239751640964434940}
+  pouchBackground: {fileID: 5196468980261190751}
+  defaultPouchBackground: {fileID: -4776022196611689862, guid: 0da9d912a826a644d854b65751728d18, type: 3}
+  redbeanPouchBackground: {fileID: -4162733590921872225, guid: 0da9d912a826a644d854b65751728d18, type: 3}
+  janghwaHongryeonPouchBackground: {fileID: -2128121085918260376, guid: 0da9d912a826a644d854b65751728d18, type: 3}
+  snailBridePouchBackground: {fileID: -4043833381828000484, guid: 0da9d912a826a644d854b65751728d18, type: 3}
   _isCombat: 0
   _equipController: {fileID: 5143450976666849690}
 --- !u!1 &2703072311471283318
@@ -562,6 +609,7 @@ GameObject:
   - component: {fileID: 7430008404016596571}
   - component: {fileID: 6702040381506018150}
   - component: {fileID: 6010439181415463935}
+  - component: {fileID: 8710473268265512106}
   m_Layer: 5
   m_Name: PassiveSlot
   m_TagString: Untagged
@@ -616,8 +664,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 4c94aaac72a35d54fa5353b70dd81495, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -685,6 +733,26 @@ MonoBehaviour:
   _button: {fileID: 6702040381506018150}
   _iconImage: {fileID: 7430008404016596571}
   _equippedBorder: {fileID: 0}
+--- !u!114 &8710473268265512106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2703072311471283318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebbfb3019dcd4ac28f78d1ed1b792373, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MenuButtonFeedback
+  enableHoverScale: 1
+  hoverScalePercent: 4
+  hoverDuration: 0.16
+  enableClickShake: 0
+  shakeDegrees: 3
+  shakeDuration: 0.22
+  enablePressScale: 1
+  pressScalePercent: 6
 --- !u!1 &3635124828313591358
 GameObject:
   m_ObjectHideFlags: 0
@@ -752,8 +820,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: Lv.3
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
+  m_sharedMaterial: {fileID: -6073231411989132750, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -931,16 +999,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.392}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: -4776022196611689862, guid: 0da9d912a826a644d854b65751728d18, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -1022,8 +1090,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4281479730
-  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+    rgba: 4279508784
+  m_fontColor: {r: 0.19, g: 0.12, b: 0.08, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1152,8 +1220,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
+  m_Sprite: {fileID: 2530564911472380330, guid: 4c94aaac72a35d54fa5353b70dd81495, type: 3}
+  m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1332,8 +1400,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
+  m_sharedMaterial: {fileID: -6073231411989132750, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -1721,8 +1789,8 @@ MonoBehaviour:
       m_Calls: []
   m_text: New Text
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
+  m_sharedMaterial: {fileID: -6073231411989132750, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
