@@ -17,6 +17,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         private static readonly int PhaseTwoParameter = Animator.StringToHash("Phase2");
         private static readonly int InitializedParameter = Animator.StringToHash("Initialized");
         private static readonly int PhaseTwoWalkState = Animator.StringToHash("Base Layer.2_Walk");
+        private static readonly int WalkParameter = Animator.StringToHash("Walk");
 
         [SerializeField] private DealTimeAnimListSO dealTimeList;
         [SerializeField] private List<AttackSettingSO> firAttacks;
@@ -140,34 +141,44 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         private void SecondPhase()
         {
-            if (_isSecPhase || isDead)
+            if (_isSecPhase || isDead || isCutscenePlaying)
                 return;
 
             BeginCutscene();
 
             if (cutsceneFlow == null ||
-                !cutsceneFlow.PlayPhaseTwo(TargetPlayer, CompleteSecondPhase))
+                !cutsceneFlow.PlayPhaseTwo(TargetPlayer, PrepareSecondPhase, ResumeSecondPhase))
             {
-                CompleteSecondPhase();
+                PrepareSecondPhase();
+                ResumeSecondPhase();
             }
         }
 
-        private void CompleteSecondPhase()
+        private void PrepareSecondPhase()
         {
             if (isDead)
                 return;
 
             _isSecPhase = true;
+            OnChaseEnter = null;
             moveMd.Speed = bossStat.SecSpeed;
             renderMd.gameObject.SetActive(true);
             renderMd.ChangeAnimBool(InitializedParameter, true);
             renderMd.ChangeAnimBool(PhaseTwoParameter, true);
 
             //컷씬 후 페이즈 2는 chaseState부터 시작한다
-            _behaviourStateMachine.ChangeState(StateEnum.Chase);
-            renderMd.PlayAnimation();
+            renderMd.ChangeAnimBool(WalkParameter, true);
             // Apply the phase-two sprite while the cutscene overlay is still opaque.
             renderMd.ApplyAnimationPose(PhaseTwoWalkState);
+        }
+
+        private void ResumeSecondPhase()
+        {
+            if (isDead)
+                return;
+
+            _behaviourStateMachine.ChangeState(StateEnum.Chase);
+            renderMd.PlayAnimation();
             isCutscenePlaying = false;
         }
 
@@ -205,8 +216,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public bool ChaseEnter()
         {
-            OnChaseEnter?.Invoke();
-            return OnChaseEnter != null;
+            Action recovery = OnChaseEnter;
+            recovery?.Invoke();
+            return recovery != null;
         }
         
         public void DropItem()

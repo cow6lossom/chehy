@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossUIDataSO
   <BossName>k__BackingField: "\uC7A5\uD654\uD64D\uB828"
   <BossId>k__BackingField: 3
-  <BossDescription>k__BackingField: "\uC7A5\uD654\uD64D\uB828\uC774\uB2E4"
-  <BossPortrait>k__BackingField: {fileID: 21300000, guid: 2a5aae9320faa844fb00f0ae30c4e98b, type: 3}
+  <BossDescription>k__BackingField: "\uACC4\uBAA8\uC758 \uBAA8\uD568\uC73C\uB85C \uC5B5\uC6B8\uD558\uAC8C \uC8FD\uC740 \uC7A5\uD654\uC640 \uC5B8\uB2C8\uB97C \uC783\uC740 \uC2AC\uD514 \uC18D\uC5D0 \uC8FD\uC74C\uC744 \uB9DE\uC774\uD55C \uD64D\uB828. \uC5F0\uBABB\uC5D0 \uAE43\uB4E0 \uB450 \uC790\uB9E4\uC758 \uC6D0\uD63C\uC73C\uB85C, \uC11C\uB85C \uB2E4\uB978 \uACF5\uACA9 \uBC29\uC2DD\uC73C\uB85C \uC8FC\uC778\uACF5\uC744 \uC555\uBC15\uD558\uBA70 \uC804\uD22C \uD6C4\uBC18\uC5D0\uB294 \uC11C\uB85C\uB97C \uC9C0\uD0A4\uBA70 \uD568\uAED8 \uACF5\uACA9\uD55C\uB2E4."
+  <BossPortrait>k__BackingField: {fileID: 815424164945274260, guid: a23076dcc0f9b9c4d9e5e9042e3c0f9d, type: 3}
   <SceneId>k__BackingField: 4

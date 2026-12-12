@@ -20,6 +20,7 @@ public sealed class BossCardUI : MonoBehaviour
     private bool isDefeated;
     private bool isSelected;
     private MenuButtonFeedback feedback;
+    private Image secondaryPortrait;
     
     public BossUIDataSO BossUIData => bossUIData;
 
@@ -61,7 +62,40 @@ public sealed class BossCardUI : MonoBehaviour
             bossDescription.SetText(bossUIData.BossDescription);
 
         if (bossImage != null)
+        {
             bossImage.sprite = bossUIData.BossPortrait;
+            bossImage.preserveAspect = true;
+            SetSecondaryPortrait();
+        }
+    }
+
+    private void SetSecondaryPortrait()
+    {
+        if (bossUIData.SecondaryPortrait == null)
+            return;
+
+        if (secondaryPortrait == null)
+        {
+            RectTransform first = bossImage.rectTransform;
+            secondaryPortrait = new GameObject("Secondary Boss Portrait", typeof(RectTransform), typeof(Image))
+                .GetComponent<Image>();
+            RectTransform second = secondaryPortrait.rectTransform;
+            second.SetParent(first.parent, false);
+            second.SetSiblingIndex(first.GetSiblingIndex() + 1);
+            second.anchorMin = first.anchorMin;
+            second.anchorMax = first.anchorMax;
+            second.pivot = first.pivot;
+            Vector2 center = first.anchoredPosition;
+            Vector2 size = first.sizeDelta;
+            Vector2 offset = Vector2.right * (size.x * 0.25f);
+            first.sizeDelta = second.sizeDelta = new Vector2(size.x * 0.5f, size.y);
+            first.anchoredPosition = center - offset;
+            second.anchoredPosition = center + offset;
+            secondaryPortrait.preserveAspect = true;
+            secondaryPortrait.raycastTarget = false;
+        }
+
+        secondaryPortrait.sprite = bossUIData.SecondaryPortrait;
     }
 
     private void HandleOnSelect()

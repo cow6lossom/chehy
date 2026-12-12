@@ -30,8 +30,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         private Transform _targetPos;
         private Vector2 _endPos;
         private float _targetDistance;
+        private float flightDeadline;
         public event Action ReplayAnim;
         private bool _isReturned;
+        public bool FlightFinished { get; private set; }
         public void Init(AttackSettingSO data, Transform player)
         {
             gameObject.SetActive(true);
@@ -43,6 +45,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             attackLine.SetPosition(0, startPosition.position);
             _isFollow = true;
             _isAttacking = false;
+            _isReturned = false;
+            FlightFinished = false;
+            rb.linearVelocity = Vector2.zero;
             shootAnim.animation.Trigger();
         }
         private void ConnectLine()
@@ -65,10 +70,20 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             var angle = MathF.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
             transform.rotation = Quaternion.Euler(0f, 0f, angle);
             rb.linearVelocity = dir * shootSpeed;
+            flightDeadline = Time.time + 2f * _targetDistance / Mathf.Max(0.01f, Mathf.Abs(shootSpeed)) + 0.25f;
+            if (rb.linearVelocity == Vector2.zero)
+                FinishFlight();
         }
         private void ShootEnd()
         {
-            if (_targetDistance >= Vector2.Distance(_endPos, transform.position)) return;
+            if (Time.time < flightDeadline && _targetDistance >= Vector2.Distance(_endPos, transform.position))
+                return;
+            FinishFlight();
+        }
+
+        private void FinishFlight()
+        {
+            FlightFinished = true;
             rb.linearVelocity =  Vector2.zero;
             _isAttacking = false;
             ReplayAnim?.Invoke();
