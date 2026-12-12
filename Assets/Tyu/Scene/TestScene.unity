@@ -305,7 +305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 568850027dce47ceaaa894581fcecf75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Tyu.Scripts.Test.AttackRangeViewer
-  settingSo: {fileID: 11400000, guid: 78b1fe5be54dfd9408daa16478e3bf9f, type: 2}
+  settingSo: {fileID: 11400000, guid: 97d535ad637d6d448b5962832688ef79, type: 2}
   debug: 1
   isPlayer: 0
 --- !u!1 &391545723

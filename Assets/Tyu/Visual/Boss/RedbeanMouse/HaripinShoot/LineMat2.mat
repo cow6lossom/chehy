@@ -55,7 +55,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _FadeDistance: 0.3
-    - _Light: 0.8
+    - _Light: 0
     - _Progress: -0.5
     - _Thickness: 0.4
     m_Colors:
