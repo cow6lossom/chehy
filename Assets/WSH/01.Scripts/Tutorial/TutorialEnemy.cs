@@ -1,5 +1,3 @@
-using System;
-using Tyu.Scripts.Modules;
 using UnityEngine;
 
 namespace WSH._01.Scripts.Tutorial

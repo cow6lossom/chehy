@@ -1,8 +1,6 @@
-using System;
 using System.Collections;
 using Tyu.Scripts.Modules;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace WSH._01.Scripts.Tutorial
 {

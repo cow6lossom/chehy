@@ -1,7 +1,5 @@
-using System;
 using Unity.Tutorials.Editor;
 using UnityEngine;
-using WSH._01.Scripts.SO;
 
 namespace WSH._01.Scripts.Tutorial
 {
