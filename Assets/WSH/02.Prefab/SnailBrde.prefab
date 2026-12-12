@@ -2257,6 +2257,8 @@ MonoBehaviour:
   _rotation: {fileID: 0}
   _animation: {fileID: 0}
   _phaseTransitionDuration: 0.7
+  _singingNote: {fileID: -3130411608973143926, guid: ac4b2145276e91045ab71848a881d3d4, type: 3}
+  _singingMaterial: {fileID: 2100000, guid: 903c50e2e15858b4cb64a2c10e9be585, type: 2}
   _oneAttackCoolTime: 0
   _oneCurrentAttackTime: 0
   _twoAttackCoolTime: 0

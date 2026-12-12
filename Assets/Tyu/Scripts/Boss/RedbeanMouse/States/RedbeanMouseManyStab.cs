@@ -64,13 +64,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 case 0: 
                 case 1: 
                     _owner.attackMd.TryAttack(_firStab);
-                    _owner.moveMd.UseTween(_firMove, _dir);
                     _renderMd.PauseAnimation();
+                    _owner.moveMd.UseTween(_firMove, _dir);
                     break;
                 case 2:
                     _isDashAttacking = true;
-                    _owner.moveMd.UseTween(_dashMove, _dir);
                     _renderMd.PauseAnimation();
+                    _owner.moveMd.UseTween(_dashMove, _dir);
                     break;
             }
 

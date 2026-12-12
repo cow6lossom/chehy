@@ -24,7 +24,9 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
     private PlayableDirector activeDirector;
     private Coroutine cutsceneRoutine;
+    private bool sequenceActive;
     private Action completionCallback;
+    private Action prepareCombatCallback;
     private Player lockedPlayer;
     private Transform bossVisual;
     private Transform cutsceneOrigin;
@@ -58,9 +60,9 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
     private bool deathCutsceneStarted;
     private bool completeBeforeReveal;
 
-    public bool PlayPhaseTwo(Transform playerTransform, Action onCompleted)
+    public bool PlayPhaseTwo(Transform playerTransform, Action prepareCombat, Action onCompleted)
     {
-        return Play(phaseTwoCutscenePrefab, playerTransform, onCompleted, true, true, completeBeforeReveal: true);
+        return Play(phaseTwoCutscenePrefab, playerTransform, onCompleted, true, true, prepareCombat: prepareCombat);
     }
 
     public bool PlayPhaseTwo(PlayableDirector directorPrefab, Transform playerTransform,
@@ -75,7 +77,7 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
             return true;
 
         // 페이즈 전환 도중 치명타가 들어온 경우에는 사망 컷씬이 우선으로
-        if (cutsceneRoutine != null || activeDirector != null)
+        if (sequenceActive)
             CancelCurrentCutscene();
 
         deathCutsceneStarted = Play(deathCutscenePrefab, playerTransform, onCompleted, false, false);
@@ -90,9 +92,9 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         bool resumeCombat,
         Transform origin = null,
         Renderer renderer = null,
-        bool completeBeforeReveal = false)
+        bool completeBeforeReveal = false, Action prepareCombat = null)
     {
-        if (cutsceneRoutine != null || activeDirector != null)
+        if (sequenceActive)
             return false;
 
         if (directorPrefab == null)
@@ -101,17 +103,33 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
             return false;
         }
 
-        LockPlayer(playerTransform);
-        ResolveSceneReferences();
         cutsceneOrigin = origin;
         bossRenderer = renderer;
         bossRendererWasEnabled = renderer != null && renderer.enabled;
         completionCallback = onCompleted;
+        prepareCombatCallback = prepareCombat;
         this.completeBeforeReveal = completeBeforeReveal;
         restoreBossAfterCutscene = restoreBoss;
         resumeCombatAfterCutscene = resumeCombat;
-        cutsceneRoutine = StartCoroutine(PlaySequence(directorPrefab));
+        sequenceActive = true;
+        cutsceneRoutine = StartCoroutine(RunSequence(directorPrefab, playerTransform));
         return true;
+    }
+
+    private IEnumerator RunSequence(PlayableDirector directorPrefab, Transform playerTransform)
+    {
+        try
+        {
+            LockPlayer(playerTransform);
+            ResolveSceneReferences();
+            IEnumerator sequence = PlaySequence(directorPrefab);
+            while (sequence.MoveNext())
+                yield return sequence.Current;
+        }
+        finally
+        {
+            FinishSequence();
+        }
     }
 
     private IEnumerator PlaySequence(PlayableDirector directorPrefab)
@@ -155,6 +173,10 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         if (restoreBossAfterCutscene)
             SetBossVisualActive(true);
 
+        Action prepare = prepareCombatCallback;
+        prepareCombatCallback = null;
+        prepare?.Invoke();
+
         if (completeBeforeReveal)
         {
             Action prepareCombat = completionCallback;
@@ -166,14 +188,6 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         yield return null;
         yield return FadeTo(0f, fadeOutDuration);
 
-        Action completed = completionCallback;
-        completionCallback = null;
-        cutsceneRoutine = null;
-        ClearBossPresentationOverrides();
-        DestroyFadeOverlay();
-        RestoreBattleHud();
-        UnlockPlayer();
-        completed?.Invoke();
     }
 
     private void ResolveSceneReferences()
@@ -418,25 +432,48 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
     private void CancelCurrentCutscene()
     {
-        if (cutsceneRoutine != null)
-        {
-            StopCoroutine(cutsceneRoutine);
-            cutsceneRoutine = null;
-        }
-
         completionCallback = null;
-        CleanupDirector();
-        RestoreCombatCamera();
-        SetPlayerActive(true);
+        prepareCombatCallback = null;
+        if (cutsceneRoutine != null)
+            StopCoroutine(cutsceneRoutine);
 
-        if (restoreBossAfterCutscene)
-            SetBossVisualActive(true);
+        FinishSequence();
+    }
 
-        DestroyFadeOverlay();
+    private void FinishSequence()
+    {
+        if (!sequenceActive)
+            return;
 
-        ClearBossPresentationOverrides();
-        RestoreBattleHud();
-        UnlockPlayer();
+        sequenceActive = false;
+        cutsceneRoutine = null;
+        Action prepare = prepareCombatCallback;
+        Action completed = completionCallback;
+        prepareCombatCallback = null;
+        completionCallback = null;
+        try
+        {
+            CleanupDirector();
+            RestoreCombatCamera();
+            if (restoreBossAfterCutscene)
+                SetBossVisualActive(true);
+            prepare?.Invoke();
+        }
+        finally
+        {
+            try
+            {
+                SetPlayerActive(true);
+            }
+            finally
+            {
+                UnlockPlayer();
+            }
+            DestroyFadeOverlay();
+            ClearBossPresentationOverrides();
+            RestoreBattleHud();
+            completed?.Invoke();
+        }
     }
 
     private void ClearBossPresentationOverrides()
@@ -470,10 +507,16 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         savedCanDash = state.CanDash;
         savedCanUseSkill = state.CanUseSkill;
 
+        lockedPlayer.SkillCompo?.CancelSkill();
+        if (lockedPlayer.DashCompo != null && lockedPlayer.DashCompo.IsDashing)
+            lockedPlayer.DashCompo.CancelDash();
+
         state.SetState(false, false, false, false);
+        lockedPlayer.InputCompo?.SetPanelOpen(this, true);
 
         if (lockedPlayer.MoveCompo != null)
         {
+            lockedPlayer.MoveCompo.EndSKillMove();
             lockedPlayer.MoveCompo.SetMoveDir(Vector2.zero);
             lockedPlayer.MoveCompo.StopMove();
         }
@@ -481,7 +524,7 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
     private void UnlockPlayer()
     {
-        if (lockedPlayer != null && lockedPlayer.ActionState != null)
+        if (lockedPlayer != null && lockedPlayer.ActionState != null && lockedPlayer._currentHp > 0f)
         {
             if (resumeCombatAfterCutscene)
             {
@@ -497,7 +540,13 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
                     savedCanDash,
                     savedCanUseSkill);
             }
+        }
 
+        if (lockedPlayer != null)
+            lockedPlayer.InputCompo?.SetPanelOpen(this, false);
+
+        if (lockedPlayer != null && lockedPlayer.ActionState != null && lockedPlayer._currentHp > 0f)
+        {
             // 컷씬 시작 때 이동 방향을 0으로 지웠으므로 현재 입력을 다시 Movement에 전달합니다.
             // 키를 계속 누르고 있어 새 InputAction 콜백이 발생하지 않는 경우에도 즉시 이동할 수 있습니다.
             if (lockedPlayer.MoveCompo != null && lockedPlayer.InputCompo != null)
@@ -517,7 +566,7 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
         resumeCombatAfterCutscene = false;
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         CancelCurrentCutscene();
     }

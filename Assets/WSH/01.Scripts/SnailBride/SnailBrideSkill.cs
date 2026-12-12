@@ -23,6 +23,11 @@ namespace WSH._01.Scripts.SnailBride
         [Header("Animation")]
         [SerializeField, Min(0f)] private float _phaseTransitionDuration = 0.7f;
 
+        [Header("Singing Particles")]
+        [SerializeField] private Sprite _singingNote;
+        [SerializeField] private Material _singingMaterial;
+        private ParticleSystem singingParticles;
+
         [Header("OneSkill")] // 손짓
         [SerializeField] private float _oneAttackCoolTime;
         [SerializeField] private float _oneCurrentAttackTime;
@@ -129,12 +134,81 @@ namespace WSH._01.Scripts.SnailBride
 
             _attacking = true;
             _animation.OneSkill();
+            PlaySingingNotes(_handActive.readyTime * 2f);
             _handActive.GetBachelor(_bachelor);
             _bachelor.ThreeSkill();
             _oneCurrentAttackTime = _oneAttackCoolTime;
             yield return new WaitForSeconds(_handActive.readyTime * 2 + _handActive.recoveryTime);
             _animation.Idle();
             _attacking = false;
+        }
+
+        private void PlaySingingNotes(float duration)
+        {
+            if (_singingNote == null || _singingMaterial == null || duration <= 0f)
+                return;
+
+            if (singingParticles == null)
+            {
+                GameObject emitter = new GameObject("Snail Bride Singing Notes");
+                emitter.SetActive(false);
+                emitter.transform.SetParent(_animation.transform, false);
+                emitter.transform.position = _animation.transform.position + Vector3.up * 0.9f;
+                singingParticles = emitter.AddComponent<ParticleSystem>();
+
+                var main = singingParticles.main;
+                main.playOnAwake = false;
+                main.loop = false;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
+                main.startSpeed = 0f;
+                main.startSize = new ParticleSystem.MinMaxCurve(0.25f, 0.4f);
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.scalingMode = ParticleSystemScalingMode.Local;
+                main.maxParticles = 32;
+
+                var shape = singingParticles.shape;
+                shape.enabled = false;
+                var velocity = singingParticles.velocityOverLifetime;
+                velocity.enabled = true;
+                velocity.space = ParticleSystemSimulationSpace.World;
+                velocity.x = new ParticleSystem.MinMaxCurve(-0.55f, 0.55f);
+                velocity.y = new ParticleSystem.MinMaxCurve(0.8f, 1.25f);
+                velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+
+                var fade = singingParticles.colorOverLifetime;
+                fade.enabled = true;
+                Gradient gradient = new Gradient();
+                gradient.SetKeys(
+                    new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 0.55f),
+                        new GradientAlphaKey(0f, 1f) });
+                fade.color = gradient;
+
+                var sheet = singingParticles.textureSheetAnimation;
+                sheet.enabled = true;
+                sheet.mode = ParticleSystemAnimationMode.Sprites;
+                sheet.AddSprite(_singingNote);
+
+                var renderer = emitter.GetComponent<ParticleSystemRenderer>();
+                renderer.sharedMaterial = _singingMaterial;
+                var properties = new MaterialPropertyBlock();
+                properties.SetTexture("_MainTex", _singingNote.texture);
+                renderer.SetPropertyBlock(properties);
+                if (_animation.TryGetComponent(out SpriteRenderer bossRenderer))
+                {
+                    renderer.sortingLayerID = bossRenderer.sortingLayerID;
+                    renderer.sortingOrder = bossRenderer.sortingOrder + 5;
+                }
+                emitter.SetActive(true);
+            }
+
+            singingParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var settings = singingParticles.main;
+            settings.duration = Mathf.Max(0.05f, duration);
+            var emission = singingParticles.emission;
+            emission.rateOverTime = 7f;
+            singingParticles.Play();
+            singingParticles.Emit(2);
         }
 
         IEnumerator TwoSkill() // 구르기
@@ -181,6 +255,8 @@ namespace WSH._01.Scripts.SnailBride
             _attacking = false;
 
             StopAllCoroutines();
+            if (singingParticles != null)
+                singingParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             _roll.Dead();
         }
 
@@ -188,6 +264,9 @@ namespace WSH._01.Scripts.SnailBride
         {
             if (_secondPage)
                 return;
+
+            if (singingParticles != null)
+                singingParticles.Stop(true, ParticleSystemStopBehavior.StopEmitting);
 
             if (skipTransform)
             {

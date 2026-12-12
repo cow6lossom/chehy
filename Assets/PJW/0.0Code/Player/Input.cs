@@ -30,6 +30,12 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
         else if (!isOpen && inventoryPanel == panel)
             inventoryPanel = null;
 
+        RefreshPlayerActions();
+    }
+
+    private void RefreshPlayerActions()
+    {
+        openPanels.RemoveWhere(owner => owner == null);
         if (openPanels.Count == 0)
         {
             contols.Player.Enable();
@@ -45,6 +51,11 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
             Dir = Vector2.zero;
             OnMoved?.Invoke(Dir);
         }
+    }
+
+    private void OnEnable()
+    {
+        RefreshPlayerActions();
     }
 
     //Move Event <Vector2>
@@ -97,6 +108,9 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
 
     private void Update()
     {
+        if (openPanels.Count > 0 && openPanels.RemoveWhere(owner => owner == null) > 0)
+            RefreshPlayerActions();
+
         Vector2 screenMouse = Mouse.current.position.ReadValue();
         Vector2 worldMouse = Camera.main.ScreenToWorldPoint(screenMouse);
         Vector2 direction = worldMouse - (Vector2)transform.parent.position;

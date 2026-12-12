@@ -36,7 +36,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             if(distance <= _owner.bossStat.FirDistance)
                 _owner.moveMd.StopMove();
             else
+            {
+                _owner.moveMd.StartMove();
                 _owner.moveMd.SetMoveDir(dir.normalized);
+            }
             
             base.UpdateState();
             if (!_owner._isSecPhase)

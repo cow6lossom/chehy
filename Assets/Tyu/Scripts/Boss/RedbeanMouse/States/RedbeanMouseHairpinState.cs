@@ -39,6 +39,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public override void Enter()
         {
             base.Enter();
+            _curState = HairpinState.Start;
             
             _owner.moveMd.StopMove();
         }
@@ -48,16 +49,19 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             switch (_curState)
             {
                 case HairpinState.Start:
-                    _hairpin.Init(_data, _owner.TargetPlayer);
                     _renderMd.PauseAnimation();
                     _hairpin.ReplayAnim += PlayAnim;
                     _curState = HairpinState.Targeting;
+                    _hairpin.Init(_data, _owner.TargetPlayer);
                     break;
                 case  HairpinState.Targeting:
                     _hairpin.Shoot();
                     _curState = HairpinState.ReturnTargeting;
                     break;
                 case HairpinState.ReturnTargeting:
+                    _curState = HairpinState.Return;
+                    if (_hairpin.FlightFinished)
+                        break;
                     _hairpin.ReplayAnim += PlayAnim;
                     _renderMd.PauseAnimation();
                     break;
@@ -78,6 +82,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public override void Exit()
         {
+            _hairpin.ReplayAnim -= PlayAnim;
             base.Exit();
             _owner.CoolTimeChecker.ResetLastAtk(_data.AttackType);
         }
