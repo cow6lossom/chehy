@@ -16,6 +16,6 @@ MonoBehaviour:
   <defaultHealth>k__BackingField: 1000
   <secondPhaseHealth>k__BackingField: 50
   <FirSpeed>k__BackingField: 3.5
-  <FirDistance>k__BackingField: 2
+  <FirDistance>k__BackingField: 0.5
   <SecSpeed>k__BackingField: 4.5
   <SecDistance>k__BackingField: 10
