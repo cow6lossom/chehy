@@ -6,6 +6,8 @@ using WSH._01.Scripts.BootsLotusBoss;
 
 public class BLPondHand : MonoBehaviour
 {
+    [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
     [Header("StatSO")]
     [SerializeField] private BLBossStatDataSO blBossStat;
     
@@ -73,7 +75,7 @@ public class BLPondHand : MonoBehaviour
         {
             if (target.TryGetComponent<HealthModule>(out HealthModule health))
             {
-                health.GetDamage(_damage);
+                HealthModule.ApplyHit(health, _damage, lotusVisual.transform);
             }
         }
     }
@@ -98,8 +100,11 @@ public class BLPondHand : MonoBehaviour
         handEffect = lotusVisual.PlayEffect(LotusBoss.PondHand, "Lotus Pond Hand",
             transform.position, Color.white, 2, lifetime: handWindup + 0.6f,
             width: _range * 2f, speed: handImpactTime / handWindup);
+        Vector2 footprint = Vector2.one * (_range * 2f);
+        attackFeel.Warning(this, transform.position, footprint, BossAttackFeel.Water, handWindup);
         yield return new WaitForSeconds(handWindup);
 
+        attackFeel.Impact(this, transform.position, footprint, BossAttackFeel.Water);
         IsWarning = false;
         Attack();
         

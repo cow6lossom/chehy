@@ -1,9 +1,11 @@
 using System.Collections;
+using Chahn._00.Scripts.BattleFeedback;
 using UnityEngine;
 
 public class PlayerDeathFlowController : MonoBehaviour
 {
-    private static readonly int DeadState = Animator.StringToHash("Dead");
+    private static readonly int DeadState = Animator.StringToHash("Base Layer.Dead");
+    private static readonly int DeathTrigger = Animator.StringToHash("Death");
     [Header("Pre-Death Presentation")]
     [SerializeField, Min(0f)] private float slashRevealDuration = 0.12f;
     [SerializeField, Min(0f)] private float slashHoldDuration = 0.22f;
@@ -73,7 +75,7 @@ public class PlayerDeathFlowController : MonoBehaviour
         Animator deathAnimator = playerAnimator;
         RestorePlayerDeathPresentation();
 
-        yield return WaitForDeathAnimation(deathAnimator);
+        yield return PlayDeathAnimation(deathAnimator);
         if (deathAnimator != null && player != null && deathAnimator.transform != player.transform)
             yield return DropPlayerVisual(deathAnimator.transform);
 
@@ -91,16 +93,41 @@ public class PlayerDeathFlowController : MonoBehaviour
             });
     }
 
-    private static IEnumerator WaitForDeathAnimation(Animator animator)
+    private static IEnumerator PlayDeathAnimation(Animator animator)
     {
-        float timeout = Time.realtimeSinceStartup + 2f;
-        while (animator != null && animator.isActiveAndEnabled && Time.realtimeSinceStartup < timeout)
-        {
-            AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
-            if (state.shortNameHash == DeadState && state.normalizedTime >= 1f)
-                yield break;
+        if (animator == null || !animator.isActiveAndEnabled || !animator.HasState(0, DeadState))
+            yield break;
 
-            yield return null;
+        AnimatorUpdateMode previousMode = animator.updateMode;
+        float previousSpeed = animator.speed;
+        animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+        animator.speed = 1f;
+        animator.ResetTrigger(DeathTrigger);
+        animator.Play(DeadState, 0, 0f);
+        animator.Update(0f);
+
+        const float minimumDuration = 0.36f;
+        float length = animator.GetCurrentAnimatorStateInfo(0).length;
+        animator.speed = Mathf.Clamp(length / minimumDuration, 0.01f, 1f);
+        float timeout = Time.realtimeSinceStartup + Mathf.Max(2f, length + 0.5f);
+        try
+        {
+            while (animator != null && animator.isActiveAndEnabled && Time.realtimeSinceStartup < timeout)
+            {
+                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                if (state.fullPathHash == DeadState && state.normalizedTime >= 1f)
+                    break;
+
+                yield return null;
+            }
+        }
+        finally
+        {
+            if (animator != null)
+            {
+                animator.speed = previousSpeed;
+                animator.updateMode = previousMode;
+            }
         }
     }
 
@@ -141,9 +168,9 @@ public class PlayerDeathFlowController : MonoBehaviour
 
         if (playerAnimator != null)
         {
-            savedAnimatorSpeed = playerAnimator.speed;
+            savedAnimatorSpeed = playerAnimator.speed > 0f ? playerAnimator.speed : 1f;
             // Player.PlayDeath()가 같은 프레임에 Trigger를 설정해도 아직 재생되지 않게 고정합니다.
-            playerAnimator.speed = 0f;
+            CombatActorHitStop.SetAnimationSpeed(playerAnimator, 0f);
         }
 
         playerRenderers = player.GetComponentsInChildren<SpriteRenderer>(true);
@@ -289,9 +316,8 @@ public class PlayerDeathFlowController : MonoBehaviour
 
         if (playerAnimator != null)
         {
-            playerAnimator.speed = savedAnimatorSpeed;
+            CombatActorHitStop.SetAnimationSpeed(playerAnimator, savedAnimatorSpeed);
             // 같은 프레임에 예약된 Death Trigger가 즉시 Dead 상태로 전환되도록 평가합니다.
-            playerAnimator.Update(0f);
         }
 
         if (slashRoot != null)

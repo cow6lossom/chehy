@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4b255a9651ded1c43af95f3e2d84573a, type: 3}
   m_Name: 2_BLDontTouchStatData
   m_EditorClassIdentifier: Assembly-CSharp::WSH._09.SO.BossStatDataSO
-  <Damage>k__BackingField: 120
+  <Damage>k__BackingField: 32
   <Range>k__BackingField: 5.2
   <NoticeTime>k__BackingField: 0.5
   <DealTime>k__BackingField: 2

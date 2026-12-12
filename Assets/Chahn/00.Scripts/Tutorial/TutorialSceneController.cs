@@ -31,6 +31,7 @@ namespace Chahn._00.Scripts.Tutorial
         [SerializeField] private PassiveData[] starterPassives;
         [SerializeField] private Sprite pouchGuideSprite;
         [SerializeField] private Sprite lecternGuideSprite;
+        [SerializeField] private Sprite practiceHairpinSprite;
         [SerializeField] private float restAreaBoundary = -2.7f;
         [SerializeField] private float restAreaLeft = 2.5f;
         [SerializeField] private Vector2 lecternSpawnOffset = new(2f, -0.25f);
@@ -54,6 +55,14 @@ namespace Chahn._00.Scripts.Tutorial
         private PassiveManager passives;
         private Vector2 moveStart;
         private int attacks;
+        private SpriteRenderer practiceHairpin;
+        private Material practiceHairpinMaterial;
+        private Vector2 hairpinStart;
+        private Vector2 hairpinDirection;
+        private float hairpinLaunchedAt;
+        private float nextHairpinAt;
+        private float lastPracticeClickAt = float.NegativeInfinity;
+        private Vector2 lastPracticeClickPosition;
         private bool transitioning;
         private bool waitingForSelection;
         private bool paused;
@@ -200,6 +209,12 @@ namespace Chahn._00.Scripts.Tutorial
                 return;
             }
 
+            if (step == Step.Parry)
+            {
+                UpdateParryPractice();
+                return;
+            }
+
             bool click = Mouse.current?.leftButton.wasPressedThisFrame == true;
             bool pouchKey = Keyboard.current?.rKey.wasPressedThisFrame == true;
             bool interacted = Keyboard.current?.fKey.wasPressedThisFrame == true;
@@ -226,10 +241,7 @@ namespace Chahn._00.Scripts.Tutorial
                     tutorialPlayer.PlayPracticeDash();
                     StartCoroutine(AdvanceGuide());
                     break;
-                case Step.Parry when Keyboard.current?.qKey.wasPressedThisFrame == true:
-                    RuntimeSkillVfx.PlayParry(this, tutorialPlayer.transform.position);
-                    StartCoroutine(AdvanceGuide());
-                    break;
+
                 case Step.OpenPouch when pouchKey:
                 case Step.ClosePouch when pouchKey:
                     inventory.ToggleInventory();
@@ -243,6 +255,91 @@ namespace Chahn._00.Scripts.Tutorial
                     bossLectern.IsInteraction();
                     break;
             }
+        }
+
+        private void UpdateParryPractice()
+        {
+            const float speed = 4.5f;
+            const float travelDistance = 8f;
+            float now = Time.unscaledTime;
+            Vector2 playerPosition = tutorialPlayer.Position;
+            if (practiceHairpin == null)
+            {
+                if (now < nextHairpinAt)
+                    return;
+
+                LaunchPracticeHairpin(playerPosition, now);
+            }
+
+            if (Mouse.current?.rightButton.wasPressedThisFrame == true)
+            {
+                lastPracticeClickAt = now;
+                lastPracticeClickPosition = playerPosition;
+                tutorialPlayer.PlayPracticeDash();
+            }
+
+            float distance = Mathf.Min(travelDistance, (now - hairpinLaunchedAt) * speed);
+            Vector2 point = hairpinStart + hairpinDirection * distance;
+            practiceHairpin.transform.position = (Vector3)point + Vector3.up * 0.35f;
+
+            float previousDistance = Mathf.Max(0f, distance - Time.unscaledDeltaTime * speed);
+            if (now - lastPracticeClickAt <= 0.28f &&
+                DistanceToHairpinSweep(lastPracticeClickPosition, previousDistance, distance) <= 0.65f)
+            {
+                Destroy(practiceHairpin.gameObject);
+                practiceHairpin = null;
+                guideText.SetText("패링 성공!");
+                StartCoroutine(AdvanceAfterParry());
+                RuntimeSkillVfx.PlayParry(this, (Vector3)point + Vector3.up * 0.35f);
+                return;
+            }
+
+            bool contacted = DistanceToHairpinSweep(playerPosition, previousDistance, distance) <= 0.28f;
+            if (!contacted && distance < travelDistance)
+                return;
+
+            Destroy(practiceHairpin.gameObject);
+            practiceHairpin = null;
+            nextHairpinAt = now + 0.65f;
+            guideText.SetText(contacted
+                ? "비녀가 닿기 직전에 우클릭으로 대시하세요. 곧 다시 날아와요."
+                : "비녀가 가까워지면 우클릭으로 대시해서 피하세요. 곧 다시 날아와요.");
+        }
+
+        private void LaunchPracticeHairpin(Vector2 target, float now)
+        {
+            practiceHairpin = new GameObject("Tutorial Practice Hairpin").AddComponent<SpriteRenderer>();
+            practiceHairpin.transform.SetParent(transform, false);
+            practiceHairpin.sprite = practiceHairpinSprite;
+            practiceHairpin.sortingOrder = 12000;
+            if (practiceHairpinMaterial == null && Shader.Find("Sprites/Default") is Shader shader && shader != null)
+                practiceHairpinMaterial = new Material(shader);
+            practiceHairpin.sharedMaterial = practiceHairpinMaterial;
+            if (practiceHairpinSprite != null)
+            {
+                Vector3 size = practiceHairpinSprite.bounds.size;
+                practiceHairpin.transform.localScale = Vector3.one * (1f / Mathf.Max(size.x, size.y));
+            }
+
+            float side = target.x > 0f ? -1f : 1f;
+            hairpinStart = target + Vector2.right * (side * 4.2f);
+            hairpinDirection = (target - hairpinStart).normalized;
+            practiceHairpin.flipX = side > 0f;
+            hairpinLaunchedAt = now;
+            lastPracticeClickAt = float.NegativeInfinity;
+        }
+
+        private float DistanceToHairpinSweep(Vector2 target, float previousDistance, float distance)
+        {
+            float along = Mathf.Clamp(Vector2.Dot(target - hairpinStart, hairpinDirection),
+                previousDistance, distance);
+            return Vector2.Distance(target, hairpinStart + hairpinDirection * along);
+        }
+        private IEnumerator AdvanceAfterParry()
+        {
+            transitioning = true;
+            yield return new WaitForSecondsRealtime(0.35f);
+            yield return AdvanceGuide();
         }
 
         private void ShowStep()
@@ -295,7 +392,7 @@ namespace Chahn._00.Scripts.Tutorial
                 Step.Move => ("이동", "WASD를 눌러 이동하세요."),
                 Step.Attack => ("공격", $"마우스 왼쪽 버튼으로 공격하세요.  {attacks} / {RequiredAttacks}"),
                 Step.Dash => ("대시", "마우스 오른쪽 버튼을 눌러 대시하세요."),
-                Step.Parry => ("패링", "공격이 닿기 직전에 Q를 누릅니다. 지금 Q를 눌러 연습하세요."),
+                Step.Parry => ("\uD328\uB9C1", "비녀가 닿기 직전에 마우스 오른쪽 버튼을 눌러 대시로 피하세요."),
                 Step.StatusHud => ("상태와 체력", "초상화와 체력 바로 내 상태를 확인할 수 있습니다. 클릭하여 계속."),
                 Step.ItemsHud => ("아이템", "아이콘에서 현재 기술과 보유 아이템을 확인할 수 있습니다. 클릭하여 계속."),
                 Step.BossHud => ("보스 체력", "화면 위쪽에서 보스의 체력을 확인할 수 있습니다. 클릭하여 계속."),
@@ -444,6 +541,8 @@ namespace Chahn._00.Scripts.Tutorial
 
         private void OnDestroy()
         {
+            if (practiceHairpinMaterial != null)
+                Destroy(practiceHairpinMaterial);
             if (runtimeGuideMaterial != null)
                 Destroy(runtimeGuideMaterial);
             if (runtimeGuideFont == null)

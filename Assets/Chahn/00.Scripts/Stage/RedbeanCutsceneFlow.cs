@@ -60,7 +60,7 @@ public sealed class RedbeanCutsceneFlow : MonoBehaviour
 
     public bool PlayPhaseTwo(Transform playerTransform, Action onCompleted)
     {
-        return Play(phaseTwoCutscenePrefab, playerTransform, onCompleted, true, true);
+        return Play(phaseTwoCutscenePrefab, playerTransform, onCompleted, true, true, completeBeforeReveal: true);
     }
 
     public bool PlayPhaseTwo(PlayableDirector directorPrefab, Transform playerTransform,

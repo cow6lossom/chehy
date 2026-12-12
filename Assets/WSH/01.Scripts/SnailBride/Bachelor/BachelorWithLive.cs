@@ -96,7 +96,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
                 return;
 
             _attackComplete = true;
-            player.GetDamage(_damage);
+            HealthModule.ApplyHit(player, _damage, transform);
         }
 
         public void StartAttack()

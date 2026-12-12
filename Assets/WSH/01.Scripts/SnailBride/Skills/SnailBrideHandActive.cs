@@ -9,6 +9,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
 {
     public class SnailBrideHandActive : MonoBehaviour
     {
+        [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
         [SerializeField] private Transform _playerTrm;
         [SerializeField] private Bachelor.Bachelor _bachelor;
         
@@ -51,6 +53,11 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         IEnumerator Attack(Bachelor.Bachelor attacker)
         {
+            Vector2 horizontal = new Vector2(_range, 3.5f);
+            Vector2 vertical = new Vector2(3.5f, _range);
+            bool horizontalFirst = randValue == 0;
+            attackFeel.Warning(this, attacker.transform.position, horizontalFirst ? horizontal : vertical,
+                BossAttackFeel.Shell, readyTime);
             yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
@@ -60,6 +67,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 YAttack();
             }
+            attackFeel.Warning(this, attacker.transform.position, horizontalFirst ? vertical : horizontal,
+                BossAttackFeel.Shell, readyTime);
             yield return new WaitForSeconds(readyTime);
             if (randValue == 0)
             {
@@ -79,13 +88,15 @@ namespace WSH._01.Scripts.SnailBride.Skills
         void XAttack() // x축 공격
         {
             Debug.Log("x");
+            Vector2 footprint = new Vector2(_range, 3.5f);
+            attackFeel.Impact(this, _bachelor.transform.position, footprint, BossAttackFeel.Shell);
             Collider2D target = Physics2D.OverlapBox( _bachelor.transform.position, new Vector2(_range, 3.5f), 0, _whatIsPlayer);
 
             if (target != null)
             {
                 if (target.TryGetComponent<HealthModule>(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, transform);
                 }
             }
         }
@@ -93,13 +104,15 @@ namespace WSH._01.Scripts.SnailBride.Skills
         void YAttack() // y축 공격
         {
             Debug.Log("y");
+            Vector2 footprint = new Vector2(3.5f, _range);
+            attackFeel.Impact(this, _bachelor.transform.position, footprint, BossAttackFeel.Shell);
             Collider2D target = Physics2D.OverlapBox(_bachelor.transform.position, new Vector2(3.5f, _range), 0, _whatIsPlayer);
 
             if (target != null)
             {
                 if (target.TryGetComponent<HealthModule>(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, transform);
                 }
             }
         }

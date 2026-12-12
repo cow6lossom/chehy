@@ -7,6 +7,8 @@ namespace WSH._01.Scripts.BootsLotusBoss
 {
     public class BLWaterPillar : MonoBehaviour
     {
+        [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
         [Header("StatSO")]
         [SerializeField] private BLBossStatDataSO blBossStat;
         
@@ -54,7 +56,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
             {
                 if (player.TryGetComponent<HealthModule>(out var health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, _lotus);
                 }
             }
             StartCoroutine(DealTime());
@@ -75,6 +77,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
             yield return new WaitForSeconds(_noticeTime - windup + movement.AppearanceCameraLeadTime);
             lotusVisual.PlayStomp();
+            attackFeel.Warning(this, _centerTrm.position, _range, BossAttackFeel.Water, windup);
             yield return new WaitForSeconds(windup);
 
             if (waterPath != null)
@@ -87,6 +90,7 @@ namespace WSH._01.Scripts.BootsLotusBoss
                     _centerTrm.position + Vector3.right * x, new Color(0.40f, 1f, 0.45f), 1,
                     width: _range.x / columns);
             }
+            attackFeel.Impact(this, _centerTrm.position, _range, BossAttackFeel.Water);
             Attack();
         }
 

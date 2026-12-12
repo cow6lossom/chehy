@@ -82,7 +82,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             if (!other.TryGetComponent(out IDamageable hitter)) return;
             if (attackTarget.Contains(hitter)) return;
             attackTarget.Add(hitter);
-            hitter.GetDamage(_atkData.Damage); 
+            Tyu.Scripts.Modules.HealthModule.ApplyHit(hitter, _atkData.Damage, transform); 
         }
 
         private void ReturnAnim()
@@ -112,7 +112,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             for (int i = 0; i < cnt; i++)
             {
                 if(!results[i].TryGetComponent(out IDamageable hitter)) continue;
-                hitter.GetDamage(_atkData.Damage);
+                Tyu.Scripts.Modules.HealthModule.ApplyHit(hitter, _atkData.Damage, transform);
             }
         }
         

@@ -14,6 +14,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 {
     public class RedbeanController : AbstractBoss, IStateMachine
     {
+        private static readonly int PhaseTwoParameter = Animator.StringToHash("Phase2");
+        private static readonly int InitializedParameter = Animator.StringToHash("Initialized");
+        private static readonly int PhaseTwoWalkState = Animator.StringToHash("Base Layer.2_Walk");
+
         [SerializeField] private DealTimeAnimListSO dealTimeList;
         [SerializeField] private List<AttackSettingSO> firAttacks;
         [SerializeField] private List<AttackSettingSO> secAttacks;
@@ -78,9 +82,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);
             renderMd.Initialize(this, transform);
+            renderMd.ChangeAnimBool(PhaseTwoParameter, false);
             _behaviourStateMachine.Initialize(StateEnum.Idle);
             healthMd.OnDeath += DeathEvent;
-            renderMd.ChangeAnimBool(Animator.StringToHash("Initialized"),true);
+            renderMd.ChangeAnimBool(InitializedParameter, true);
             
             playerItemHandler = playerTrm.GetComponentInChildren<ItemHandler>(true);
         }
@@ -155,12 +160,15 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _isSecPhase = true;
             moveMd.Speed = bossStat.SecSpeed;
             renderMd.gameObject.SetActive(true);
-            renderMd.PlayAnimation();
-            renderMd.ChangeAnimBool(Animator.StringToHash("Phase2"),true);
+            renderMd.ChangeAnimBool(InitializedParameter, true);
+            renderMd.ChangeAnimBool(PhaseTwoParameter, true);
 
             //컷씬 후 페이즈 2는 chaseState부터 시작한다
-            isCutscenePlaying = false;
             _behaviourStateMachine.ChangeState(StateEnum.Chase);
+            renderMd.PlayAnimation();
+            // Apply the phase-two sprite while the cutscene overlay is still opaque.
+            renderMd.ApplyAnimationPose(PhaseTwoWalkState);
+            isCutscenePlaying = false;
         }
 
         private void BeginCutscene()
@@ -174,12 +182,14 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         }
         public void EndTrigger()
         {
-            _behaviourStateMachine.EndTrigger();
+            if (!isCutscenePlaying && !isDead)
+                _behaviourStateMachine.EndTrigger();
         }
 
         public void CallBackTrigger()
         {
-            _behaviourStateMachine.CallbackTrigger();
+            if (!isCutscenePlaying && !isDead)
+                _behaviourStateMachine.CallbackTrigger();
         }
         private void Update()
         {

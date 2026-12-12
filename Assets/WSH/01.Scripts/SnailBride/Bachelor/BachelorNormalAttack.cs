@@ -68,7 +68,7 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             {
                 if (target.TryGetComponent<HealthModule>(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, transform);
                 }
             }
 

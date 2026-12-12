@@ -1,3 +1,4 @@
+using Tyu.Scripts.Modules;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -6,6 +7,8 @@ using WSH._09.SO;
 
 public class BLDontTouch : MonoBehaviour
 {
+    [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
     [FormerlySerializedAs("_bossStat")]
     [Header("StatSO")]
     [SerializeField] private BLBossStatDataSO blBossStat;
@@ -39,7 +42,10 @@ public class BLDontTouch : MonoBehaviour
         BootsLotusAttack attacks = transform.parent.GetComponent<BootsLotusAttack>();
         attacks.SetWarning(lotus.transform);
         float guardDuration = lotus.PlayGuard();
+        Vector2 footprint = Vector2.one * blBossStat.Range;
+        attackFeel.Warning(this, lotus.transform.position, footprint, BossAttackFeel.Water, guardDuration);
         yield return new WaitForSeconds(guardDuration);
+        attackFeel.Impact(this, lotus.transform.position, footprint, BossAttackFeel.Water);
         Counter(lotus.transform.position);
         lotus.PlayIdle();
 
@@ -57,7 +63,7 @@ public class BLDontTouch : MonoBehaviour
         Collider2D target = Physics2D.OverlapBox(position, Vector2.one * blBossStat.Range, 0f, _whatIsPlayer);
         Player player = target != null ? target.GetComponentInParent<Player>() : null;
         if (player != null)
-            player.GetDamage(_damage);
+            HealthModule.ApplyHit(player, _damage, transform);
     }
     
     public void GetBossStat(BLBossStatDataSO blBossStat)

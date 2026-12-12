@@ -34,7 +34,7 @@ public static class RuntimeSkillVfx
     public static void PlayParry(MonoBehaviour host, Vector3 position)
     {
         if (host == null) return;
-        host.StartCoroutine(BurstRoutine(position, new Color(1f, 0.9f, 0.45f), 1.8f, 0.22f));
+        host.StartCoroutine(BurstRoutine(position, Color.white, 0.82f, 0.22f));
     }
 
     public static void ShowShellAura(MonoBehaviour host, Transform target, float duration)

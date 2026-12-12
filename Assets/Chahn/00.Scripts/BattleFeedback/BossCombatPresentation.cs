@@ -16,7 +16,7 @@ namespace Chahn._00.Scripts.BattleFeedback
     
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Camera))]
-    public sealed class BossCombatPresentation : MonoBehaviour //보스 전투 연출 (AI 코드임)
+    public sealed partial class BossCombatPresentation : MonoBehaviour //보스 전투 연출 (AI 코드임)
     {
         private enum CameraMode
         {
@@ -142,7 +142,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         [Tooltip("Y 위치 차이를 Sorting Order로 변환하는 정밀도입니다. 100이면 0.01 유닛 차이까지 구분합니다.")]
         [SerializeField, Min(1f)] private float combatantSortingPrecision = 100f;
         [Tooltip("플레이어의 앞뒤 정렬 기준 Y 위치를 보정합니다. 음수일수록 플레이어가 더 오래 앞에 표시됩니다.")]
-        [SerializeField] private float playerSortingYOffset = -0.15f;
+        [SerializeField] private float playerSortingYOffset;
         [Tooltip("보스의 앞뒤 정렬 기준 Y 위치를 보정합니다. 음수일수록 보스가 더 오래 앞에 표시됩니다.")]
         [SerializeField] private float bossSortingYOffset;
         [Tooltip("플레이어가 우렁각시와 거의 겹칠 때 플레이어를 우렁각시 뒤에 표시합니다.")]
@@ -177,14 +177,10 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Range(0f, 1f)] private float repeatedDamagedShakeDurationMultiplier = 1f;
         [Tooltip("여러 적의 동시 공격으로 피격 흔들림이 계속 연장되는 것을 막는 최소 간격입니다.")]
         [SerializeField, Min(0f)] private float damagedShakeCooldown;
-        [SerializeField, Range(0f, 0.2f)] private float attackHitStop = 0.035f;
-        [SerializeField, Range(0f, 0.2f)] private float damagedHitStop = 0.075f;
         [Tooltip("플레이어가 피격될 때 캐릭터 모양을 잠깐 흰색으로 표시합니다.")]
         [SerializeField] private bool enablePlayerDamageFlash = true;
         [Tooltip("Optional sprite shown over the player on damage. Leave empty for the animated silhouette.")]
         [SerializeField] private Sprite playerDamageFlashSprite;
-        [SerializeField] private Color playerDamageFlashColor = Color.white;
-        [SerializeField, Min(0.01f)] private float playerDamageFlashDuration = 0.1f;
 
         [Header("Slash")]
         [Tooltip("플레이어 공격 시 파티클 없이 LineRenderer 베기 궤적만 표시합니다.")]
@@ -195,12 +191,14 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private Color secondSlashOuterColor = new(0.16f, 0.49f, 1f, 1f);
         [SerializeField, Min(0.01f)] private float firstSlashDuration = 0.24f;
         [SerializeField, Min(0.01f)] private float secondSlashDuration = 0.17f;
+        [SerializeField, Min(1f)] private float finishingSlashScale = 1.9f;
+        private int basicSlashFrame = -1;
+        private int basicSlashCombo;
 
         [Header("Boss Recovery Feedback")]
         [FormerlySerializedAs("enableRedbeanRecoveryFeedback")]
         [SerializeField] private bool enableBossRecoveryFeedback;
         [SerializeField] private Color recoveryAccent = new(1f, 0.16f, 0.34f);
-        [SerializeField, Range(0f, 0.2f)] private float recoveryHitStop = 0.055f;
 
         [Header("Snail Bride Combat")]
         [SerializeField] private SnailBrideController snailBride;
@@ -209,9 +207,6 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField, Min(0f)] private float snailBrideFocusDelay = 0.5f;
         [Tooltip("Seconds the camera holds on Snail Bride after zooming in.")]
         [SerializeField, Min(0f)] private float snailBrideFocusHoldDuration = 0.65f;
-        [FormerlySerializedAs("bachelorFlashDuration")]
-        [SerializeField, Min(0f)] private float bachelorHitSlashDuration = 0.14f;
-        [SerializeField] private Color bachelorHitSlashColor = new(1f, 0.2f, 0.22f, 1f);
         [SerializeField] private Color bachelorSlashColor = new(0.62f, 0.62f, 0.62f, 1f);
         private RedbeanCutsceneFlow snailBrideCutsceneFlow;
         private Coroutine snailBrideFocusRoutine;
@@ -232,7 +227,6 @@ namespace Chahn._00.Scripts.BattleFeedback
         private HealthModule bossHealth;
         private Material effectMaterial;
         private Coroutine bindRoutine;
-        private Coroutine hitStopRoutine;
         private Coroutine defeatFreeze;
         private float defeatPreviousTimeScale;
         private Input defeatLockedInput;
@@ -248,7 +242,6 @@ namespace Chahn._00.Scripts.BattleFeedback
         private float nextDamagedShakeRealtime;
         private bool hasPlayedDamagedShake;
         private float cameraZ;
-        private float timeScaleBeforeHitStop = 1f;
         private bool subscribed;
         private bool playerWasEnabledBeforeIntro;
         private bool bossBehaviourWasEnabledBeforeIntro;
@@ -454,6 +447,8 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (snailBride != null)
                 player.SetDashBufferDuration(dashInputBuffer);
             player.OnDamaged += HandlePlayerDamaged;
+            player.OnParrySucceeded += HandleParrySucceeded;
+            player.OnHealed += HandlePlayerHealed;
             if (bossHealth != null)
                 bossHealth.OnDamaged += HandleBossDamaged;
             subscribed = true;
@@ -780,7 +775,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                     IsValidCameraTarget(secondaryIntroAnimator.transform))
                 {
                     Transform secondaryTarget = secondaryIntroAnimator.transform;
-                    Vector2 playerWorldPosition = player.transform.position;
+                    Vector2 playerWorldPosition = player.GroundPosition;
                     float primaryDistance = Vector2.Distance(playerWorldPosition, resolvedBossTarget.position);
                     float secondaryDistance = Vector2.Distance(playerWorldPosition, secondaryTarget.position);
                     if (secondaryDistance < primaryDistance)
@@ -951,7 +946,8 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (!sortCombatantsByVerticalPosition)
                 return;
 
-            ApplyVerticalSorting(playerFramingRenderer, player.transform, playerSortingYOffset);
+            ApplyVerticalSorting(playerFramingRenderer, player.transform,
+                player.GroundPosition.y - player.transform.position.y + playerSortingYOffset);
             ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget(), bossSortingYOffset);
             KeepWaterAnimationBehindPlayer(bossRevealRenderer, bossAnimator);
 
@@ -997,10 +993,10 @@ namespace Chahn._00.Scripts.BattleFeedback
                 !bossRevealRenderer.gameObject.activeInHierarchy)
                 return;
 
-            float distanceSquared = ((Vector2)player.transform.position -
+            float distanceSquared = (player.GroundPosition -
                                      (Vector2)snailBride.transform.position).sqrMagnitude;
             float thresholdSquared = snailBrideBehindDistance * snailBrideBehindDistance;
-            if (distanceSquared > thresholdSquared)
+            if (distanceSquared > thresholdSquared || playerFramingRenderer.sortingOrder >= bossRevealRenderer.sortingOrder)
                 return;
 
             // 거리 안에서는 Y 위치와 관계없이 플레이어를 우렁각시보다 확실히 뒤에 둔다.
@@ -1188,7 +1184,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                 : characterShadowMaterial;
             if (playerDamageFlashRenderer.sharedMaterial != flashMaterial)
                 playerDamageFlashRenderer.sharedMaterial = flashMaterial;
-            playerDamageFlashRenderer.color = playerDamageFlashColor;
+            playerDamageFlashRenderer.color = new Color(1f, 1f, 1f, playerDamageFlashRenderer.color.a);
             playerDamageFlashRenderer.sortingLayerID = sourceRenderer.sortingLayerID;
             playerDamageFlashRenderer.sortingOrder = sourceRenderer.sortingOrder + 1;
             playerDamageFlashRenderer.maskInteraction = sourceRenderer.maskInteraction;
@@ -1232,8 +1228,15 @@ namespace Chahn._00.Scripts.BattleFeedback
         private IEnumerator PlayerDamageFlashRoutine()
         {
             UpdatePlayerDamageFlashRenderer();
+            playerDamageFlashRenderer.color = Color.white;
             playerDamageFlashRenderer.enabled = true;
-            yield return new WaitForSecondsRealtime(playerDamageFlashDuration);
+            for (float elapsed = 0f; elapsed < 0.3f && playerDamageFlashRenderer != null;
+                 elapsed += Time.unscaledDeltaTime)
+            {
+                yield return null;
+                if (playerDamageFlashRenderer != null)
+                    playerDamageFlashRenderer.color = new Color(1f, 1f, 1f, 1f - elapsed / 0.3f);
+            }
 
             if (playerDamageFlashRenderer != null)
                 playerDamageFlashRenderer.enabled = false;
@@ -1615,12 +1618,7 @@ namespace Chahn._00.Scripts.BattleFeedback
         {
             const float duration = 1f;
             CancelSnailBrideFocus();
-            defeatPreviousTimeScale = hitStopRoutine != null ? timeScaleBeforeHitStop : Time.timeScale;
-            if (hitStopRoutine != null)
-            {
-                StopCoroutine(hitStopRoutine);
-                hitStopRoutine = null;
-            }
+            defeatPreviousTimeScale = Time.timeScale;
 
             defeatLockedInput = player != null ? player.InputCompo : null;
             defeatLockedInput?.SetPanelOpen(this, true);
@@ -2218,6 +2216,8 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void HandleBasicAttack(Vector2 direction, int combo)
         {
+            basicSlashFrame = Time.frameCount;
+            basicSlashCombo = combo;
             if (combo == 2)
                 PlayBasicSlash(direction, true);
         }
@@ -2257,50 +2257,55 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void HandleBachelorDamaged(SpriteRenderer renderer)
         {
-            if (cameraMode != CameraMode.Combat || externalCameraControl)
+            if (cameraMode != CameraMode.Combat || externalCameraControl || renderer == null)
                 return;
 
-            if (renderer != null && bachelorHitSlashDuration > 0f)
-            {
-                Bounds bounds = renderer.bounds;
-                Vector3 chest = bounds.center + Vector3.up * (bounds.extents.y * 0.25f);
-                float size = Mathf.Clamp(bounds.extents.x * 0.65f, 0.16f, 0.38f);
-                Vector3 slash = new(size, size * 0.7f, 0f);
-                StartCoroutine(PlayFeedbackStrokes("Bachelor Hit Slash", chest, bachelorHitSlashColor,
-                    bachelorHitSlashDuration,
-                    new[] { -slash, Vector3.zero, slash }));
-            }
-
-            AddShake(attackShakeStrength, attackShakeDuration);
-            StartHitStop(attackHitStop);
+            Bachelor bachelor = renderer.GetComponentInParent<Bachelor>();
+            ShowEnemyImpact(bachelor != null ? bachelor.transform : renderer.transform, renderer, attackShakeStrength);
         }
 
         private void HandleBossDamaged()
         {
-            if (player == null || (snailBride != null &&
-                (cameraMode != CameraMode.Combat || externalCameraControl)))
+            if (player == null || cameraMode != CameraMode.Combat || externalCameraControl)
                 return;
 
-            Transform damagedBoss = bossHealth != null ? bossHealth.transform : GetCameraBossTarget();
-            if (damagedBoss == null)
+            Transform target = HealthModule.HitTarget;
+            SpriteRenderer sprite = target != null && (target.GetComponent<BootsBoss>() != null ||
+                target.GetComponent<LotusBoss>() != null)
+                ? target.GetComponentInChildren<SpriteRenderer>() : bossRevealRenderer as SpriteRenderer;
+            Transform actor = sprite != null && (sprite == secondaryIntroRenderer ||
+                sprite.GetComponentInParent<BootsBoss>() != null)
+                ? sprite.transform : GetCameraBossTarget();
+            if (actor == null)
                 return;
 
-            bool recoveryHit = recoveryFeedback != null && !externalCameraControl &&
-                               cameraMode == CameraMode.Combat &&
-                               bossHealth._currentHp > 0f &&
-                               recoveryFeedback.TryShatter(IsBossInRecovery, GetRecoveryPoint(),
-                                   damagedBoss.position - player.transform.position);
+            bool lethal = bossHealth._currentHp <= 0f;
+            if (lethal)
+                PlayFinishingSlash(actor, sprite);
 
-            if (recoveryHit)
-            {
-                AddShake(attackShakeStrength * recoveryHitShakeMultiplier, attackShakeDuration * 1.25f);
-                StartHitStop(Mathf.Max(attackHitStop, recoveryHitStop));
-                return;
-            }
-            AddShake(attackShakeStrength, attackShakeDuration);
-            StartHitStop(attackHitStop);
+            bool recoveryHit = recoveryFeedback != null && bossHealth._currentHp > 0f &&
+                recoveryFeedback.TryShatter(IsBossInRecovery, GetRecoveryPoint(),
+                    actor.position - player.transform.position);
+            ShowEnemyImpact(actor, sprite, attackShakeStrength * (recoveryHit ? recoveryHitShakeMultiplier : 1f),
+                lethal);
         }
 
+        private void PlayFinishingSlash(Transform actor, SpriteRenderer sprite)
+        {
+            if (!enableSlashVfx || HealthModule.HitSource == null)
+                return;
+
+            Vector3 origin = sprite != null ? sprite.bounds.center : actor.position;
+            Vector2 direction = ((Vector2)(origin - HealthModule.HitSource.position)).normalized;
+            if (direction.sqrMagnitude < 0.001f)
+                direction = Vector2.right;
+
+            bool horizontal = basicSlashFrame == Time.frameCount && basicSlashCombo == 2;
+            StartCoroutine(PlaySlashArc(transform, effectMaterial, combatantSortingLayerId, origin, direction,
+                horizontal, horizontal ? secondSlashInnerColor : slashInnerColor,
+                horizontal ? secondSlashOuterColor : slashOuterColor,
+                0.45f, "Boss Finishing Slash VFX", finishingSlashScale, true));
+        }
         private Vector3 GetRecoveryPoint()
         {
             Transform dualBossTarget = dualBossAttacks != null ? dualBossAttacks.RecoveryTarget : null;
@@ -2323,32 +2328,20 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private void HandlePlayerDamaged()
         {
-            if (player == null)
+            if (player == null || externalCameraControl)
                 return;
 
-            PlayPlayerDamageFlash();
-            float currentRealtime = Time.realtimeSinceStartup;
-            bool isFirstDamagedShake = !hasPlayedDamagedShake;
-            if (isFirstDamagedShake || currentRealtime >= nextDamagedShakeRealtime)
+            if (player._currentHp <= 0f)
             {
-                float strengthMultiplier = isFirstDamagedShake
-                    ? 1f
-                    : repeatedDamagedShakeStrengthMultiplier;
-                float durationMultiplier = isFirstDamagedShake
-                    ? 1f
-                    : repeatedDamagedShakeDurationMultiplier;
-
-                AddShake(
-                    damagedShakeStrength * strengthMultiplier,
-                    damagedShakeDuration * durationMultiplier);
-
-                hasPlayedDamagedShake = true;
-                nextDamagedShakeRealtime = currentRealtime + damagedShakeCooldown;
+                PlayImpactSound(false);
+                return;
             }
 
-            StartHitStop(damagedHitStop);
+            Transform attacker = HealthModule.HitSource != null ? HealthModule.HitSource : GetCameraBossTarget();
+            Vector2 source = attacker != null ? (Vector2)attacker.position : player.GroundPosition + Vector2.up;
+            PauseActor(player.transform, playerFramingRenderer as SpriteRenderer, 0.08f, player.InputCompo);
+            StartCoroutine(PlayPlayerImpact(player, source));
         }
-
         private bool TryGetBossCenter(out Vector2 bossCenter)
         {
             Transform target = GetCameraBossTarget();
@@ -2414,73 +2407,6 @@ namespace Chahn._00.Scripts.BattleFeedback
             shakeEndRealtime = Mathf.Max(shakeEndRealtime, Time.realtimeSinceStartup + duration);
         }
 
-        private void StartHitStop(float duration)
-        {
-            if (duration <= 0f || Time.timeScale <= 0f)
-                return;
-
-            if (hitStopRoutine != null)
-                StopCoroutine(hitStopRoutine);
-
-            hitStopRoutine = StartCoroutine(HitStopRoutine(duration));
-        }
-
-        private IEnumerator HitStopRoutine(float duration)
-        {
-            timeScaleBeforeHitStop = Time.timeScale;
-            Time.timeScale = 0f;
-
-            float endTime = Time.realtimeSinceStartup + duration;
-            while (Time.realtimeSinceStartup < endTime)
-                yield return null;
-
-            Time.timeScale = timeScaleBeforeHitStop;
-            Time.fixedDeltaTime = originalFixedDeltaTime * timeScaleBeforeHitStop;
-            hitStopRoutine = null;
-        }
-
-        private IEnumerator PlayFeedbackStrokes(string effectName, Vector3 center, Color color,
-            float duration, params Vector3[][] strokes)
-        {
-            GameObject effect = new(effectName);
-            effect.transform.SetParent(transform, true);
-            effect.transform.position = center;
-            var lines = new LineRenderer[strokes.Length];
-            for (int i = 0; i < strokes.Length; i++)
-            {
-                GameObject stroke = new("Stroke");
-                stroke.transform.SetParent(effect.transform, false);
-                LineRenderer line = stroke.AddComponent<LineRenderer>();
-                line.useWorldSpace = false;
-                line.sharedMaterial = effectMaterial;
-                line.sortingLayerID = combatantSortingLayerId;
-                line.sortingOrder = 12001;
-                line.numCornerVertices = 4;
-                line.widthCurve = new AnimationCurve(
-                    new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
-                line.positionCount = strokes[i].Length;
-                line.SetPositions(strokes[i]);
-                lines[i] = line;
-            }
-
-            for (float elapsed = 0f; elapsed < duration && isActiveAndEnabled;
-                 elapsed += Time.unscaledDeltaTime)
-            {
-                float progress = elapsed / duration;
-                Color tint = new(color.r, color.g, color.b, color.a * (1f - progress));
-                foreach (LineRenderer line in lines)
-                {
-                    line.startColor = tint;
-                    line.endColor = tint;
-                    line.widthMultiplier = Mathf.Lerp(0.14f, 0.04f, progress);
-                }
-
-                yield return null;
-            }
-
-            Destroy(effect);
-        }
-
         private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction, bool horizontal,
             Color innerColor, Color outerColor, string effectName)
         {
@@ -2500,7 +2426,7 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         private static IEnumerator PlaySlashArc(Transform owner, Material material, int sortingLayerId,
             Vector3 center, Vector2 direction, bool horizontal, Color innerColor, Color outerColor,
-            float lifetime, string effectName)
+            float lifetime, string effectName, float size = 1f, bool centerOnImpact = false)
         {
             GameObject slashObject = new(effectName);
             slashObject.transform.SetParent(owner, false);
@@ -2508,7 +2434,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             line.useWorldSpace = true;
             line.positionCount = 15;
             line.sortingLayerID = sortingLayerId;
-            line.sortingOrder = 12000;
+            line.sortingOrder = centerOnImpact ? 12002 : 12000;
             line.numCapVertices = 3;
             line.numCornerVertices = 2;
             line.widthCurve = new AnimationCurve(
@@ -2516,7 +2442,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                 new Keyframe(0.2f, 1f),
                 new Keyframe(0.8f, 0.7f),
                 new Keyframe(1f, 0f));
-            line.widthMultiplier = 0.15f;
+            float width = 0.15f * size;
+            line.widthMultiplier = width;
 
             if (material != null)
                 line.sharedMaterial = material;
@@ -2547,20 +2474,20 @@ namespace Chahn._00.Scripts.BattleFeedback
             float halfSpan = horizontal ? 0.78f : 0.74f;
             float bowDepth = horizontal ? 0.30f : 0.18f;
             float forwardOffset = sweepAlongAim ? halfSpan + 0.24f : 0.72f;
-            Vector3 arcCenter = center + (Vector3)(direction * forwardOffset);
+            Vector3 arcCenter = centerOnImpact ? center : center + (Vector3)(direction * forwardOffset);
             for (int i = 0; i < line.positionCount; i++)
             {
                 float t = i / (line.positionCount - 1f);
                 float length = Mathf.Lerp(-halfSpan, halfSpan, t);
                 float bow = Mathf.Sin(t * Mathf.PI) * bowDepth;
-                line.SetPosition(i, arcCenter + (Vector3)(sweepAxis * length + bowAxis * bow));
+                line.SetPosition(i, arcCenter + (Vector3)(sweepAxis * length + bowAxis * bow) * size);
             }
 
             float elapsed = 0f;
             while (elapsed < lifetime)
             {
                 elapsed += Time.unscaledDeltaTime;
-                line.widthMultiplier = Mathf.Lerp(0.15f, 0f, elapsed / lifetime);
+                line.widthMultiplier = Mathf.Lerp(width, 0f, elapsed / lifetime);
                 yield return null;
             }
 
@@ -2578,6 +2505,8 @@ namespace Chahn._00.Scripts.BattleFeedback
                 if (player.AnimationCompo != null)
                     player.AnimationCompo.OnFirstAttackImpact -= HandleFirstAttackImpact;
                 player.OnDamaged -= HandlePlayerDamaged;
+                player.OnParrySucceeded -= HandleParrySucceeded;
+                player.OnHealed -= HandlePlayerHealed;
                 if (snailBride != null)
                     player.SetDashBufferDuration(0f);
             }
@@ -2643,17 +2572,11 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             Unsubscribe();
 
-            if (hitStopRoutine != null)
-            {
-                StopCoroutine(hitStopRoutine);
-                Time.timeScale = timeScaleBeforeHitStop;
-                Time.fixedDeltaTime = originalFixedDeltaTime * timeScaleBeforeHitStop;
-                hitStopRoutine = null;
-            }
         }
 
         private void OnDestroy()
         {
+            ClearImpactAssets();
             Unsubscribe();
             ClearCharacterShadows();
             ClearPlayerDamageFlash();

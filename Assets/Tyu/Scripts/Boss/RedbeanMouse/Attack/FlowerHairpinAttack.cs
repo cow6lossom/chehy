@@ -39,7 +39,7 @@ public class FlowerHairpinAttack : MonoBehaviour
             }
         }
         foreach(var damageable in targets)
-            damageable.GetDamage(_curSetting.Damage);
+            Tyu.Scripts.Modules.HealthModule.ApplyHit(damageable, _curSetting.Damage, transform);
         OnAttackEnd?.Invoke();
     }
 

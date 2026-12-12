@@ -917,7 +917,7 @@ MonoBehaviour:
   sortCombatantsByVerticalPosition: 1
   combatantSortingLayerName: Agent
   combatantSortingPrecision: 100
-  playerSortingYOffset: -0.15
+  playerSortingYOffset: 0
   bossSortingYOffset: 0
   putPlayerBehindSnailBrideWhenClose: 1
   snailBrideBehindDistance: 1.5

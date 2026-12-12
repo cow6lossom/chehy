@@ -6,6 +6,8 @@ public class PlayerDash : MonoBehaviour
 {
     [SerializeField] private float dashDelay = 0.5f;
     [SerializeField, Min(0f)] private float rechargeDelay = 2f;
+    public const float ParryWindow = 0.16f;
+    private float parryExpiresAt = float.NegativeInfinity;
     private PlayerMovment moveCompo;
 
     private Coroutine dashRoutine;
@@ -41,6 +43,7 @@ public class PlayerDash : MonoBehaviour
         animationCompo.Play(direction);
 
         count++;
+        parryExpiresAt = Time.time + ParryWindow;
         rechargeAt = Time.time + rechargeDelay;
 
         dashRoutine = StartCoroutine(DashUse());
@@ -67,5 +70,16 @@ public class PlayerDash : MonoBehaviour
 
         count = 0;
         rechargeAt = 0f;
+        parryExpiresAt = float.NegativeInfinity;
+    }
+
+    public bool TryParry()
+    {
+        if (!IsDashing || Time.time > parryExpiresAt)
+            return false;
+
+        parryExpiresAt = float.NegativeInfinity;
+        count = 0;
+        return true;
     }
 }

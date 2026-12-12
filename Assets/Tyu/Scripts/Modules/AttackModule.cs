@@ -56,7 +56,7 @@ namespace Tyu.Modules
 
                 if (hitCollider.TryGetComponent<IDamageable>(out var compo))
                 {
-                    compo.GetDamage(damage * damageMultiplier);
+                    Tyu.Scripts.Modules.HealthModule.ApplyHit(compo, damage * damageMultiplier, transform);
                     onHit?.Invoke(compo);
                 }
             }

@@ -101,7 +101,7 @@ namespace WSH._01.Scripts.Tutorial
             {
                 if (target.TryGetComponent(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, transform);
                 }
             }
         }

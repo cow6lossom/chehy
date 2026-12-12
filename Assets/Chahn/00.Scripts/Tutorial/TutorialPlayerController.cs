@@ -26,11 +26,16 @@ namespace Chahn._00.Scripts.Tutorial
         private float attackUntil;
         private Material slashMaterial;
         private Vector3 weaponOffset;
+        private SpriteRenderer playerSprite;
+        private SpriteRenderer groundShadow;
 
         public Vector2 Position => transform.position;
 
         private void Awake()
         {
+            playerSprite = GetComponent<SpriteRenderer>();
+            groundShadow = new GameObject("Tutorial Player Ground Shadow").AddComponent<SpriteRenderer>();
+            groundShadow.transform.SetParent(transform, false);
             if (body == null)
                 body = GetComponent<Rigidbody2D>();
             if (animator == null)
@@ -41,6 +46,24 @@ namespace Chahn._00.Scripts.Tutorial
             Shader slashShader = Shader.Find("Sprites/Default");
             if (slashShader != null)
                 slashMaterial = new Material(slashShader);
+        }
+
+        private void LateUpdate()
+        {
+            Sprite sprite = playerSprite.sprite;
+            groundShadow.enabled = playerSprite.enabled && sprite != null;
+            if (!groundShadow.enabled)
+                return;
+
+            groundShadow.sprite = sprite;
+            groundShadow.sharedMaterial = slashMaterial;
+            groundShadow.color = new Color(0f, 0f, 0f, 0.42f * playerSprite.color.a);
+            groundShadow.flipX = playerSprite.flipX;
+            groundShadow.flipY = true;
+            groundShadow.sortingLayerID = playerSprite.sortingLayerID;
+            groundShadow.sortingOrder = playerSprite.sortingOrder - 1;
+            groundShadow.transform.localScale = new Vector3(1f, 0.45f, 1f);
+            groundShadow.transform.localPosition = new Vector3(0.08f, sprite.bounds.min.y * 1.45f + 0.12f, 0f);
         }
 
         public void MatchCombatVisual(Player source)

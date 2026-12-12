@@ -19,6 +19,8 @@ public class Player : HealthModule, IDamageable
     [SerializeField, Min(0f)] private float hitStunDuration = 0.22f;
 
     public event Action<Vector2, int> OnBasicAttackStarted;
+    public event Action<Transform> OnParrySucceeded;
+    public event Action OnHealed;
 
     private float dashBufferDuration;
     private float dashBufferExpiresAt = float.NegativeInfinity;
@@ -32,6 +34,11 @@ public class Player : HealthModule, IDamageable
     private float shellParryExpiresAt = float.NegativeInfinity;
     private Coroutine temporaryMaxHealthRoutine;
     private float activeMaxHealthBonus;
+    private CapsuleCollider2D bodyCollider;
+
+    public Vector2 GroundPosition => bodyCollider != null
+        ? (Vector2)bodyCollider.transform.TransformPoint(bodyCollider.offset - Vector2.up * (bodyCollider.size.y * 0.5f))
+        : (Vector2)transform.position;
 
     public Input InputCompo {  get; private set; }
 
@@ -54,6 +61,7 @@ public class Player : HealthModule, IDamageable
     private void Awake()
     {
         ActionState = new PlayerActionState();
+        bodyCollider = GetComponent<CapsuleCollider2D>();
         //플레이어의 움직임을 조작할수있는 객체를 만들기
 
         // 튜토리얼에서 비활성화된 상태로 넘어와도 자식 컴포넌트를 찾는다.
@@ -119,7 +127,7 @@ public class Player : HealthModule, IDamageable
 
         Vector2 worldPos = Camera.main.ScreenToWorldPoint(mousePos);
 
-        Vector2 direction = worldPos - (Vector2)transform.position;
+        Vector2 direction = worldPos - GroundPosition;
 
         return direction.normalized;
     }
@@ -131,6 +139,8 @@ public class Player : HealthModule, IDamageable
         if (!ActionState.CanAttack || !AttackCompo.CanStartAttack) return;
 
         Vector2 direction = GetAttackDirection();
+        Vector2 ground = GroundPosition;
+        AttackCompo.transform.position = new Vector3(ground.x, ground.y, AttackCompo.transform.position.z);
         if (direction.sqrMagnitude > 0.001f)
             AttackCompo.transform.rotation = Quaternion.Euler(0f, 0f,
                 Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
@@ -146,14 +156,12 @@ public class Player : HealthModule, IDamageable
         // 현재 이동 입력이 없으면 대시 이동과 애니메이션을 모두 실행하지 않는다.
         if (dashDirection.sqrMagnitude <= 0.01f)
         {
-            dashBufferExpiresAt = float.NegativeInfinity;
-            return;
+            dashDirection = InputCompo.LastDir.sqrMagnitude > 0.01f ? InputCompo.LastDir : Vector2.down;
         }
 
         if (ActionState.CanDash && DashCompo.HasAvailableDash)
         {
             dashBufferExpiresAt = float.NegativeInfinity;
-            TryConsumeShellParry();
             DashCompo.Dash(dashDirection);
         }
         else if (dashBufferDuration > 0f && _currentHp > 0f)
@@ -186,7 +194,6 @@ public class Player : HealthModule, IDamageable
         if (dashBufferExpiresAt >= Time.time && ActionState.CanDash && DashCompo.HasAvailableDash && _currentHp > 0f)
         {
             dashBufferExpiresAt = float.NegativeInfinity;
-            TryConsumeShellParry();
             DashCompo.Dash(bufferedDashDirection);
         }
 
@@ -203,6 +210,13 @@ public class Player : HealthModule, IDamageable
 
     public override void GetDamage(float damage)
     {
+        if (damage <= 0f || _currentHp <= 0f)
+            return;
+        if (DashCompo.TryParry())
+        {
+            OnParrySucceeded?.Invoke(HitSource);
+            return;
+        }
         if (DashCompo.IsDashing) return;
         //여기 패링
 
@@ -343,7 +357,7 @@ public class Player : HealthModule, IDamageable
             return false;
 
         shellParryExpiresAt = float.NegativeInfinity;
-        RuntimeSkillVfx.PlayParry(this, transform.position);
+        OnParrySucceeded?.Invoke(HitSource);
         return true;
     }
 
@@ -357,6 +371,14 @@ public class Player : HealthModule, IDamageable
 
         //기존 체력 변수에 동기화 하기
         health = _currentHp;
+    }
+
+    public override void HealHp(float value)
+    {
+        float previous = _currentHp;
+        base.HealHp(value);
+        if (previous > 0f && _currentHp > previous)
+            OnHealed?.Invoke();
     }
 
     public void ApplyTemporaryMaxHealthBonus(float amount, float duration)
