@@ -11,27 +11,30 @@
         [SerializeField] private BachelorMovement _movement;
         
         [SerializeField] private bool _isDead;
+        [SerializeField, Min(1f)] private float startingHealth = 175f;
 
         private void Awake()
         {
             _snailBride = transform.parent.parent.GetComponentInParent<SnailBride>();
             _movement = transform.parent.GetComponentInChildren<BachelorMovement>();
 
-            Initialize(400);
+            Initialize(startingHealth);
         }
 
-        private void Update()
+        public override void GetDamage(float damage)
         {
-            if(!_isDead)
-                GetDamage(0);
-
-            if (_isDead)
-                _movement.StopMove();
+            if (damage > 0f && !_isDead)
+                base.GetDamage(damage);
         }
 
         private void OnEnable()
         {
             OnDeath += DieCall;
+        }
+
+        private void OnDisable()
+        {
+            OnDeath -= DieCall;
         }
 
         public void Initialize(float hp)
@@ -55,6 +58,7 @@
         void DieCall()
         {
             _isDead = true;
+            _movement.StopMove();
             
             _snailBride.DieCount();
         }

@@ -51,7 +51,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         private void GetEventFromLotus()
         {
             _usingFlower.OnCoolTimeReset -= GetEventFromLotus;
-            _owner.OnChaseEnter += OnMakeDealTime;
+            if (!_owner._isSecPhase)
+                _owner.OnChaseEnter += OnMakeDealTime;
             _owner.CoolTimeChecker.ResetLastAtk(AttackEnum.Lotus1);
             _owner.CoolTimeChecker.ChangeLockState(AttackEnum.Lotus1, false);
         }
@@ -64,8 +65,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         private void OnMakeDealTime()
         {
-            stateMachine.ChangeToDealTime(AttackEnum.Lotus, _data.DealTime);
             _owner.OnChaseEnter -= OnMakeDealTime;
+            if (!_owner._isSecPhase)
+                stateMachine.ChangeToDealTime(AttackEnum.Lotus, _data.DealTime);
         }
 
     }

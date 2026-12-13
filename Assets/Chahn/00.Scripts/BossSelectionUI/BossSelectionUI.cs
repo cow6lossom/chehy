@@ -16,8 +16,24 @@ public class BossSelectionUI : MonoBehaviour
     private int currentPage;
     private BossCardUI currentSelectedCard;
 
+    private Input lockedInput;
+
+    private void OnDisable()
+    {
+        if (lockedInput != null)
+            lockedInput.SetPanelOpen(this, false);
+        lockedInput = null;
+    }
+
     private void OnEnable()
     {
+        Player player = GameSession.Instance != null ? GameSession.Instance.player : null;
+        lockedInput = player != null ? player.InputCompo : null;
+        if (lockedInput != null && !lockedInput.isActiveAndEnabled)
+            lockedInput = null;
+        if (lockedInput != null)
+            lockedInput.SetPanelOpen(this, true);
+
         currentPage = 0;
         
         ClearSelection();
@@ -27,6 +43,10 @@ public class BossSelectionUI : MonoBehaviour
 
     private void Awake()
     {
+        MenuButtonFeedback.Attach(leftArrow);
+        MenuButtonFeedback.Attach(rightArrow);
+        MenuButtonFeedback.Attach(confirmButton);
+
         leftArrow.onClick.AddListener(OnLeftArrowClicked);
         rightArrow.onClick.AddListener(OnRightArrowClicked);
         confirmButton.onClick.AddListener(LoadBossScene);

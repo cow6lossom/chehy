@@ -20,6 +20,18 @@ namespace Chahn._00.Scripts.BattleFeedback
         [Tooltip("이 CapsuleCollider2D의 안쪽은 보이고, 바깥쪽만 어둡게 표시됩니다.")]
         [SerializeField] private CapsuleCollider2D visibleAreaCollider;
 
+        public bool TryGetArenaCenter(out Vector3 center)
+        {
+            if (visibleAreaCollider == null)
+            {
+                center = default;
+                return false;
+            }
+
+            center = visibleAreaCollider.transform.TransformPoint(visibleAreaCollider.offset);
+            return true;
+        }
+
         private GameObject rendererObject;
         private SpriteRenderer darknessRenderer;
         private Texture2D generatedTexture;

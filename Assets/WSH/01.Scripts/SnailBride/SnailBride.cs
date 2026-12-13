@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using WSH._01.Scripts.SO;
 
@@ -16,6 +17,12 @@ namespace WSH._01.Scripts.SnailBride
         [SerializeField] private bool _secondPage;
         [SerializeField] private bool _allDie;
         private bool _initialized;
+
+        public bool IsInRecovery => isActiveAndEnabled && _skills != null && _skills.IsRecovering;
+        public bool IsWaitingForPhaseTwo =>
+            _initialized && !_secondPage && _isLiveBachelorCount <= 0;
+
+        public event Func<Action, bool> PlayPhaseTwoCutscene;
         
         [Header("Bachelor")]
         
@@ -24,13 +31,14 @@ namespace WSH._01.Scripts.SnailBride
 
         private void Awake()
         {
-            _isLiveBachelorCount = GetComponentsInChildren<Bachelor.Bachelor>(true).Length;
+            _isLiveBachelorCount = GetComponentsInChildren<Bachelor.Bachelor>().Length;
 
             _skills = GetComponentInChildren<SnailBrideSkill>();
             _movement = GetComponentInChildren<SnailBrideMovement>();
             _health = GetComponentInChildren<SnailBrideHealth>();
             _animation = GetComponent<SnailBrideAnimation>();
             
+            _skills.SetValue(_skillListSO);
             _health.GetStat(_skillListSO.MaxHealth);
         }
 
@@ -40,12 +48,10 @@ namespace WSH._01.Scripts.SnailBride
                 return;
 
             _playerTrm = playerTransform;
-            _skills.SetValue(_skillListSO);
             _skills.Initialize(playerTransform);
             _movement.Initialize(_skillListSO.Speed);
 
-            foreach (Bachelor.Bachelor bachelor in
-                     GetComponentsInChildren<Bachelor.Bachelor>(true))
+            foreach (Bachelor.Bachelor bachelor in GetComponentsInChildren<Bachelor.Bachelor>(true))
             {
                 bachelor.Initialize(playerTransform);
             }
@@ -63,14 +69,11 @@ namespace WSH._01.Scripts.SnailBride
             if (_secondPage)
                 return;
             
-            if (_isLiveBachelorCount <= 0 && _health._currentHp <= 2501)
-            {
-                AllDieBachelor();
-            }
-
             if (_isLiveBachelorCount <= 0)
             {
                 _skills.AllDie();
+                if (_health.HasReachedSecondPhaseThreshold)
+                    BeginPhaseTwoTransition();
             }
         }
 
@@ -86,20 +89,25 @@ namespace WSH._01.Scripts.SnailBride
 
         public void DieCount()
         {
-            _isLiveBachelorCount--;
+            _isLiveBachelorCount = Mathf.Max(0, _isLiveBachelorCount - 1);
         }
 
-        void AllDieBachelor()
+        private void BeginPhaseTwoTransition()
         {
             _secondPage = true;
-            _health.EnterSecondPhase();
-            _skills.SecondPage();
+            if (PlayPhaseTwoCutscene?.Invoke(() => CompletePhaseTwoTransition(skipTransform: true)) != true)
+                CompletePhaseTwoTransition(skipTransform: false);
+        }
+
+        private void CompletePhaseTwoTransition(bool skipTransform)
+        {
+            _health.BeginSecondPhase();
+            _skills.SecondPage(skipTransform);
         }
 
         void Dead()
         {
             _skills.Dead();
-            gameObject.SetActive(false);
         }
     }
 }

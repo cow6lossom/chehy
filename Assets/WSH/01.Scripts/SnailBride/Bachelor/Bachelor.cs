@@ -30,6 +30,10 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         [SerializeField] private bool _isLive;
         [SerializeField] private bool _threeAttack;
         private bool _initialized;
+        private Coroutine _deathRoutine;
+
+        public event Action CommandRushStarted;
+        public bool IsAlive => _isLive && isActiveAndEnabled && _health != null && _health._currentHp > 0f;
         
         [SerializeField] private LayerMask _whatIsPlayer;
 
@@ -55,6 +59,11 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _health.OnDeath += Dead;
         }
 
+        private void OnDisable()
+        {
+            _health.OnDeath -= Dead;
+        }
+
         public void Initialize(Transform playerTransform)
         {
             if (_initialized || playerTransform == null)
@@ -68,12 +77,12 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
         private void Update()
         {
-            if (!_initialized)
+            if (!_initialized || !IsAlive)
                 return;
 
             ThreeAttacking();
             
-            if (_attacking && _isLive)
+            if (_attacking)
                 return;
 
             Collider2D target = Physics2D.OverlapCircle(transform.position, _normalAttack.range, _whatIsPlayer);
@@ -105,18 +114,22 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
             _attacking = true;
             _twoCurrentAttackTime = _twoAttackCoolTime;
             _withLive.StartAttack();
-            yield return new WaitForSeconds(_withLive._readyTime + _withLive._dealTime);
+            yield return new WaitForSeconds(_withLive._readyTime + _withLive.ChargeDuration + _withLive._dealTime);
             _attacking = false;
         }
 
         public void ThreeSkill()
         {
+            if (!IsAlive)
+                return;
+
             _attacking = true;
             _threeAttack = true;
             AllCoroutineCancel();
             _animation.SetMoving(true);
             _movement.StartMove();
             StartCoroutine(ThreeSkillCoroutine());
+            CommandRushStarted?.Invoke();
         }
 
         void ThreeAttacking()
@@ -128,16 +141,30 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
 
             if (target != null && target.TryGetComponent<HealthModule>(out HealthModule health))
             {
+                if (!_handActive.SelectAttack(this))
+                    return;
+
                 _threeAttack = false;
-                _handActive.SelectAttack();
+                _movement.StopMove();
             }
         }
 
         IEnumerator ThreeSkillCoroutine()
         {
             yield return new WaitForSeconds(_list.SnailBrideList[0].ReadyTime * 2 + 3 + _list.SnailBrideList[0].RecoveryTime);
+            if (_threeAttack)
+                FinishHandSignal();
+        }
+
+        public void FinishHandSignal()
+        {
+            if (!IsAlive)
+                return;
+
             _attacking = false;
             _threeAttack = false;
+            _movement.StartMove();
+            _animation.SetMoving(true);
         }
 
         void AllCoroutineCancel()
@@ -149,16 +176,21 @@ namespace WSH._01.Scripts.SnailBride.Bachelor
         void Dead()
         {
             _isLive = false;
+            _threeAttack = false;
             _attacking = false;
+            _handActive?.CancelAttack(this);
             StopAllCoroutines();
             AllCoroutineCancel();
-            _animation.PlayDeath();
-            StartCoroutine(Disappear());
+
+            // 즉시 비활성화하지 않고 사망 애니메이션을 끝까지 보여준 뒤 제거한다.
+            float deathAnimationDuration = _animation.PlayDeath();
+            _deathRoutine = StartCoroutine(DisableAfterDeathAnimation(deathAnimationDuration));
         }
-        
-        IEnumerator Disappear()
+
+        private IEnumerator DisableAfterDeathAnimation(float duration)
         {
-            yield return new WaitForSeconds(3f);
+            yield return new WaitForSeconds(Mathf.Max(0f, duration));
+            _deathRoutine = null;
             gameObject.SetActive(false);
         }
 

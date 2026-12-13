@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Stage : MonoBehaviour
 {
@@ -8,23 +7,6 @@ public class Stage : MonoBehaviour
     [SerializeField] private BossUIDataSO currentBoss;
     [SerializeField] private BossProgressSO bossProgress;
     
-    [SerializeField] private Tyu.Scripts.Modules.HealthModule bossHealth;
-    public BossUIDataSO CurrentBoss => currentBoss;
-    public event Action BossDefeated;
-
-    private void OnEnable()
-    {
-        if (bossHealth != null)
-            bossHealth.OnDeath += Execute;
-    }
-
-    private void OnDisable()
-    {
-        if (bossHealth != null)
-            bossHealth.OnDeath -= Execute;
-    }
-
-    private bool rewardPending;
     public bool IsCleared { get; private set; }
     
 
@@ -44,17 +26,6 @@ public class Stage : MonoBehaviour
         IsCleared = true;
         
         bossProgress.MarkBossDefeated(currentBoss.BossId);
-        rewardPending = BossDefeated != null;
-        if (rewardPending)
-            BossDefeated.Invoke();
-        else
-            GameWinHandler?.Invoke();
-    }
-
-    public void FinishReward()
-    {
-        if (!rewardPending) return;
-        rewardPending = false;
         GameWinHandler?.Invoke();
     }
 
@@ -70,9 +41,7 @@ public class Stage : MonoBehaviour
 
     public void ChangeStage(int stageNum)
     {
-        if (rewardPending) return;
-        OnNextStage?.Invoke();
-        SceneManager.LoadScene(stageNum);
+        SceneFadeTransition.LoadScene(stageNum, 0.5f, 0.5f, () => OnNextStage?.Invoke());
     }
     
 }

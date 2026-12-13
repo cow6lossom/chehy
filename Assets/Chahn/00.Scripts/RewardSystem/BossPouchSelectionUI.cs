@@ -1,5 +1,5 @@
 using System;
-using System.Collections.Generic;
+using Chahn._00.Scripts.BattleHUD;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -8,76 +8,198 @@ namespace Chahn._00.Scripts.RewardSystem
 {
     public class BossPouchSelectionUI : MonoBehaviour
     {
-        [SerializeField] private Button currentPouchButton;
-        [SerializeField] private TextMeshProUGUI title;
+        [Header("Pouch Buttons")] [SerializeField]
+        private Button currentPouchButton;
+
+        [SerializeField] private Button bossPouchButton;
+        
         [SerializeField] private Button confirmButton;
 
-        private readonly List<Button> cards = new List<Button>();
-        [SerializeField] private TextMeshProUGUI confirmText;
-        private Button selectedCard;
-        private Skill selectedSkill;
+        [Header("Pouch Selection")] 
+        [SerializeField] private GameObject currentPouchHighlight; //현재 복주머니 선택시 보이는 테두리
+        
+        [SerializeField] private GameObject bossPouchHighlight; //보스 복주머니 선택하면 그 테두리
+
+        [Header("Temporary SKill Text")] 
+        [SerializeField] private TextMeshProUGUI currentSkillText; //현재 복주머니가 가진 스킬 이름 
+        [SerializeField] private TextMeshProUGUI bossSkillText; //보스 복주머니 스킬 표시
+
+        [Header("Skill Icons")]
+        [SerializeField] private Image currentSkillIcon;
+        [SerializeField] private Image bossSkillIcon;
+        [SerializeField] private Sprite iconFrameSprite;
+        private Image currentSkillFrame;
+        private Image bossSkillFrame;
+        [SerializeField] private Sprite defaultSkillIcon;
+        [SerializeField] private Sprite redbeanSkillIcon;
+        [SerializeField] private Sprite janghwaHongryeonSkillIcon;
+        [SerializeField] private Sprite snailBrideSkillIcon;
+
+        private Skill currentSkill; //현재 보유하고 있는 복주머니의 스킬
+        
+        private Skill bossSkill; //보스 복주머니 안에 있는 스킬
+        
+        private Skill? selectedSkill; //선택한 스킬 (비울수도 있으니 ?로 )
+        
         public event Action<Skill> OnConfirmed;
 
         private void Awake()
         {
-            confirmButton.onClick.AddListener(Confirm);
+            currentSkillIcon = ResolveSkillIcon(
+                currentSkillIcon,
+                currentPouchButton,
+                "CurrentSkillIcon");
+
+            bossSkillIcon = ResolveSkillIcon(
+                bossSkillIcon,
+                bossPouchButton,
+                "BossSkillIcon");
+
+            currentPouchButton.onClick.AddListener(HandleCurrentPouchClicked);
+            bossPouchButton.onClick.AddListener(HandleBossPouchClicked);
+            confirmButton.onClick.AddListener(HandleConfirmClicked);
+            ClearSelection();
         }
 
-        public void Open(PlayerSkill player, BossUIDataSO boss)
+        private void OnDestroy()
         {
+            currentPouchButton.onClick.RemoveListener(HandleCurrentPouchClicked);
+            bossPouchButton.onClick.RemoveListener(HandleBossPouchClicked);
+            confirmButton.onClick.RemoveListener(HandleConfirmClicked);
+        }
+
+        public void Open(Skill playerCurrentSkill, Skill bossRewardSkill)
+        {
+            
+            currentSkill = playerCurrentSkill;
+            bossSkill = bossRewardSkill;
+            
+            currentSkillText.SetText(currentSkill.ToString());
+            
+            bossSkillText.SetText(bossSkill.ToString());
+
             gameObject.SetActive(true);
-            title.text = boss.BossName + " 처치  /  장착할 스킬 선택";
-            currentPouchButton.gameObject.SetActive(false);
-            confirmText.text = "장착";
-            confirmButton.interactable = false;
+            SetSkillIcon(currentSkillIcon, currentSkill, ref currentSkillFrame);
+            SetSkillIcon(bossSkillIcon, bossSkill, ref bossSkillFrame);
 
-            int count = player.OwnedSkills.Count;
-            for (int i = 0; i < count; i++)
+            ClearSelection(); //이전에 선택한게 있다면 일단 클리어 초기화
+        }
+
+        private Image ResolveSkillIcon(
+            Image icon,
+            Button parentButton,
+            string iconObjectName)
+        {
+            if (icon != null)
+                return icon;
+
+            Transform existingIcon = parentButton.transform.Find(iconObjectName);
+            if (existingIcon != null &&
+                existingIcon.TryGetComponent(out Image existingImage))
             {
-                Skill type = player.OwnedSkills[i];
-                SkillBase skill = player.GetSkill(type);
-                Button card = Instantiate(currentPouchButton, transform);
-                cards.Add(card);
-                RectTransform rect = (RectTransform)card.transform;
-                rect.anchoredPosition = new Vector2((i - (count - 1) * 0.5f) * 335f, 0f);
-
-                string status = type == boss.RewardSkill ? "이번 보스 보상" : "보유 스킬";
-                if (type == player.currentskill)
-                    status += " (장착 중)";
-
-                TextMeshProUGUI label = card.GetComponentInChildren<TextMeshProUGUI>(true);
-                label.text = status + "\n\n<size=130%>" + skill.DisplayName
-                    + "</size>\n\n" + skill.Description;
-                card.onClick.AddListener(() => Select(card, skill));
-                card.gameObject.SetActive(true);
+                return existingImage;
             }
+
+            GameObject iconObject = new(iconObjectName, typeof(RectTransform), typeof(Image));
+            RectTransform rectTransform = iconObject.GetComponent<RectTransform>();
+            rectTransform.SetParent(parentButton.transform, false);
+            rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            rectTransform.anchoredPosition = new Vector2(0f, 110f);
+            rectTransform.sizeDelta = new Vector2(200f, 200f);
+            rectTransform.SetAsFirstSibling();
+
+            Image image = iconObject.GetComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
         }
 
-        private void Select(Button card, SkillBase skill)
+        private void SetSkillIcon(Image targetImage, Skill skill, ref Image frame)
         {
-            if (selectedCard != null)
-                selectedCard.image.color = currentPouchButton.image.color;
+            if (targetImage == null)
+                return;
 
-            selectedCard = card;
-            selectedSkill = skill.SkillType;
-            confirmText.text = skill.DisplayName + " 장착";
-            selectedCard.image.color = new Color(0.22f, 0.44f, 0.39f);
-            confirmButton.interactable = true;
+            targetImage.sprite = GetSkillIcon(skill);
+            targetImage.enabled = targetImage.sprite != null;
+            IconFrame.Update(targetImage, iconFrameSprite, ref frame);
         }
 
-        private void Confirm()
+        private Sprite GetSkillIcon(Skill skill)
         {
-            if (selectedCard != null)
-                OnConfirmed?.Invoke(selectedSkill);
+            return skill switch
+            {
+                Skill.A2 => redbeanSkillIcon,
+                Skill.A3 => janghwaHongryeonSkillIcon,
+                Skill.A4 => snailBrideSkillIcon,
+                _ => defaultSkillIcon
+            };
         }
 
         public void Close()
         {
-            foreach (Button card in cards)
-                Destroy(card.gameObject);
-            cards.Clear();
-            selectedCard = null;
+            ClearSelection();
             gameObject.SetActive(false);
         }
+
+        private void HandleCurrentPouchClicked()
+        {
+            ToggleSelection(currentSkill); //현재 복주머니를 선택 또는 해제
+        }
+
+        private void HandleBossPouchClicked()
+        {
+            ToggleSelection(bossSkill); //보스 복주머니를 선택 또는 해제
+        }
+
+        private void ToggleSelection(Skill skill)
+        {
+            if (selectedSkill != null && selectedSkill == skill)
+            {
+                selectedSkill = null;
+            }
+            else
+            {
+                selectedSkill = skill;
+            }
+
+            RefreshSelection(); //선택 테두리 변경 또는 해체
+        }
+
+        private void RefreshSelection()
+        {
+            bool isCurrentSelected = selectedSkill != null && selectedSkill == currentSkill;
+            
+            bool isBossSelected = selectedSkill != null && selectedSkill == bossSkill;
+            
+            currentPouchHighlight.SetActive(isCurrentSelected);
+            bossPouchHighlight.SetActive(isBossSelected);
+            
+            confirmButton.interactable = selectedSkill != null;
+        }
+        
+        private void HandleConfirmClicked()
+        {
+            if (selectedSkill == null)
+                return;
+            
+            OnConfirmed?.Invoke(
+                selectedSkill.Value);
+        }
+        
+        private void ClearSelection()
+        {
+            // 선택한 스킬 제거
+            selectedSkill = null;
+
+            // 두 선택 테두리 모두 숨김
+            currentPouchHighlight.SetActive(false);
+            bossPouchHighlight.SetActive(false);
+
+            // 선택된 복주머니가 없으므로 확인 버튼 비활성화
+            confirmButton.interactable = false;
+        }
+        
     }
 }

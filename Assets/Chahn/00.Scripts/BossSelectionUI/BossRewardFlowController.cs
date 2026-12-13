@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -5,52 +6,62 @@ using Random = UnityEngine.Random;
 public class BossRewardFlowController : MonoBehaviour
 {
 
-    [SerializeField] private Stage stage;
+    [SerializeField] private RewardUI rewardUI;
     [SerializeField] private ShopConfig shopConfig;
 
     [SerializeField, Min(1)]
     private int passiveCandidateCount = 3;
 
-    [SerializeField] private RewardUI rewardUI;
-    private readonly List<PassiveBase> passiveCandidates = new List<PassiveBase>();
+    private readonly List<PassiveBase> passiveCandidates = new();
+    
+    private bool rewardsStarted;
+    private bool isRewarding;
+    private bool isPassiveSelected;
+    private bool isPouchSelected;
+ 
 
-    private void OnEnable()
+    public void BeginReward()
     {
-        if (stage != null)
-            stage.BossDefeated += BeginReward;
-    }
+        if (rewardsStarted)
+            return;
 
-    private void OnDisable()
-    {
-        if (stage != null)
-            stage.BossDefeated -= BeginReward;
-    }
+        if (GameSession.Instance == null || GameSession.Instance.CurrencyWallet == null)
+        {
+            Debug.LogError("Boss rewards require a currency wallet.", this);
+            return;
+        }
 
-    private void BeginReward()
-    {
-        Player player = GameSession.Instance.player;
-        Skill reward = stage.CurrentBoss.RewardSkill;
-        player.SkillCompo.UnlockSkill(reward);
+        rewardsStarted = true;
         GameSession.Instance.CurrencyWallet.Add(250);
-        GeneratePassiveCandidates();
-        rewardUI.Open(player, stage.CurrentBoss, passiveCandidates);
+
+        if (rewardUI == null)
+        {
+            Debug.LogError("Boss reward UI is missing.", this);
+            return;
+        }
+
+        bool hasPassiveCandidates = GeneratePassiveCandidates();
+        isRewarding = true;
+        isPouchSelected = false;
+        isPassiveSelected = false;
+        rewardUI.Open(hasPassiveCandidates ? passiveCandidates : Array.Empty<PassiveBase>());
     }
 
-    private void GeneratePassiveCandidates()
+    private bool GeneratePassiveCandidates()
     {
         passiveCandidates.Clear();
 
         if (shopConfig == null)
         {
             Debug.LogError("보상 후보 생성에 사용할 ShopConfig가 연결되지 않았습니다.", this);
-            return;
+            return false;
         }
 
         if (GameSession.Instance == null ||
             GameSession.Instance.PassiveManager == null)
         {
             Debug.LogError("GameSession 또는 PassiveManager가 없습니다.", this);
-            return;
+            return false;
         }
 
         PassiveManager passiveManager = GameSession.Instance.PassiveManager;
@@ -62,9 +73,6 @@ public class BossRewardFlowController : MonoBehaviour
                 continue;
 
             PassiveBase ownedPassive = FindOwnedPassive(passiveManager, passiveData);
-
-            if (ownedPassive == null && !passiveManager.HasFreeSlot)
-                continue;
 
             if (ownedPassive != null && ownedPassive.Level >= 3)
                 continue;
@@ -98,6 +106,7 @@ public class BossRewardFlowController : MonoBehaviour
                 this);
         }
 
+        return passiveCandidates.Count > 0;
     }
 
     private static PassiveBase FindOwnedPassive(
@@ -113,15 +122,34 @@ public class BossRewardFlowController : MonoBehaviour
         return null;
     }
     
-    public bool TakePassive(PassiveBase passive)
+    public bool PassiveSelected(PassiveBase selectedPassive)
     {
-        if (!passiveCandidates.Contains(passive)) return false;
-        return GameSession.Instance.PassiveManager.AddPassive(passive);
+        if (selectedPassive == null) return false;
+        PassiveManager passiveManager = GameSession.Instance.PassiveManager;
+
+        if (passiveManager == null) return false;
+
+        if (!passiveManager.AddPassive(selectedPassive))
+            return false;
+        
+        isPassiveSelected = true;
+        return true;
     }
 
-    public void FinishReward()
+    public bool PouchSelected(Skill selectedSkill)
     {
-        passiveCandidates.Clear();
-        stage.FinishReward();
+        Player player = GameSession.Instance.player;
+        if (player == null) return false;
+        player.SkillCompo.SkillChange(selectedSkill);
+        
+        
+        isPouchSelected = true;
+        isRewarding = false;
+        
+        return true;
     }
+    
+    //PassiveSelected 실행됨 -> 선택되고 true면 RewardUI스크립트에서 ui 표시하고 등등함 -> 그럼 이제 PouchSelection UI가 켜짐 ->
+    //복주머니 선택함 -> PouchSelected 호출됨 -> if (true) 면 ui관련된거 표시되거나 하고 꺼짐(RewardUI스크립트에서)
+   
 }

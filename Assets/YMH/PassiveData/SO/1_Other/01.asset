@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: 1
   PassiveName: "\uADFC"
   Description: "\uACF5\uACA9\uB825\uC774 6% \uC99D\uAC00\uD55C\uB2E4."
-  Icon: {fileID: 0}
+  Icon: {fileID: 9085661637343841695, guid: bbeb18c471db6d943b57f34b179104bf, type: 3}
   Type: 1
   ActivationCondition: 0
   Effects:

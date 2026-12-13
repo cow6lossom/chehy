@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Tyu.Scripts.Modules;
@@ -5,15 +6,13 @@ using UnityEngine;
 
 public enum Skill
 {
-    // Unity 에셋에 저장된 스킬 번호를 유지한다.
-    A1 = 0,
-    A3 = 2,
-    A4 = 3,
-    A5 = 4
+    A1, A2, A3, A4, A5
 }
 public class PlayerSkill : MonoBehaviour
 {
     [field: SerializeField] public Skill currentskill { get; private set; }
+
+    public event Action<Skill> OnSkillChanged;
     
     [SerializeField] private InteractModule interactModule;
     [SerializeField] private InventoryUI inventoryUI;
@@ -34,28 +33,10 @@ public class PlayerSkill : MonoBehaviour
     private Coroutine skillRoutine;
 
     private Skill startingSkill;
-    private readonly List<Skill> ownedSkills = new List<Skill>();
-    public IReadOnlyList<Skill> OwnedSkills => ownedSkills;
-
-    public void UnlockSkill(Skill skill)
-    {
-        if (!ownedSkills.Contains(skill))
-            ownedSkills.Add(skill);
-    }
-
-    public SkillBase GetSkill(Skill type)
-    {
-        foreach (SkillBase skill in skills)
-            if (skill.SkillType == type)
-                return skill;
-
-        return null;
-    }
 
     private void Awake()
     {
         startingSkill = currentskill;
-        UnlockSkill(startingSkill);
     }
         
 
@@ -66,6 +47,12 @@ public class PlayerSkill : MonoBehaviour
 
         skills = player.GetComponentsInChildren<SkillBase>();
         //플레이어 하위의 모든 스킬 skillBase가져오기
+
+        foreach (SkillBase skill in skills)
+        {
+            skill.CooldownRequested -= HandleCooldownRequested;
+            skill.CooldownRequested += HandleCooldownRequested;
+        }
     }
 
     public void UseSkill()
@@ -84,9 +71,6 @@ public class PlayerSkill : MonoBehaviour
             if (skill.SkillType != currentskill)
                 continue;
             //현제 내가 실행하고 싶은 타입이 아니라면 실행하지 않기
-
-            coolTimes[currentskill] = Time.time + skill.CoolTime;
-
 
             skillRoutine = StartCoroutine(RunSkill(skill));
             return;
@@ -110,7 +94,20 @@ public class PlayerSkill : MonoBehaviour
         yield return skill.Excute(context);
         //선택된 스킬 실행
 
+        if (!skill.HandlesOwnCooldown)
+            StartCooldown(skill.SkillType, skill.CoolTime);
+
         EndSkill();
+    }
+
+    private void HandleCooldownRequested(Skill skill, float seconds)
+    {
+        StartCooldown(skill, seconds);
+    }
+
+    private void StartCooldown(Skill skill, float seconds)
+    {
+        coolTimes[skill] = Time.time + Mathf.Max(0f, seconds);
     }
 
     private void EndSkill()
@@ -140,13 +137,27 @@ public class PlayerSkill : MonoBehaviour
     {
         if(isPlayingSkill) return;
 
+        if (currentskill == skill) return;
+
         currentskill = skill;
+        OnSkillChanged?.Invoke(currentskill);
     }
     //스킬 사용중이면 바꾸지못하게하고 현제 실행하려고하는 스킬 실행
 
     private void OnDisable()
     {
         CancelSkill();
+    }
+
+    private void OnDestroy()
+    {
+        if (skills == null) return;
+
+        foreach (SkillBase skill in skills)
+        {
+            if (skill != null)
+                skill.CooldownRequested -= HandleCooldownRequested;
+        }
     }
 
     public void InteractPressed()
@@ -161,6 +172,17 @@ public class PlayerSkill : MonoBehaviour
         if (inventoryUI == null) return;
         
         inventoryUI.ToggleInventory();
+    }
+
+    public void SetInventoryUI(InventoryUI sceneInventoryUI)
+    {
+        inventoryUI = sceneInventoryUI;
+    }
+
+    public void ClearInventoryUI(InventoryUI sceneInventoryUI)
+    {
+        if (inventoryUI == sceneInventoryUI)
+            inventoryUI = null;
     }
 
     public void ItemUsed()
@@ -182,8 +204,7 @@ public class PlayerSkill : MonoBehaviour
 
         coolTimes.Clear();
         currentskill = startingSkill;
-        ownedSkills.Clear();
-        UnlockSkill(startingSkill);
+        OnSkillChanged?.Invoke(currentskill);
 
         itemHandler?.ResetItem();
     }

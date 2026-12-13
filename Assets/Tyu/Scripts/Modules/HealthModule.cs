@@ -14,6 +14,28 @@ namespace Tyu.Scripts.Modules
         public event Action OnDamaged;
         public event Action OnDeath;
         protected IDamageable _owner;
+        public static Transform HitSource { get; private set; }
+        public static Transform HitTarget { get; private set; }
+
+        public static void ApplyHit<T>(T target, float damage, Transform source) where T : class
+        {
+            Transform previousSource = HitSource;
+            Transform previousTarget = HitTarget;
+            HitSource = source;
+            HitTarget = target is Component component ? component.transform : null;
+            try
+            {
+                if (target is HealthModule health)
+                    health.GetDamage(damage);
+                else if (target is IDamageable damageable)
+                    damageable.GetDamage(damage);
+            }
+            finally
+            {
+                HitSource = previousSource;
+                HitTarget = previousTarget;
+            }
+        }
 
         public virtual void Initialize(StatementSettingSO data, IDamageable owner)
         {

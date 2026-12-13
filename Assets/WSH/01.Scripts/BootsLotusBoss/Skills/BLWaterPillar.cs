@@ -7,6 +7,8 @@ namespace WSH._01.Scripts.BootsLotusBoss
 {
     public class BLWaterPillar : MonoBehaviour
     {
+        [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
         [Header("StatSO")]
         [SerializeField] private BLBossStatDataSO blBossStat;
         
@@ -25,6 +27,14 @@ namespace WSH._01.Scripts.BootsLotusBoss
     
         [SerializeField] private LayerMask _whatIsPlayer;
         
+        private LotusBoss lotusVisual;
+        private GameObject waterPath;
+
+        private void Awake()
+        {
+            lotusVisual = _lotus.GetComponent<LotusBoss>();
+        }
+
         void SettingValue()
         {
             _range = new Vector2(blBossStat.Range, 1.5f);
@@ -39,13 +49,14 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         void Attack()
         {
+            transform.parent.GetComponent<BootsLotusAttack>().ShowRecovery(_lotus, _dealTime);
             Collider2D[] target = Physics2D.OverlapBoxAll(_centerTrm.position, _range, _whatIsPlayer);
 
             foreach (var player in target)
             {
                 if (player.TryGetComponent<HealthModule>(out var health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, _lotus);
                 }
             }
             StartCoroutine(DealTime());
@@ -54,9 +65,32 @@ namespace WSH._01.Scripts.BootsLotusBoss
         public IEnumerator NoticeTime()
         {
             Debug.Log(1);
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_boots, new Vector3(-8, -5, 0));
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_lotus, new Vector3(8, -5, 0));
-            yield return new WaitForSeconds(_noticeTime);
+            BootsLotusMovement movement = transform.root.GetComponentInChildren<BootsLotusMovement>();
+            movement.BossExit(_boots, new Vector3(-8, -5, 0));
+            movement.BossExit(_lotus, new Vector3(8, -5, 0));
+            transform.parent.GetComponent<BootsLotusAttack>().SetWarning(_lotus);
+            const float stompWindup = 0.2f;
+            float windup = Mathf.Min(stompWindup, _noticeTime);
+            waterPath = lotusVisual.PlayEffect(LotusBoss.WaterPath, "Lotus Water Path",
+                _centerTrm.position, new Color(0.65f, 1f, 0.62f, 0.9f), -5,
+                _noticeTime + movement.AppearanceCameraLeadTime, _range.x);
+
+            yield return new WaitForSeconds(_noticeTime - windup + movement.AppearanceCameraLeadTime);
+            lotusVisual.PlayStomp();
+            attackFeel.Warning(this, _centerTrm.position, _range, BossAttackFeel.Water, windup);
+            yield return new WaitForSeconds(windup);
+
+            if (waterPath != null)
+                Destroy(waterPath);
+            int columns = Mathf.Max(1, Mathf.CeilToInt(_range.x / 2.4f));
+            for (int i = 0; i < columns; i++)
+            {
+                float x = ((i + 0.5f) / columns - 0.5f) * _range.x;
+                lotusVisual.PlayEffect(LotusBoss.WaterPillar, "Lotus Water Pillar",
+                    _centerTrm.position + Vector3.right * x, new Color(0.40f, 1f, 0.45f), 1,
+                    width: _range.x / columns);
+            }
+            attackFeel.Impact(this, _centerTrm.position, _range, BossAttackFeel.Water);
             Attack();
         }
 
@@ -78,8 +112,9 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         public void Dead()
         {
-            StopCoroutine(NoticeTime());
-            StopCoroutine(DealTime());
+            StopAllCoroutines();
+            if (waterPath != null)
+                Destroy(waterPath);
         }
 
         private void OnDrawGizmos()
