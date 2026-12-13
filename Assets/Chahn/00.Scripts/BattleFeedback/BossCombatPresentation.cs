@@ -191,6 +191,14 @@ namespace Chahn._00.Scripts.BattleFeedback
         [SerializeField] private Color secondSlashOuterColor = new(0.16f, 0.49f, 1f, 1f);
         [SerializeField, Min(0.01f)] private float firstSlashDuration = 0.24f;
         [SerializeField, Min(0.01f)] private float secondSlashDuration = 0.17f;
+        [Tooltip("픽셀 참격 프레임(1타). 비어 있으면 LineRenderer 궤적을 쓴다.")]
+        [SerializeField] private Sprite[] slashFrames;
+        [Tooltip("픽셀 참격 프레임(2타 가로 베기).")]
+        [SerializeField] private Sprite[] secondSlashFrames;
+        [Tooltip("대각선 방향 픽셀 참격 프레임(1타).")]
+        [SerializeField] private Sprite[] diagonalSlashFrames;
+        [Tooltip("대각선 방향 픽셀 참격 프레임(2타).")]
+        [SerializeField] private Sprite[] diagonalSecondSlashFrames;
         [SerializeField, Min(1f)] private float finishingSlashScale = 1.9f;
         private int basicSlashFrame = -1;
         private int basicSlashCombo;
@@ -256,6 +264,9 @@ namespace Chahn._00.Scripts.BattleFeedback
         private CameraMode cameraMode;
         private bool battleIntroCompleted;
         public bool IsBattleIntroComplete => !playBattleIntro || battleIntroCompleted;
+        public bool IsExternalCameraControlled => externalCameraControl;
+        public bool IsBattleHudReady => IsBattleIntroComplete && !IsExternalCameraControlled;
+        public bool IsPlayingDefeatSlice => defeatFreeze != null;
         private Coroutine battleIntroRoutine;
         private GameObject battleStartTitleOverlay;
         private Vector3 battleStartImpactCameraPosition;
@@ -404,6 +415,12 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             bossHealth = ResolveBossHealth();
             CreatePlayerDamageFlash();
+            Player dashingPlayer = player;
+            DashAfterimageTrail.Attach(
+                playerFramingRenderer as SpriteRenderer,
+                () => dashingPlayer != null &&
+                      dashingPlayer.DashCompo != null &&
+                      dashingPlayer.DashCompo.IsDashing);
             if (snailBride != null)
             {
                 snailBride.PlayPhaseTwoCutscene += PlaySnailBridePhaseTwoCutscene;
@@ -447,8 +464,6 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (snailBride != null)
                 player.SetDashBufferDuration(dashInputBuffer);
             player.OnDamaged += HandlePlayerDamaged;
-            player.OnParrySucceeded += HandleParrySucceeded;
-            player.OnHealed += HandlePlayerHealed;
             if (bossHealth != null)
                 bossHealth.OnDamaged += HandleBossDamaged;
             subscribed = true;
@@ -775,7 +790,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                     IsValidCameraTarget(secondaryIntroAnimator.transform))
                 {
                     Transform secondaryTarget = secondaryIntroAnimator.transform;
-                    Vector2 playerWorldPosition = player.GroundPosition;
+                    Vector2 playerWorldPosition = player.transform.position;
                     float primaryDistance = Vector2.Distance(playerWorldPosition, resolvedBossTarget.position);
                     float secondaryDistance = Vector2.Distance(playerWorldPosition, secondaryTarget.position);
                     if (secondaryDistance < primaryDistance)
@@ -947,7 +962,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                 return;
 
             ApplyVerticalSorting(playerFramingRenderer, player.transform,
-                player.GroundPosition.y - player.transform.position.y + playerSortingYOffset);
+                player.transform.position.y - player.transform.position.y + playerSortingYOffset);
             ApplyVerticalSorting(bossRevealRenderer, GetCameraBossTarget(), bossSortingYOffset);
             KeepWaterAnimationBehindPlayer(bossRevealRenderer, bossAnimator);
 
@@ -993,7 +1008,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                 !bossRevealRenderer.gameObject.activeInHierarchy)
                 return;
 
-            float distanceSquared = (player.GroundPosition -
+            float distanceSquared = ((Vector2)player.transform.position -
                                      (Vector2)snailBride.transform.position).sqrMagnitude;
             float thresholdSquared = snailBrideBehindDistance * snailBrideBehindDistance;
             if (distanceSquared > thresholdSquared || playerFramingRenderer.sortingOrder >= bossRevealRenderer.sortingOrder)
@@ -2235,6 +2250,25 @@ namespace Chahn._00.Scripts.BattleFeedback
             Vector2 slashDirection = direction.sqrMagnitude > 0.01f
                 ? direction.normalized
                 : (Vector2)weapon.right;
+
+            Sprite[] straightFrames = horizontal ? secondSlashFrames : slashFrames;
+            Sprite[] diagonalFrames = horizontal ? diagonalSecondSlashFrames : diagonalSlashFrames;
+            if (straightFrames is { Length: > 0 })
+            {
+                StartCoroutine(PixelSlashVfx.Play(
+                    weapon,
+                    Vector3.zero,
+                    slashDirection,
+                    horizontal,
+                    horizontal ? secondSlashDuration : firstSlashDuration,
+                    straightFrames,
+                    diagonalFrames,
+                    combatantSortingLayerId,
+                    12000,
+                    horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX"));
+                return;
+            }
+
             StartCoroutine(PlaySlashArc(weapon.position, slashDirection, horizontal,
                 horizontal ? secondSlashInnerColor : slashInnerColor,
                 horizontal ? secondSlashOuterColor : slashOuterColor,
@@ -2279,15 +2313,11 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (actor == null)
                 return;
 
-            bool lethal = bossHealth._currentHp <= 0f;
-            if (lethal)
-                PlayFinishingSlash(actor, sprite);
-
             bool recoveryHit = recoveryFeedback != null && bossHealth._currentHp > 0f &&
                 recoveryFeedback.TryShatter(IsBossInRecovery, GetRecoveryPoint(),
                     actor.position - player.transform.position);
             ShowEnemyImpact(actor, sprite, attackShakeStrength * (recoveryHit ? recoveryHitShakeMultiplier : 1f),
-                lethal);
+                false);
         }
 
         private void PlayFinishingSlash(Transform actor, SpriteRenderer sprite)
@@ -2338,7 +2368,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             }
 
             Transform attacker = HealthModule.HitSource != null ? HealthModule.HitSource : GetCameraBossTarget();
-            Vector2 source = attacker != null ? (Vector2)attacker.position : player.GroundPosition + Vector2.up;
+            Vector2 source = attacker != null ? (Vector2)attacker.position : (Vector2)player.transform.position + Vector2.up;
             PauseActor(player.transform, playerFramingRenderer as SpriteRenderer, 0.08f, player.InputCompo);
             StartCoroutine(PlayPlayerImpact(player, source));
         }
@@ -2505,8 +2535,6 @@ namespace Chahn._00.Scripts.BattleFeedback
                 if (player.AnimationCompo != null)
                     player.AnimationCompo.OnFirstAttackImpact -= HandleFirstAttackImpact;
                 player.OnDamaged -= HandlePlayerDamaged;
-                player.OnParrySucceeded -= HandleParrySucceeded;
-                player.OnHealed -= HandlePlayerHealed;
                 if (snailBride != null)
                     player.SetDashBufferDuration(0f);
             }
@@ -2588,3 +2616,5 @@ namespace Chahn._00.Scripts.BattleFeedback
         }
     }
 }
+
+

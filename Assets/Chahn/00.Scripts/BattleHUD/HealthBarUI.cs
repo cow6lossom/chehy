@@ -8,9 +8,19 @@ namespace Chahn._00.Scripts.BattleHUD
     public sealed class HealthBarUI : MonoBehaviour
     {
         [SerializeField] private Image fillImage;
-        [SerializeField, Range(0f, 0.05f)] private float minimumVisibleFill;
+
+        [Header("Opening")]
+        [Tooltip("두루마리 틀 이미지. 등장할 때 아래 프레임을 차례로 보여 준다")]
+        [SerializeField] private Image frameImage;
+        [Tooltip("접힌 틀에서 펼친 틀 순서. 비우면 펼침 연출 없이 채움만 차오른다")]
+        [SerializeField] private Sprite[] openingFrames;
+        [SerializeField, Min(0.01f)] private float openingFrameTime = 0.038f;
+        [SerializeField, Min(0.01f)] private float openingFillDuration = 0.3f;
 
         private HealthModule targetHealth;
+        private float normalizedHp;
+        private float revealAmount = 1f;
+        private Coroutine openingRoutine;
         private Image delayedFillImage;
         private Coroutine delayedFillRoutine;
         private float lastPositiveFill;
@@ -62,15 +72,19 @@ namespace Chahn._00.Scripts.BattleHUD
                 return;
             }
 
-            float normalizedHp = currentHp > 0f
-                ? Mathf.Clamp(currentHp / targetHealth.MaxHp, minimumVisibleFill, 1f)
-                : 0f;
-            fillImage.fillAmount = normalizedHp;
+            normalizedHp = Mathf.Clamp01(currentHp / targetHealth.MaxHp);
+            fillImage.fillAmount = normalizedHp * revealAmount;
             if (normalizedHp > 0f)
                 lastPositiveFill = normalizedHp;
 
             if (delayedFillImage == null)
                 return;
+
+            if (revealAmount < 1f)
+            {
+                delayedFillImage.fillAmount = fillImage.fillAmount;
+                return;
+            }
 
             if (delayedFillRoutine != null)
                 StopCoroutine(delayedFillRoutine);
@@ -79,6 +93,55 @@ namespace Chahn._00.Scripts.BattleHUD
                 delayedFillImage.fillAmount = normalizedHp;
             else
                 delayedFillRoutine = StartCoroutine(AnimateDelayedFill(normalizedHp));
+        }
+
+        // 전투 HUD가 드러날 때: 틀이 펼쳐지고 체력이 0에서 차오른다.
+        public void PlayOpening()
+        {
+            if (!isActiveAndEnabled)
+                return;
+
+            if (openingRoutine != null)
+                StopCoroutine(openingRoutine);
+
+            openingRoutine = StartCoroutine(OpeningRoutine());
+        }
+
+        private IEnumerator OpeningRoutine()
+        {
+            SetReveal(0f);
+
+            if (frameImage != null && openingFrames != null && openingFrames.Length > 0)
+            {
+                Sprite openSprite = frameImage.sprite;
+                foreach (Sprite frame in openingFrames)
+                {
+                    frameImage.sprite = frame;
+                    yield return new WaitForSecondsRealtime(openingFrameTime);
+                }
+
+                frameImage.sprite = openSprite;
+            }
+
+            for (float time = 0f; time < openingFillDuration; time += Time.unscaledDeltaTime)
+            {
+                SetReveal(1f - Mathf.Pow(1f - time / openingFillDuration, 2f));
+                yield return null;
+            }
+
+            SetReveal(1f);
+            openingRoutine = null;
+        }
+
+        private void SetReveal(float amount)
+        {
+            revealAmount = amount;
+            if (fillImage == null)
+                return;
+
+            fillImage.fillAmount = normalizedHp * revealAmount;
+            if (delayedFillImage != null)
+                delayedFillImage.fillAmount = fillImage.fillAmount;
         }
 
         private void EnsureDelayedFill()
@@ -95,14 +158,14 @@ namespace Chahn._00.Scripts.BattleHUD
 
         private IEnumerator AnimateDelayedFill(float targetAmount)
         {
-            yield return new WaitForSecondsRealtime(0.18f);
+            yield return new WaitForSecondsRealtime(0.08f);
 
             while (delayedFillImage != null && delayedFillImage.fillAmount > targetAmount + 0.002f)
             {
                 delayedFillImage.fillAmount = Mathf.MoveTowards(
                     delayedFillImage.fillAmount,
                     targetAmount,
-                    Time.unscaledDeltaTime * 0.75f);
+                    Time.unscaledDeltaTime * 2f);
                 yield return null;
             }
 
