@@ -153,3 +153,5 @@ public class BossRewardFlowController : MonoBehaviour
     //복주머니 선택함 -> PouchSelected 호출됨 -> if (true) 면 ui관련된거 표시되거나 하고 꺼짐(RewardUI스크립트에서)
    
 }
+
+

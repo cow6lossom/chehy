@@ -26,6 +26,201 @@ public sealed class BossAttackFeel
         Play(owner, position, size, color, 0.24f, false, extraImpact);
     }
 
+    public void DirectionalWaterWave(MonoBehaviour owner, Vector3 origin, Vector2 direction,
+        float radius, float angleDegrees)
+    {
+        if (owner == null || radius <= 0f)
+            return;
+
+        if (direction.sqrMagnitude <= 0.001f)
+            direction = Vector2.right;
+        direction.Normalize();
+
+        // 판정 범위는 유지하고 물결 연출만 크게 보이도록 확장합니다.
+        float visualRadius = radius * 4f;
+
+        const float duration = 0.58f;
+        GameObject effect = new GameObject("Grudge FEEL Water Wave");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(effect, owner.gameObject.scene);
+        effect.transform.position = origin;
+        effect.transform.rotation = Quaternion.Euler(
+            0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        effect.transform.localScale = Vector3.one * 0.08f;
+
+        Shader shader = Shader.Find("Sprites/Default");
+        if (shader == null)
+            shader = Shader.Find("Universal Render Pipeline/Unlit");
+        if (shader == null)
+        {
+            UnityEngine.Object.Destroy(effect);
+            return;
+        }
+
+        Material material = new Material(shader) { name = "Runtime Grudge Water Wave" };
+        SpriteRenderer sourceRenderer = owner.transform.root.GetComponentInChildren<SpriteRenderer>();
+        int sortingLayerId = sourceRenderer != null ? sourceRenderer.sortingLayerID : 0;
+        int sortingOrder = sourceRenderer != null ? sourceRenderer.sortingOrder - 2 : 6;
+
+        MMF_Player feedbacks = effect.AddComponent<MMF_Player>();
+        feedbacks.AutoInitialization = false;
+        feedbacks.AddFeedback(new MMF_Scale
+        {
+            Mode = MMF_Scale.Modes.ToDestination,
+            AnimateScaleTarget = effect.transform,
+            AnimateScaleDuration = duration,
+            RemapCurveZero = 0f,
+            RemapCurveOne = 1f,
+            AnimateScaleTweenX = new MMTweenType(
+                new AnimationCurve(
+                    new Keyframe(0f, 0f, 0f, 4.5f),
+                    new Keyframe(0.72f, 1.05f),
+                    new Keyframe(1f, 1f)),
+                "Water wave spread"),
+            UniformScaling = true,
+            DestinationScale = Vector3.one
+        });
+
+        Color deepWater = new Color(0.04f, 0.56f, 0.68f, 0.8f);
+        Color foam = new Color(0.76f, 1f, 1f, 0.95f);
+        float clampedAngle = Mathf.Clamp(angleDegrees, 18f, 110f);
+        float[] arcRadii = { 0.32f, 0.52f, 0.73f, 0.9f, 1f };
+        for (int i = 0; i < arcRadii.Length; i++)
+        {
+            float width = Mathf.Lerp(0.16f, 0.07f, i / (arcRadii.Length - 1f));
+            Color color = Color.Lerp(deepWater, foam, i / (arcRadii.Length - 1f));
+            LineRenderer arc = CreateWaterArc(
+                effect.transform,
+                material,
+                sortingLayerId,
+                sortingOrder + i,
+                visualRadius * arcRadii[i],
+                clampedAngle,
+                width,
+                color,
+                i * 0.9f);
+            AddLineFade(feedbacks, arc, duration, color);
+        }
+
+        int foamCount = Mathf.Clamp(Mathf.RoundToInt(clampedAngle / 7f), 7, 15);
+        for (int i = 0; i < foamCount; i++)
+        {
+            float normalized = foamCount <= 1 ? 0.5f : i / (foamCount - 1f);
+            float angle = Mathf.Lerp(-clampedAngle * 0.48f, clampedAngle * 0.48f, normalized);
+            float radians = angle * Mathf.Deg2Rad;
+            Vector3 rayDirection = new Vector3(Mathf.Cos(radians), Mathf.Sin(radians), 0f);
+            float innerRadius = visualRadius * Mathf.Lerp(0.5f, 0.72f, Mathf.PingPong(i * 0.37f, 1f));
+            float outerRadius = Mathf.Min(
+                visualRadius,
+                innerRadius + visualRadius * (0.12f + (i % 3) * 0.035f));
+
+            LineRenderer streak = CreateWaterStreak(
+                effect.transform,
+                material,
+                sortingLayerId,
+                sortingOrder + arcRadii.Length + i,
+                rayDirection * innerRadius,
+                rayDirection * outerRadius,
+                0.055f + (i % 2) * 0.025f,
+                foam);
+            AddLineFade(feedbacks, streak, duration * 0.86f, foam);
+        }
+
+        feedbacks.Initialization();
+        feedbacks.PlayFeedbacks(origin);
+        UnityEngine.Object.Destroy(effect, duration + 0.08f);
+        UnityEngine.Object.Destroy(material, duration + 0.1f);
+    }
+
+    private static LineRenderer CreateWaterArc(Transform parent, Material material,
+        int sortingLayerId, int sortingOrder, float radius, float angleDegrees,
+        float width, Color color, float wavePhase)
+    {
+        GameObject arcObject = new GameObject("Expanding Water Arc");
+        arcObject.transform.SetParent(parent, false);
+        LineRenderer line = arcObject.AddComponent<LineRenderer>();
+        line.useWorldSpace = false;
+        line.sharedMaterial = material;
+        line.sortingLayerID = sortingLayerId;
+        line.sortingOrder = sortingOrder;
+        line.numCapVertices = 3;
+        line.numCornerVertices = 2;
+        line.widthMultiplier = width;
+        line.startColor = color;
+        line.endColor = color;
+
+        const int points = 31;
+        line.positionCount = points;
+        for (int i = 0; i < points; i++)
+        {
+            float progress = i / (points - 1f);
+            float angle = Mathf.Lerp(-angleDegrees * 0.5f, angleDegrees * 0.5f, progress) * Mathf.Deg2Rad;
+            float wave = Mathf.Sin(progress * Mathf.PI * 5f + wavePhase) * radius * 0.018f;
+            float currentRadius = radius + wave;
+            line.SetPosition(i, new Vector3(
+                Mathf.Cos(angle) * currentRadius,
+                Mathf.Sin(angle) * currentRadius,
+                0f));
+        }
+
+        return line;
+    }
+
+    private static LineRenderer CreateWaterStreak(Transform parent, Material material,
+        int sortingLayerId, int sortingOrder, Vector3 start, Vector3 end,
+        float width, Color color)
+    {
+        GameObject streakObject = new GameObject("Water Foam Streak");
+        streakObject.transform.SetParent(parent, false);
+        LineRenderer line = streakObject.AddComponent<LineRenderer>();
+        line.useWorldSpace = false;
+        line.sharedMaterial = material;
+        line.sortingLayerID = sortingLayerId;
+        line.sortingOrder = sortingOrder;
+        line.numCapVertices = 3;
+        line.widthMultiplier = width;
+        line.startColor = color;
+        line.endColor = color;
+        line.positionCount = 3;
+        line.SetPosition(0, start);
+        line.SetPosition(1, Vector3.Lerp(start, end, 0.55f) + Vector3.up * width * 0.75f);
+        line.SetPosition(2, end);
+        return line;
+    }
+
+    private static void AddLineFade(MMF_Player feedbacks, LineRenderer line,
+        float duration, Color color)
+    {
+        Gradient transparent = new Gradient();
+        transparent.SetKeys(
+            new[]
+            {
+                new GradientColorKey(color, 0f),
+                new GradientColorKey(color, 1f)
+            },
+            new[]
+            {
+                new GradientAlphaKey(0f, 0f),
+                new GradientAlphaKey(0f, 1f)
+            });
+
+        feedbacks.AddFeedback(new MMF_LineRenderer
+        {
+            TargetLineRenderer = line,
+            Mode = MMF_LineRenderer.Modes.OverTime,
+            Duration = duration,
+            ModifyWidth = true,
+            NewWidth = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 0f)),
+            ModifyColor = true,
+            NewColor = transparent,
+            Transition = new MMTweenType(
+                new AnimationCurve(
+                    new Keyframe(0f, 0f),
+                    new Keyframe(0.5f, 0.12f),
+                    new Keyframe(1f, 1f)),
+                "Foam fade")
+        });
+    }
+
     private void Play(MonoBehaviour owner, Vector3 position, Vector2 size, Color color,
         float duration, bool warning, MMF_Player extraFeedback)
     {

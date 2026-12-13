@@ -78,7 +78,6 @@ public sealed class SceneFadeTransition : MonoBehaviour
         canvas.sortingOrder = FadeSortingOrder;
 
         gameObject.AddComponent<CanvasScaler>();
-        gameObject.AddComponent<GraphicRaycaster>();
 
         fadeGroup = gameObject.AddComponent<CanvasGroup>();
         fadeGroup.alpha = 0f;

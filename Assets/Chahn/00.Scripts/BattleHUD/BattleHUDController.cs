@@ -3,6 +3,7 @@ using Chahn._00.Scripts.BattleFeedback;
 using Tyu.Scripts.Modules;
 using Tyu.Scripts.Modules.Item;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace Chahn._00.Scripts.BattleHUD
@@ -26,18 +27,16 @@ namespace Chahn._00.Scripts.BattleHUD
         [SerializeField] private Image currentSkillIcon;
         [SerializeField] private Sprite iconFrameSprite;
         private Image currentSkillFrame;
-        private Image heldItemFrame;
+        private Image heldBossItemFrame;
         [SerializeField] private Sprite defaultSkillIcon;
-        [SerializeField] private Sprite sweepSkillIcon;
         [SerializeField] private Sprite ginsengSkillIcon;
-        private StabSKill stabSkill;
-        private bool showingSweep;
         [SerializeField] private Sprite redbeanSkillIcon;
         [SerializeField] private Sprite janghwaHongryeonSkillIcon;
         [SerializeField] private Sprite snailBrideSkillIcon;
 
         [Header("Held Boss Item")]
-        [SerializeField] private Image heldItemIcon;
+        [FormerlySerializedAs("heldItemIcon")]
+        [SerializeField] private Image heldBossItemIcon;
         [SerializeField] private Sprite marinatedItemIcon;
         [SerializeField] private Sprite knotItemIcon;
         [SerializeField] private Sprite ssambapItemIcon;
@@ -59,29 +58,51 @@ namespace Chahn._00.Scripts.BattleHUD
         private ItemHandler boundItemHandler;
         private BossCombatPresentation combatPresentation;
         private Canvas introHiddenCanvas;
+        private CanvasGroup hudGroup;
+        private bool hiddenForCutscene;
+        private bool revealRequested;
+        private HealthModule boundBossHealth;
 
+        // 튜토리얼에서 HUD 부분(0 상태·체력, 1 기술·아이템, 2 보스 체력)을 하나씩 강조한다. -1이면 모두 보인다.
         public void ShowTutorialFocus(int section)
         {
             if (playerPortrait != null)
                 playerPortrait.sprite = normalPortrait;
             UpdateCurrentSkillIcon(Skill.A1);
-            if (heldItemIcon != null)
+            if (heldBossItemIcon != null)
             {
-                heldItemIcon.sprite = marinatedItemIcon;
-                heldItemIcon.enabled = marinatedItemIcon != null;
-                IconFrame.Update(heldItemIcon, iconFrameSprite, ref heldItemFrame);
+                heldBossItemIcon.sprite = marinatedItemIcon;
+                heldBossItemIcon.enabled = marinatedItemIcon != null;
+                heldBossItemIcon.gameObject.SetActive(marinatedItemIcon != null);
+                IconFrame.Update(heldBossItemIcon, iconFrameSprite, ref heldBossItemFrame);
             }
 
             SetTutorialHighlight(playerPortrait, section, 0);
             SetTutorialHighlight(playerHealthBar, section, 0);
             SetTutorialHighlight(currentSkillIcon, section, 1);
-            SetTutorialHighlight(heldItemIcon, section, 1);
+            SetTutorialHighlight(heldBossItemIcon, section, 1);
             SetTutorialHighlight(bossHealthBar, section, 2);
+        }
+
+        // 튜토리얼 안내 상자 바로 아래(gap은 1080 기준 px)로 보스 체력 바를 옮긴다.
+        public void PlaceBossBarBelow(RectTransform anchor, float gap)
+        {
+            if (bossHealthBar == null || anchor == null)
+                return;
+
+            Canvas.ForceUpdateCanvases();
+            var corners = new Vector3[4];
+            anchor.GetWorldCorners(corners);
+            float anchorBottom = corners[0].y;
+            var bar = (RectTransform)bossHealthBar.transform;
+            bar.GetWorldCorners(corners);
+            float barTop = corners[1].y;
+            bar.position += Vector3.up * (anchorBottom - gap * Screen.height / 1080f - barTop);
         }
 
         public void EndTutorialPreview()
         {
-            UpdateHeldItemIcon(null);
+            UpdateHeldBossItemIcon(null);
             if (bossHealthBar != null)
                 bossHealthBar.gameObject.SetActive(false);
         }
@@ -135,7 +156,7 @@ namespace Chahn._00.Scripts.BattleHUD
                 }
             }
 
-            captureDropPoint(GetBossHealthBarDropPoint());
+            captureDropPoint?.Invoke(GetBossHealthBarDropPoint());
             gameObject.SetActive(false);
         }
 
@@ -173,7 +194,6 @@ namespace Chahn._00.Scripts.BattleHUD
 
             if (boundPlayer.SkillCompo != null)
             {
-                stabSkill = boundPlayer.GetComponentInChildren<StabSKill>(true);
                 boundPlayer.SkillCompo.OnSkillChanged += UpdateCurrentSkillIcon;
                 UpdateCurrentSkillIcon(boundPlayer.SkillCompo.currentskill);
             }
@@ -181,12 +201,12 @@ namespace Chahn._00.Scripts.BattleHUD
             boundItemHandler = boundPlayer.GetComponentInChildren<ItemHandler>(true);
             if (boundItemHandler != null)
             {
-                boundItemHandler.OnItemChanged += UpdateHeldItemIcon;
-                UpdateHeldItemIcon(boundItemHandler.CurrentItem);
+                boundItemHandler.OnItemChanged += UpdateHeldBossItemIcon;
+                UpdateHeldBossItemIcon(boundItemHandler.CurrentItem);
             }
             else
             {
-                UpdateHeldItemIcon(null);
+                UpdateHeldBossItemIcon(null);
             }
 
           
@@ -196,6 +216,7 @@ namespace Chahn._00.Scripts.BattleHUD
                     yield return null;
 
                 bossHealthBar?.Bind(bossHealthOverride);
+                BindBossReveal(bossHealthOverride);
                 yield break;
             }
 
@@ -212,10 +233,21 @@ namespace Chahn._00.Scripts.BattleHUD
                 yield return null;
 
             bossHealthBar?.Bind(boss.healthMd);
+            BindBossReveal(boss.healthMd);
         }
+
+        // 인트로 중이라도 플레이어나 보스가 맞으면 HUD를 바로 드러낸다.
+        private void BindBossReveal(HealthModule bossHealth)
+        {
+            boundBossHealth = bossHealth;
+            boundBossHealth.OnDamaged += RequestReveal;
+        }
+
+        private void RequestReveal() => revealRequested = true;
 
         private void HandlePlayerDamaged()
         {
+            revealRequested = true;
             showHitPortrait = true;
             UpdatePlayerPortrait(boundPlayer._currentHp);
 
@@ -246,11 +278,24 @@ namespace Chahn._00.Scripts.BattleHUD
         private void LateUpdate()
         {
             if (introHiddenCanvas != null &&
-                (combatPresentation == null || combatPresentation.IsBattleIntroComplete))
+                (combatPresentation == null || combatPresentation.IsBattleHudReady || revealRequested))
             {
                 introHiddenCanvas.enabled = true;
                 introHiddenCanvas = null;
+                playerHealthBar?.PlayOpening();
+                bossHealthBar?.PlayOpening();
             }
+
+            // 컷씬 동안에는 HUD가 컷씬 말풍선·연출 위에 겹치지 않게 숨긴다.
+            bool inCutscene = combatPresentation != null && combatPresentation.IsExternalCameraControlled;
+            if (inCutscene != hiddenForCutscene)
+            {
+                hiddenForCutscene = inCutscene;
+                if (hudGroup == null && !TryGetComponent(out hudGroup))
+                    hudGroup = gameObject.AddComponent<CanvasGroup>();
+                hudGroup.alpha = inCutscene ? 0f : 1f;
+            }
+
         }
 
         private void UpdateCurrentSkillIcon(Skill skill)
@@ -273,9 +318,9 @@ namespace Chahn._00.Scripts.BattleHUD
             IconFrame.Update(currentSkillIcon, iconFrameSprite, ref currentSkillFrame);
         }
 
-        private void UpdateHeldItemIcon(AbstractItem item)
+        private void UpdateHeldBossItemIcon(AbstractItem item)
         {
-            if (heldItemIcon == null)
+            if (heldBossItemIcon == null)
                 return;
 
             Sprite icon = item switch
@@ -286,10 +331,11 @@ namespace Chahn._00.Scripts.BattleHUD
                 _ => null
             };
 
-            heldItemIcon.sprite = icon;
-            heldItemIcon.preserveAspect = true;
-            IconFrame.Update(heldItemIcon, iconFrameSprite, ref heldItemFrame);
-            heldItemIcon.gameObject.SetActive(icon != null);
+            heldBossItemIcon.sprite = icon;
+            heldBossItemIcon.preserveAspect = true;
+            heldBossItemIcon.enabled = icon != null;
+            heldBossItemIcon.gameObject.SetActive(icon != null);
+            IconFrame.Update(heldBossItemIcon, iconFrameSprite, ref heldBossItemFrame);
         }
 
         private void CreateDamageFrame()
@@ -398,9 +444,6 @@ namespace Chahn._00.Scripts.BattleHUD
                 yield return null;
             }
 
-            if (boundItemHandler != null)
-                boundItemHandler.OnItemChanged -= UpdateHeldItemIcon;
-
             RestoreCameraPosition();
             cameraShakeRoutine = null;
         }
@@ -415,6 +458,9 @@ namespace Chahn._00.Scripts.BattleHUD
 
         private void OnDestroy()
         {
+            if (boundBossHealth != null)
+                boundBossHealth.OnDamaged -= RequestReveal;
+
             if (boundPlayer != null)
             {
                 boundPlayer.OnDamaged -= HandlePlayerDamaged;
@@ -423,6 +469,9 @@ namespace Chahn._00.Scripts.BattleHUD
                 if (boundPlayer.SkillCompo != null)
                     boundPlayer.SkillCompo.OnSkillChanged -= UpdateCurrentSkillIcon;
             }
+
+            if (boundItemHandler != null)
+                boundItemHandler.OnItemChanged -= UpdateHeldBossItemIcon;
 
             RestoreCameraPosition();
         }

@@ -1,5 +1,6 @@
-using Chahn._00.Scripts.BattleFeedback;
+using System.Collections;
 using UnityEngine;
+using Chahn._00.Scripts.BattleFeedback;
 using UnityEngine.InputSystem;
 
 namespace Chahn._00.Scripts.Tutorial
@@ -15,6 +16,11 @@ namespace Chahn._00.Scripts.Tutorial
         [SerializeField] private BoxCollider2D bottomBorder;
         [SerializeField] private BoxCollider2D topBorder;
         [SerializeField, Min(0f)] private float borderClearance = 0.25f;
+        [Tooltip("픽셀 참격 프레임(1타, 2타). 비어 있으면 LineRenderer 궤적을 쓴다.")]
+        [SerializeField] private Sprite[] slashFrames;
+        [SerializeField] private Sprite[] secondSlashFrames;
+        [SerializeField] private Sprite[] diagonalSlashFrames;
+        [SerializeField] private Sprite[] diagonalSecondSlashFrames;
 
         private PlayerAnimation playerAnimation;
         private Vector2 moveInput;
@@ -34,6 +40,7 @@ namespace Chahn._00.Scripts.Tutorial
         private void Awake()
         {
             playerSprite = GetComponent<SpriteRenderer>();
+            DashAfterimageTrail.Attach(playerSprite, () => dashRemaining > 0f);
             groundShadow = new GameObject("Tutorial Player Ground Shadow").AddComponent<SpriteRenderer>();
             groundShadow.transform.SetParent(transform, false);
             if (body == null)
@@ -104,6 +111,7 @@ namespace Chahn._00.Scripts.Tutorial
                 return false;
 
             attackUntil = Time.time + 0.35f;
+            GameAudio.Play(attackNumber == 1 ? "PlayerAttack1" : "PlayerAttack2");
             playerAnimation.SetMoveAnimation(Vector2.zero, lastDirection);
             Vector2 direction = AimDirection();
             playerAnimation.PlayAttack(direction, attackNumber);
@@ -116,9 +124,72 @@ namespace Chahn._00.Scripts.Tutorial
 
         private void PlaySlash(Vector2 direction, bool horizontal)
         {
-            StartCoroutine(BossCombatPresentation.PlayPracticeBasicSlash(transform, slashMaterial,
-                GetComponent<SpriteRenderer>().sortingLayerID, transform.position + weaponOffset,
-                direction, horizontal));
+            Sprite[] frames = horizontal ? secondSlashFrames : slashFrames;
+            if (frames != null && frames.Length > 0)
+            {
+                StartCoroutine(PixelSlashVfx.Play(transform, weaponOffset, direction, horizontal,
+                    horizontal ? 0.17f : 0.24f, frames, horizontal ? diagonalSecondSlashFrames : diagonalSlashFrames,
+                    playerSprite.sortingLayerID, 12000,
+                    horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX"));
+                return;
+            }
+
+            StartCoroutine(PlaySlashArc(transform.position + weaponOffset, direction, horizontal));
+        }
+
+        // 전투의 기본 베기와 같은 호를 그린다(chehy BossCombatPresentation.PlayPracticeBasicSlash와 같은 값).
+        private IEnumerator PlaySlashArc(Vector3 center, Vector2 direction, bool horizontal)
+        {
+            Vector2 across = Vector2.Perpendicular(direction);
+            bool facingFrontOrBack = Mathf.Abs(direction.y) >= Mathf.Abs(direction.x);
+            bool sweepAlongAim = horizontal != facingFrontOrBack;
+            Vector2 sweepAxis = sweepAlongAim ? (horizontal ? direction : -direction) : -across;
+            Vector2 bowAxis = sweepAlongAim ? across : direction;
+            float halfSpan = horizontal ? 0.78f : 0.74f;
+            float bowDepth = horizontal ? 0.30f : 0.18f;
+            float forwardOffset = sweepAlongAim ? halfSpan + 0.24f : 0.72f;
+            Vector3 arcCenter = center + (Vector3)(direction * forwardOffset);
+
+            Color inner = horizontal ? new Color(0.74f, 0.98f, 1f, 1f) : new Color(1f, 0.96f, 0.86f, 1f);
+            Color outer = horizontal ? new Color(0.16f, 0.49f, 1f, 1f) : new Color(0.95f, 0.04f, 0.08f, 1f);
+            float lifetime = horizontal ? 0.17f : 0.24f;
+
+            GameObject slashObject = new(horizontal ? "Player Horizontal Slash VFX" : "Player Vertical Slash VFX");
+            slashObject.transform.SetParent(transform, false);
+            LineRenderer line = slashObject.AddComponent<LineRenderer>();
+            line.useWorldSpace = true;
+            line.positionCount = 15;
+            line.sortingLayerID = playerSprite.sortingLayerID;
+            line.sortingOrder = 12000;
+            line.numCapVertices = 3;
+            line.numCornerVertices = 2;
+            line.widthCurve = new AnimationCurve(
+                new Keyframe(0f, 0f), new Keyframe(0.2f, 1f), new Keyframe(0.8f, 0.7f), new Keyframe(1f, 0f));
+            const float width = 0.15f;
+            line.widthMultiplier = width;
+            if (slashMaterial != null)
+                line.sharedMaterial = slashMaterial;
+
+            Gradient gradient = new();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(outer, 0f), new GradientColorKey(inner, 0.48f), new GradientColorKey(outer, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.12f), new GradientAlphaKey(1f, 0.82f), new GradientAlphaKey(0f, 1f) });
+            line.colorGradient = gradient;
+
+            for (int i = 0; i < line.positionCount; i++)
+            {
+                float t = i / (line.positionCount - 1f);
+                float bow = Mathf.Sin(t * Mathf.PI) * bowDepth;
+                line.SetPosition(i, arcCenter + (Vector3)(sweepAxis * Mathf.Lerp(-halfSpan, halfSpan, t) + bowAxis * bow));
+            }
+
+            for (float elapsed = 0f; elapsed < lifetime; elapsed += Time.unscaledDeltaTime)
+            {
+                line.widthMultiplier = Mathf.Lerp(width, 0f, elapsed / lifetime);
+                yield return null;
+            }
+
+            Destroy(slashObject);
         }
 
         private Vector2 AimDirection()

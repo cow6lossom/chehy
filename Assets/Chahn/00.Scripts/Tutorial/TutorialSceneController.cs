@@ -40,8 +40,43 @@ namespace Chahn._00.Scripts.Tutorial
         [SerializeField, Min(0.05f)] private float cameraEaseTime = 0.42f;
         [SerializeField, Min(0.1f)] private float interactionRadius = 1.5f;
 
+        [Header("POP")]
+        [Tooltip("어느 단계에서든 튜토리얼을 끝내고 보스 선택으로 넘어가는 버튼")]
+        [SerializeField] private Button skipButton;
+        [SerializeField] private GameObject bossSelectionUI;
+        [Tooltip("튜토리얼 동안 화면을 가리지 않게 꺼 둘 UI(상점·보상). 끝나면 원래 상태로 되돌린다")]
+        [SerializeField] private GameObject[] hiddenDuringTutorial;
+        [Tooltip("정비 공간 표식 위에서 위아래로 움직이는 화살표. 비우면 chehy의 글자 화살표를 쓴다")]
+        [SerializeField] private Sprite destinationArrowSprite;
+        [SerializeField] private float destinationArrowHeight = 0.8f;
+        [SerializeField] private float destinationArrowAngle = -90f;
+        [SerializeField, Min(0.01f)] private float destinationArrowScale = 1f;
+
+        // 튜토리얼을 완료하거나 건너뛴 기록. 진행도 초기화와 따로 PlayerPrefs에 남긴다.
+        public const string CompletedTutorialKey = "HasCompletedTutorial";
+        // 일시정지 메뉴(30000)보다 아래, 다른 게임 UI보다 위에 안내를 그린다.
+        private const int GuideSortingOrder = 29999;
+
+        // 타이틀에서 정한 진입 방식. 씬이 열릴 때 한 번 읽고 지운다.
+        private static bool skipTutorialOnLoad;
+        private bool skippedTutorial;
+        private bool isRunning;
+        private bool[] hiddenObjectStates;
+        private float restArrowHeight = 0.6f;
+
+        public static void RequestEntry(bool skipTutorial) => skipTutorialOnLoad = skipTutorial;
+
+        public static bool HasCompletedTutorial => PlayerPrefs.GetInt(CompletedTutorialKey, 0) == 1;
+
+        private static void MarkTutorialCompleted()
+        {
+            PlayerPrefs.SetInt(CompletedTutorialKey, 1);
+            PlayerPrefs.Save();
+        }
+
         private const int RequiredAttacks = 3;
-        private static readonly float[] AlternateGuideLanes = { 0.61f, 0.48f, 0.35f, 0.23f };
+        private const float GuideAnchorY = 0.90f;
+        private const float BossBarGap = 12f;
         private Step step;
         private CanvasGroup guide;
         private RectTransform guideRect;
@@ -65,14 +100,43 @@ namespace Chahn._00.Scripts.Tutorial
         private Vector2 lastPracticeClickPosition;
         private bool transitioning;
         private bool waitingForSelection;
+        private bool tutorialWorldHidden;
         private bool paused;
         private float previousTimeScale;
         private Rect restArea;
         private TMP_FontAsset runtimeGuideFont;
         private Material runtimeGuideMaterial;
 
+        private void Awake()
+        {
+            skippedTutorial = skipTutorialOnLoad;
+            skipTutorialOnLoad = false;
+
+            // 첫 렌더링 전에 튜토리얼 요소를 끈다.
+            if (skippedTutorial)
+            {
+                HideTutorialElements();
+                return;
+            }
+
+            SetTutorialOverlaysHidden(true);
+            if (skipButton != null)
+                skipButton.onClick.AddListener(SkipTutorial);
+        }
+
         private void Start()
         {
+            // lectern이 Awake에서 보스 선택 UI를 끄므로, 모든 Awake가 끝난 Start에서 켠다.
+            if (skippedTutorial)
+            {
+                // 보스 선택만 쓰는 진입이므로 독서대도 끈다.
+                foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+                    if (root.GetComponentInChildren<global::lectern>(true) is { } lecternInScene)
+                        lecternInScene.gameObject.SetActive(false);
+                bossSelectionUI?.SetActive(true);
+                return;
+            }
+
             foreach (GameObject root in gameObject.scene.GetRootGameObjects())
             {
                 if (bossLectern == null)
@@ -105,6 +169,7 @@ namespace Chahn._00.Scripts.Tutorial
             tutorialPlayer.transform.position = spawnPoint.position;
             moveStart = tutorialPlayer.Position;
             tutorialPlayer.gameObject.SetActive(true);
+            GameAudio.Play("BookPageTurn", 0.38f);
             tutorialPlayer.MatchCombatVisual(GameSession.Instance.player);
             tutorialPlayer.SetLockedRestArea(restArea);
             tutorialPlayer.SetInputEnabled(true);
@@ -112,7 +177,7 @@ namespace Chahn._00.Scripts.Tutorial
             tutorialRoot.SetActive(true);
             guideRect = (RectTransform)tutorialRoot.transform;
             if (tutorialRoot.GetComponentInParent<Canvas>() is Canvas guideCanvas)
-                guideCanvas.sortingOrder = 32000;
+                guideCanvas.sortingOrder = GuideSortingOrder;
             guideRect.pivot = new Vector2(0.5f, 0.5f);
             guideRect.sizeDelta = new Vector2(0f, 112f);
             guide = tutorialRoot.GetComponent<CanvasGroup>();
@@ -158,17 +223,7 @@ namespace Chahn._00.Scripts.Tutorial
                 hudRaycaster.enabled = false;
             hud.gameObject.SetActive(false);
 
-            GameObject arrowObject = new("Rest Area Arrow");
-            arrowObject.transform.SetParent(destinationMarker.transform, false);
-            TextMeshPro arrow = arrowObject.AddComponent<TextMeshPro>();
-            arrow.font = guideText.font;
-            arrow.text = "▼";
-            arrow.alignment = TextAlignmentOptions.Center;
-            arrow.fontSize = 6f;
-            arrow.color = new Color(1f, 0.9f, 0.55f);
-            arrow.rectTransform.localPosition = Vector3.up * 0.6f;
-            arrow.GetComponent<MeshRenderer>().sortingOrder = 20;
-            restArrow = arrow.transform;
+            restArrow = CreateRestArrow();
 
             if (fadePanel != null)
             {
@@ -185,25 +240,62 @@ namespace Chahn._00.Scripts.Tutorial
             }
 
             FrameCamera(true);
+            isRunning = true;
             ShowStep();
+        }
+
+        private Transform CreateRestArrow()
+        {
+            GameObject arrowObject = new("Rest Area Arrow");
+            arrowObject.transform.SetParent(destinationMarker.transform, false);
+            if (destinationArrowSprite != null)
+            {
+                SpriteRenderer sprite = arrowObject.AddComponent<SpriteRenderer>();
+                sprite.sprite = destinationArrowSprite;
+                sprite.sortingOrder = 20;
+                arrowObject.transform.localRotation = Quaternion.Euler(0f, 0f, destinationArrowAngle);
+                arrowObject.transform.localScale = Vector3.one * destinationArrowScale;
+                restArrowHeight = destinationArrowHeight;
+            }
+            else
+            {
+                TextMeshPro arrow = arrowObject.AddComponent<TextMeshPro>();
+                arrow.font = guideText.font;
+                arrow.text = "▼";
+                arrow.alignment = TextAlignmentOptions.Center;
+                arrow.fontSize = 6f;
+                arrow.color = new Color(1f, 0.9f, 0.55f);
+                arrow.GetComponent<MeshRenderer>().sortingOrder = 20;
+            }
+
+            arrowObject.transform.localPosition = Vector3.up * restArrowHeight;
+            return arrowObject.transform;
         }
 
         private void Update()
         {
             if (restArrow != null && step == Step.ReachRestArea)
-                restArrow.localPosition = Vector3.up * (0.6f + Mathf.Sin(Time.unscaledTime * 5f) * 0.12f);
+                restArrow.localPosition = Vector3.up * (restArrowHeight + Mathf.Sin(Time.unscaledTime * 5f) * 0.12f);
 
-            if (guide == null || transitioning)
+            // 일시정지 메뉴가 열린 동안에는 튜토리얼 입력을 받지 않는다.
+            if (!isRunning || guide == null || transitioning || PauseMenuUI.IsPaused)
                 return;
 
             if (waitingForSelection)
             {
+                // 보스 선택 화면 위로 튜토리얼 HUD가 겹치지 않게 함께 숨긴다.
                 if (bossLectern.IsBossSelectionOpen)
-                    tutorialRoot.SetActive(false);
+                {
+                    SetGuideVisible(false);
+                    hud.gameObject.SetActive(false);
+                    SetTutorialWorldVisible(false);
+                }
                 else if (!bossLectern.IsOpeningBossSelection)
                 {
                     waitingForSelection = false;
-                    tutorialRoot.SetActive(true);
+                    SetGuideVisible(true);
+                    hud.gameObject.SetActive(true);
+                    SetTutorialWorldVisible(true);
                     tutorialPlayer.SetInputEnabled(true);
                 }
                 return;
@@ -252,6 +344,9 @@ namespace Chahn._00.Scripts.Tutorial
                     Vector2.Distance(tutorialPlayer.Position, bossLectern.transform.position) <= interactionRadius:
                     waitingForSelection = true;
                     tutorialPlayer.SetInputEnabled(false);
+                    // 독서대에서 보스 선택을 열면 튜토리얼을 끝까지 진행한 것으로 저장한다.
+                    MarkTutorialCompleted();
+                    SetTutorialOverlaysHidden(false);
                     bossLectern.IsInteraction();
                     break;
             }
@@ -289,6 +384,7 @@ namespace Chahn._00.Scripts.Tutorial
                 Destroy(practiceHairpin.gameObject);
                 practiceHairpin = null;
                 guideText.SetText("패링 성공!");
+                GameAudio.Impact(true);
                 StartCoroutine(AdvanceAfterParry());
                 RuntimeSkillVfx.PlayParry(this, (Vector3)point + Vector3.up * 0.35f);
                 return;
@@ -301,6 +397,8 @@ namespace Chahn._00.Scripts.Tutorial
             Destroy(practiceHairpin.gameObject);
             practiceHairpin = null;
             nextHairpinAt = now + 0.65f;
+            if (contacted)
+                GameAudio.Play("PlayerHit");
             guideText.SetText(contacted
                 ? "비녀가 닿기 직전에 우클릭으로 대시하세요. 곧 다시 날아와요."
                 : "비녀가 가까워지면 우클릭으로 대시해서 피하세요. 곧 다시 날아와요.");
@@ -361,7 +459,12 @@ namespace Chahn._00.Scripts.Tutorial
             if (step == Step.StatusHud)
                 hud.gameObject.SetActive(true);
             if (explainingHud || step == Step.OpenRestArea)
+            {
                 hud.ShowTutorialFocus(explainingHud ? (int)step - (int)Step.StatusHud : -1);
+                // 보스 체력 바가 안내 상자와 겹치지 않게 상자 바로 아래로 내린다.
+                PositionGuide();
+                hud.PlaceBossBarBelow(guideRect, BossBarGap);
+            }
 
             switch (step)
             {
@@ -411,7 +514,7 @@ namespace Chahn._00.Scripts.Tutorial
 
         private void LateUpdate()
         {
-            if (guide == null || waitingForSelection)
+            if (!isRunning || guide == null || waitingForSelection)
                 return;
 
             FrameCamera(false);
@@ -464,57 +567,12 @@ namespace Chahn._00.Scripts.Tutorial
             tutorialCamera.transform.position = position;
         }
 
+        // 안내 상자는 화면 위쪽 한 자리에 고정한다. 플레이어·목적지 위치에 따라 줄을 옮기면 상자가 갑자기 튄다.
         private void PositionGuide()
         {
-            if (tutorialCamera == null)
-                return;
-
-            float y;
-            if (inventory.IsOpen)
-            {
-                y = 0.90f;
-            }
-            else
-            {
-                Rect safeArea = Screen.safeArea;
-                float safeTop = safeArea.yMax / Mathf.Max(1, Screen.height);
-                float preferred = step switch
-                {
-                    Step.BossHud => 0.66f,
-                    Step.StatusHud or Step.ItemsHud => 0.72f,
-                    Step.OpenRestArea => 0.76f,
-                    _ => Mathf.Min(safeTop - 0.12f, 0.84f)
-                };
-                y = preferred;
-                if (GuideLaneOccupied(y))
-                {
-                    foreach (float lane in AlternateGuideLanes)
-                    {
-                        if (lane >= safeTop - 0.08f || GuideLaneOccupied(lane))
-                            continue;
-
-                        y = lane;
-                        break;
-                    }
-                }
-            }
-
-            guideRect.anchorMin = new Vector2(0.12f, y);
-            guideRect.anchorMax = new Vector2(0.88f, y);
+            guideRect.anchorMin = new Vector2(0.12f, GuideAnchorY);
+            guideRect.anchorMax = new Vector2(0.88f, GuideAnchorY);
             guideRect.anchoredPosition = Vector2.zero;
-        }
-
-        private bool GuideLaneOccupied(float lane)
-        {
-            return CoversGuideLane(tutorialPlayer.transform.position, lane)
-                || (bossLectern.gameObject.activeInHierarchy && CoversGuideLane(bossLectern.transform.position, lane))
-                || (destinationMarker.activeInHierarchy && CoversGuideLane(destinationMarker.transform.position, lane));
-        }
-
-        private bool CoversGuideLane(Vector3 worldPosition, float lane)
-        {
-            Vector3 view = tutorialCamera.WorldToViewportPoint(worldPosition);
-            return view.x > 0.04f && view.x < 0.96f && Mathf.Abs(view.y - lane) < 0.15f;
         }
 
         private void SetPaused(bool value)
@@ -539,8 +597,110 @@ namespace Chahn._00.Scripts.Tutorial
             }
         }
 
+        // 어느 단계에서든 진행 중인 연출을 멈추고 보스 선택으로 넘어간다.
+        public void SkipTutorial()
+        {
+            if (!isRunning)
+                return;
+
+            StopAllCoroutines();
+            transitioning = false;
+            SetPaused(false);
+            if (inventory != null && inventory.IsOpen)
+                inventory.CloseInventory();
+            if (practiceHairpin != null)
+            {
+                Destroy(practiceHairpin.gameObject);
+                practiceHairpin = null;
+            }
+            if (hud != null)
+                hud.gameObject.SetActive(false);
+            if (fadePanel != null)
+            {
+                fadePanel.alpha = 0f;
+                fadePanel.blocksRaycasts = false;
+            }
+
+            MarkTutorialCompleted();
+            isRunning = false;
+            waitingForSelection = false;
+            SetGuideVisible(false);
+            destinationMarker.SetActive(false);
+            tutorialPlayer.SetInputEnabled(false);
+            SetTutorialOverlaysHidden(false);
+            bossLectern.gameObject.SetActive(true);
+            SetTutorialWorldVisible(false);
+            bossSelectionUI?.SetActive(true);
+        }
+
+        // 보스 선택 화면에서는 쓰지 않는 튜토리얼 배경·플레이어·독서대를 끈다.
+        private void SetTutorialWorldVisible(bool visible)
+        {
+            if (tutorialWorldHidden == !visible)
+                return;
+
+            tutorialWorldHidden = !visible;
+            if (battlefield != null && battlefield.transform.parent != null)
+                battlefield.transform.parent.gameObject.SetActive(visible);
+            tutorialPlayer.gameObject.SetActive(visible);
+            if (bossLectern != null)
+                bossLectern.gameObject.SetActive(visible);
+        }
+
+        private void SetGuideVisible(bool visible)
+        {
+            tutorialRoot.SetActive(visible);
+            if (skipButton != null)
+                skipButton.gameObject.SetActive(visible);
+        }
+
+        private void SetTutorialOverlaysHidden(bool hidden)
+        {
+            if (hiddenDuringTutorial == null)
+                return;
+
+            if (hidden)
+                hiddenObjectStates = new bool[hiddenDuringTutorial.Length];
+            else if (hiddenObjectStates == null)
+                return;
+
+            for (int i = 0; i < hiddenDuringTutorial.Length; i++)
+            {
+                GameObject target = hiddenDuringTutorial[i];
+                if (target == null)
+                    continue;
+
+                if (hidden)
+                {
+                    hiddenObjectStates[i] = target.activeSelf;
+                    target.SetActive(false);
+                }
+                else
+                {
+                    target.SetActive(hiddenObjectStates[i]);
+                }
+            }
+
+            if (!hidden)
+                hiddenObjectStates = null;
+        }
+
+        private void HideTutorialElements()
+        {
+            SetGuideVisible(false);
+            destinationMarker.SetActive(false);
+            SetTutorialWorldVisible(false);
+            if (fadePanel != null)
+            {
+                fadePanel.alpha = 0f;
+                fadePanel.blocksRaycasts = false;
+            }
+        }
+
         private void OnDestroy()
         {
+            if (skipButton != null)
+                skipButton.onClick.RemoveListener(SkipTutorial);
             if (practiceHairpinMaterial != null)
                 Destroy(practiceHairpinMaterial);
             if (runtimeGuideMaterial != null)
@@ -557,6 +717,7 @@ namespace Chahn._00.Scripts.Tutorial
         private IEnumerator AdvanceGuide()
         {
             transitioning = true;
+            GameAudio.Play("TurnThePage", 0.25f);
             yield return FadeGuide(0f);
             step++;
             ShowStep();

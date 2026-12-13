@@ -74,8 +74,12 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
     void Attack()
     { 
         transform.parent.GetComponent<BootsLotusAttack>().ShowRecovery(_myself, _dealTime);
-        Vector3 impactPosition = _myself.position + (Vector3)_attackDirection * 0.75f;
-        attackFeel.Impact(this, impactPosition, new Vector2(1.9f, 1.1f), BossAttackFeel.Water);
+        attackFeel.DirectionalWaterWave(
+            this,
+            _myself.position,
+            _attackDirection,
+            _radiusRange,
+            _angleRange);
         Collider2D[] target = Physics2D.OverlapCircleAll(_myself.position, _radiusRange, _whatIsPlayer);
 
         foreach (var player in target)

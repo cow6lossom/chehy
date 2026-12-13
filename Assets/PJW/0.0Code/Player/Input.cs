@@ -13,6 +13,9 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
 
     public float mouseAngle { get; private set; }
 
+    // 공격 키를 누르고 있는 동안 true. 플레이어가 자동 연속 공격에 쓴다.
+    public bool IsAttackHeld { get; private set; }
+
     private Controls contols;
     private readonly HashSet<UnityEngine.Object> openPanels = new();
     private UnityEngine.Object inventoryPanel;
@@ -21,6 +24,9 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
 
     public void SetPanelOpen(UnityEngine.Object panel, bool isOpen, bool allowInventoryToggle = false)
     {
+        if (panel == null)
+            return;
+
         bool changed = isOpen ? openPanels.Add(panel) : openPanels.Remove(panel);
         if (!changed)
             return;
@@ -35,6 +41,9 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
 
     private void RefreshPlayerActions()
     {
+        if (contols == null)
+            return;
+
         openPanels.RemoveWhere(owner => owner == null);
         if (openPanels.Count == 0)
         {
@@ -46,16 +55,12 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
         if (openPanels.Count == 1 && inventoryPanel != null)
             contols.Player.Open.Enable();
 
+        IsAttackHeld = false;
         if (Dir != Vector2.zero)
         {
             Dir = Vector2.zero;
-            OnMoved?.Invoke(Dir);
+            OnMoved?.Invoke(Vector2.zero);
         }
-    }
-
-    private void OnEnable()
-    {
-        RefreshPlayerActions();
     }
 
     //Move Event <Vector2>
@@ -97,19 +102,49 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
             contols = new();
 
             contols.Player.SetCallbacks(this);
-            contols.Player.Enable();
+            contols.Enable();
         }
+    }
+
+    public bool ControlsEnabled => contols != null && contols.Player.enabled;
+
+    // 일시정지 메뉴처럼 잠시 조작을 막을 때 쓴다. 막는 동안 눌린 상태를 남기지 않는다.
+    public void SetControlsEnabled(bool enabled)
+    {
+        if (contols == null)
+            return;
+
+        if (enabled)
+        {
+            contols.Player.Enable();
+            return;
+        }
+
+        contols.Player.Disable();
+        IsAttackHeld = false;
+        Dir = Vector2.zero;
+        OnMoved?.Invoke(Vector2.zero);
+    }
+
+    private void OnDisable()
+    {
+        IsAttackHeld = false;
+    }
+
+    private void OnEnable()
+    {
+        RefreshPlayerActions();
     }
 
     private void OnDestroy()
     {
+        contols?.Disable();
         contols?.Dispose();
     }
 
     private void Update()
     {
-        if (openPanels.Count > 0 && openPanels.RemoveWhere(owner => owner == null) > 0)
-            RefreshPlayerActions();
+        if (Mouse.current == null || Camera.main == null) return;
 
         Vector2 screenMouse = Mouse.current.position.ReadValue();
         Vector2 worldMouse = Camera.main.ScreenToWorldPoint(screenMouse);
@@ -131,7 +166,12 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     {
         if(context.performed)
         {
+            IsAttackHeld = true;
             OnAttacked?.Invoke();
+        }
+        else if (context.canceled)
+        {
+            IsAttackHeld = false;
         }
     }
 
