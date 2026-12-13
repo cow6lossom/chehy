@@ -6,6 +6,8 @@ using WSH._09.SO;
 
 public class BLGrudge : MonoBehaviour // 장화의 원한
 {
+    [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
     [Header("StatSO")] private BLBossStatDataSO _blBossStat;
 
     [SerializeField] private BossAnimation _animation;
@@ -71,6 +73,9 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
 
     void Attack()
     { 
+        transform.parent.GetComponent<BootsLotusAttack>().ShowRecovery(_myself, _dealTime);
+        Vector3 impactPosition = _myself.position + (Vector3)_attackDirection * 0.75f;
+        attackFeel.Impact(this, impactPosition, new Vector2(1.9f, 1.1f), BossAttackFeel.Water);
         Collider2D[] target = Physics2D.OverlapCircleAll(_myself.position, _radiusRange, _whatIsPlayer);
 
         foreach (var player in target)
@@ -82,7 +87,7 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
             {
                 if (player.TryGetComponent<HealthModule>(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, _myself);
                 }
             }
         }
@@ -92,14 +97,14 @@ public class BLGrudge : MonoBehaviour // 장화의 원한
     public IEnumerator NoticeTime()
     {
         int random = Random.Range(0, 2);
-
-        if (random == 0)
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_myself, new Vector3(-8, -5, 0));
-        else
-            transform.root.GetComponentInChildren<BootsLotusMovement>().BossExit(_myself, new Vector3(8, -5, 0));
+        BootsLotusMovement movement = transform.root.GetComponentInChildren<BootsLotusMovement>();
+        movement.BossExit(_myself, new Vector3(random == 0 ? -8 : 8, -5, 0));
+        transform.parent.GetComponent<BootsLotusAttack>().SetWarning(_myself);
         
         _targeting = true;
-        yield return new WaitForSeconds(_noticeTime-1);
+        yield return new WaitForSeconds(_noticeTime - 1 + movement.AppearanceCameraLeadTime);
+        Vector3 cuePosition = _myself.position + (Vector3)_attackDirection * 0.55f;
+        attackFeel.Warning(this, cuePosition, new Vector2(1.7f, 0.9f), BossAttackFeel.Water, 1.4f);
         _targeting = false;
         yield return new WaitForSeconds(1.4f);
         _animation.OneSkill();

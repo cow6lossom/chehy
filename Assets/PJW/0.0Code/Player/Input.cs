@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 using Tyu.Scripts.SO;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -13,6 +14,49 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
     public float mouseAngle { get; private set; }
 
     private Controls contols;
+    private readonly HashSet<UnityEngine.Object> openPanels = new();
+    private UnityEngine.Object inventoryPanel;
+
+    public bool IsPanelInputBlocked => openPanels.Count > 0;
+
+    public void SetPanelOpen(UnityEngine.Object panel, bool isOpen, bool allowInventoryToggle = false)
+    {
+        bool changed = isOpen ? openPanels.Add(panel) : openPanels.Remove(panel);
+        if (!changed)
+            return;
+
+        if (isOpen && allowInventoryToggle)
+            inventoryPanel = panel;
+        else if (!isOpen && inventoryPanel == panel)
+            inventoryPanel = null;
+
+        RefreshPlayerActions();
+    }
+
+    private void RefreshPlayerActions()
+    {
+        openPanels.RemoveWhere(owner => owner == null);
+        if (openPanels.Count == 0)
+        {
+            contols.Player.Enable();
+            return;
+        }
+
+        contols.Player.Disable();
+        if (openPanels.Count == 1 && inventoryPanel != null)
+            contols.Player.Open.Enable();
+
+        if (Dir != Vector2.zero)
+        {
+            Dir = Vector2.zero;
+            OnMoved?.Invoke(Dir);
+        }
+    }
+
+    private void OnEnable()
+    {
+        RefreshPlayerActions();
+    }
 
     //Move Event <Vector2>
     public event Action<Vector2> OnMoved;
@@ -53,12 +97,20 @@ public class Input : MonoBehaviour, Controls.IPlayerActions
             contols = new();
 
             contols.Player.SetCallbacks(this);
-            contols.Enable();
+            contols.Player.Enable();
         }
+    }
+
+    private void OnDestroy()
+    {
+        contols?.Dispose();
     }
 
     private void Update()
     {
+        if (openPanels.Count > 0 && openPanels.RemoveWhere(owner => owner == null) > 0)
+            RefreshPlayerActions();
+
         Vector2 screenMouse = Mouse.current.position.ReadValue();
         Vector2 worldMouse = Camera.main.ScreenToWorldPoint(screenMouse);
         Vector2 direction = worldMouse - (Vector2)transform.parent.position;

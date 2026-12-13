@@ -14,8 +14,21 @@ public class PassiveInventorySlotUI : MonoBehaviour
     public event Action<PassiveBase, RectTransform> OnSlotHovered;
     public event Action OnSlotExited;
 
+    public void SetPassiveManager(PassiveManager passiveManager)
+    {
+        _passiveManager = passiveManager;
+    }
+
     private void Awake()
     {
+        EnsureSlotsCreated();
+    }
+
+    private void EnsureSlotsCreated()
+    {
+        if (_slots[0] != null)
+            return;
+
         for (int i = 0; i < _slots.Length; i++)
         {
             _slots[i] = Instantiate(_slotPrefab, _slotParent);
@@ -25,6 +38,11 @@ public class PassiveInventorySlotUI : MonoBehaviour
 
     public void Refresh()
     {
+        if (_passiveManager == null)
+            return;
+
+        EnsureSlotsCreated();
+
         for (int i = 0; i < _slots.Length; i++)
         {
             PassiveBase passive = null;

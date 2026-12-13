@@ -24,6 +24,11 @@ public class PassiveInfoUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private bool _isPointerOnInfo;
     private bool _isReplacing;
 
+    public void SetPassiveManager(PassiveManager passiveManager)
+    {
+        _passiveManager = passiveManager;
+    }
+
     private void Awake()
     {
         _infoRect = _infoPanel.GetComponent<RectTransform>();

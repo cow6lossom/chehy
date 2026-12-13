@@ -41,6 +41,8 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _renderMd.FlipX(_dir);
             _isDashAttacking = false;
             _attackCount = 0;
+            _owner.moveMd.OnTweenEnd -= EndAction;
+            _owner.moveMd.OnTweenEnd += EndAction;
 
         }
 
@@ -62,15 +64,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
                 case 0: 
                 case 1: 
                     _owner.attackMd.TryAttack(_firStab);
-                    _owner.moveMd.UseTween(_firMove, _dir);
-                    _owner.moveMd.OnTweenEnd += EndAction;
                     _renderMd.PauseAnimation();
+                    _owner.moveMd.UseTween(_firMove, _dir);
                     break;
                 case 2:
                     _isDashAttacking = true;
-                    _owner.moveMd.UseTween(_dashMove, _dir);
-                    _owner.moveMd.OnTweenEnd += EndAction;
                     _renderMd.PauseAnimation();
+                    _owner.moveMd.UseTween(_dashMove, _dir);
                     break;
             }
 
@@ -91,6 +91,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public override void Exit()
         {
+            _owner.moveMd.OnTweenEnd -= EndAction;
             base.Exit();
             _owner.CoolTimeChecker.ResetLastAtk(AttackEnum.Stab);
         }

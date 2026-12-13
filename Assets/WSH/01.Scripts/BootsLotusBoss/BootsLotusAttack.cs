@@ -12,6 +12,19 @@ namespace WSH._01.Scripts.BootsLotusBoss
         public BLWaterPillar waterPillar { get; private set; }
         public BLPondHand pondHand { get; private set; }
         public BLDontTouch dontTouch { get; private set; }
+        public Transform WarningTarget { get; private set; }
+        public Transform RecoveryTarget => Time.time < recoveryEndsAt ? recoveryTarget : null;
+        private Transform recoveryTarget;
+        private float recoveryEndsAt;
+
+        public void SetWarning(Transform target) => WarningTarget = target;
+
+        public void ShowRecovery(Transform target, float duration)
+        {
+            WarningTarget = null;
+            recoveryTarget = target;
+            recoveryEndsAt = Time.time + duration;
+        }
 
         [Header("BossStatSO")] public BLBossListSO List;
 
@@ -92,6 +105,8 @@ namespace WSH._01.Scripts.BootsLotusBoss
 
         public void RaiseDead()
         {
+            WarningTarget = null;
+            recoveryTarget = null;
             OnDead?.Invoke();
         }
     }

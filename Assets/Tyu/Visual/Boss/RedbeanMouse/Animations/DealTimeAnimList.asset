@@ -15,9 +15,16 @@ MonoBehaviour:
   <DealTimeAnims>k__BackingField:
   - <Type>k__BackingField: 1
     <dealTimeAnim>k__BackingField: SleeveVulnerable
+    <isDefault>k__BackingField: 0
   - <Type>k__BackingField: 6
     <dealTimeAnim>k__BackingField: Idle
+    <isDefault>k__BackingField: 0
   - <Type>k__BackingField: 3
     <dealTimeAnim>k__BackingField: Idle
+    <isDefault>k__BackingField: 0
+  - <Type>k__BackingField: 13
+    <dealTimeAnim>k__BackingField: FlowerHairpinDealtime
+    <isDefault>k__BackingField: 0
   - <Type>k__BackingField: 5
     <dealTimeAnim>k__BackingField: Idle
+    <isDefault>k__BackingField: 0

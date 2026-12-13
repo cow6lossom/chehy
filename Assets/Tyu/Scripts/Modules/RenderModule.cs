@@ -31,9 +31,15 @@ namespace Tyu.Scripts.Modules
         }
 
         public void CallAnimTrigger(int hash) => _animator.SetTrigger(hash);
+        public void ApplyAnimationPose(int stateHash)
+        {
+            _animator.Play(stateHash, 0, 0f);
+            _animator.Update(0f);
+        }
+
         public void ChangeMatFloat(int hash, float value) => _mat.SetFloat(hash, value);
-        public void PlayAnimation() => _animator.speed = 1f;
-        public void PauseAnimation() => _animator.speed = 0f;
+        public void PlayAnimation() => Chahn._00.Scripts.BattleFeedback.CombatActorHitStop.SetAnimationSpeed(_animator, 1f);
+        public void PauseAnimation() => Chahn._00.Scripts.BattleFeedback.CombatActorHitStop.SetAnimationSpeed(_animator, 0f);
         
 
     }

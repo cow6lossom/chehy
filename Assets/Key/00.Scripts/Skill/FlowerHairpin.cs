@@ -55,7 +55,6 @@ namespace Key._00.Scripts.Skill
                 var particle = _particles[i];
                 Vector2 position = space == null ? particle.position : space.TransformPoint(particle.position);
                 float radius = particle.GetCurrentSize(ps) * ps.trigger.radiusScale * 0.5f;
-                // Keep each warned spot even if the particle hands it off to a sub-emitter before the hit.
                 _warningMarks.TryAdd(particle.randomSeed, (position, radius));
             }
         }

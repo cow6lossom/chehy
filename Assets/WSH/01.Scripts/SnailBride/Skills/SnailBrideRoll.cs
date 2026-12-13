@@ -9,6 +9,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
 {
     public class SnailBrideRoll : MonoBehaviour
     {
+        [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
         [SerializeField] private SnailBrideMovement _movement;
         [SerializeField] private Transform _playerTrm;
 
@@ -22,6 +24,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         [SerializeField] private float _range;
         public float readyTime;
         public float recoveryTime;
+        public bool IsRecovering => Time.time < recoveryEndsAt;
+        private float recoveryEndsAt;
 
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _attackComplete;
@@ -55,7 +59,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
                 if(target.TryGetComponent<HealthModule>(out HealthModule health))
                 {
                     _attackComplete = true;
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, transform);
                 }
             }
 
@@ -69,6 +73,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         {
             GetDirection();
             _dashCount = _maxDashCount;
+            attackFeel.Impact(this, transform.position, Vector2.one * (_range * 2f), BossAttackFeel.Shell);
+            recoveryEndsAt = 0f;
             _attacking = true;
         }
 
@@ -84,15 +90,17 @@ namespace WSH._01.Scripts.SnailBride.Skills
             
             if (_dashCount > 0)
             {
+                attackFeel.Warning(this, transform.position, Vector2.one * (_range * 2f), BossAttackFeel.Shell, readyTime);
                 yield return new WaitForSeconds(readyTime);
                 GetDirection();
+                attackFeel.Impact(this, transform.position, Vector2.one * (_range * 2f), BossAttackFeel.Shell);
                 _attacking = true;
                 _attackComplete = false;
             }
             else
             {
                 _attackComplete = false;
-                yield return new WaitForSeconds(recoveryTime);
+                recoveryEndsAt = Time.time + recoveryTime;
             }
         }
 

@@ -1,6 +1,8 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Security;
+using Chahn._00.Scripts.BattleFeedback;
 using Chahn._00.Scripts.Shop;
 using Key._00.Scripts.Skill;
 using Tyu.Scripts.Boss.FSM;
@@ -12,6 +14,11 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 {
     public class RedbeanController : AbstractBoss, IStateMachine
     {
+        private static readonly int PhaseTwoParameter = Animator.StringToHash("Phase2");
+        private static readonly int InitializedParameter = Animator.StringToHash("Initialized");
+        private static readonly int PhaseTwoWalkState = Animator.StringToHash("Base Layer.2_Walk");
+        private static readonly int WalkParameter = Animator.StringToHash("Walk");
+
         [SerializeField] private DealTimeAnimListSO dealTimeList;
         [SerializeField] private List<AttackSettingSO> firAttacks;
         [SerializeField] private List<AttackSettingSO> secAttacks;
@@ -20,8 +27,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         [SerializeField] private ShopFlowController shopFlowController;
         [SerializeField] private Stage stage;
         [SerializeField] private RedbeanMouseHairpin hairpin;
-        [SerializeField] private FlowerHairpin flowerHairpin;
+        [SerializeField] private FlowerHairpinAttack flowerHairpin;
         [SerializeField] private ItemInteractable itemPrefab;
+        [SerializeField] private RedbeanCutsceneFlow cutsceneFlow;
 
         private BossStateMachine _behaviourStateMachine;
         public GetNoneCoolAttackModule GetNoneCoolAttack { get; private set; }
@@ -32,7 +40,13 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         public bool hasLotusDealTime { get; private set; }
         public event Action OnChaseEnter;
         private bool isInitialized;
+        private bool isCutscenePlaying;
+        private bool isDead;
+        private bool isDeathFlowCompleted;
         
+        public bool IsInRecovery => isActiveAndEnabled && !isCutscenePlaying && !isDead &&
+                                    _behaviourStateMachine?.IsInRecovery == true;
+
         private ItemHandler playerItemHandler;
         
         public override void Initialize(Transform playerTrm)
@@ -69,10 +83,10 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
             GetNoneCoolAttack = new GetNoneCoolAttackModule(CoolTimeChecker);
             renderMd.Initialize(this, transform);
+            renderMd.ChangeAnimBool(PhaseTwoParameter, false);
             _behaviourStateMachine.Initialize(StateEnum.Idle);
-            Debug.Log(3);
             healthMd.OnDeath += DeathEvent;
-            renderMd.ChangeAnimBool(Animator.StringToHash("Initialized"),true);
+            renderMd.ChangeAnimBool(InitializedParameter, true);
             
             playerItemHandler = playerTrm.GetComponentInChildren<ItemHandler>(true);
         }
@@ -84,6 +98,34 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         
         private void DeathEvent()
         {
+            if (isDead)
+                return;
+
+            isDead = true;
+            StartCoroutine(PlayDeathFlow());
+        }
+
+        private IEnumerator PlayDeathFlow()
+        {
+            if (Camera.main != null && Camera.main.TryGetComponent(out BossCombatPresentation presentation))
+                yield return presentation.StartDefeatFreeze(renderMd.GetComponentInChildren<SpriteRenderer>());
+
+            BeginCutscene();
+
+            if (cutsceneFlow == null ||
+                !cutsceneFlow.PlayDeath(TargetPlayer, CompleteDeath))
+            {
+                CompleteDeath();
+            }
+        }
+
+        private void CompleteDeath()
+        {
+            if (isDeathFlowCompleted)
+                return;
+
+            isDeathFlowCompleted = true;
+            isCutscenePlaying = false;
             DropItem();
             stage.Execute();
         }
@@ -99,22 +141,70 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         private void SecondPhase()
         {
+            if (_isSecPhase || isDead || isCutscenePlaying)
+                return;
+
+            BeginCutscene();
+
+            if (cutsceneFlow == null ||
+                !cutsceneFlow.PlayPhaseTwo(TargetPlayer, PrepareSecondPhase, ResumeSecondPhase))
+            {
+                PrepareSecondPhase();
+                ResumeSecondPhase();
+            }
+        }
+
+        private void PrepareSecondPhase()
+        {
+            if (isDead)
+                return;
+
             _isSecPhase = true;
+            OnChaseEnter = null;
             moveMd.Speed = bossStat.SecSpeed;
-            renderMd.ChangeAnimBool(Animator.StringToHash("Phase2"),true);
+            renderMd.gameObject.SetActive(true);
+            renderMd.ChangeAnimBool(InitializedParameter, true);
+            renderMd.ChangeAnimBool(PhaseTwoParameter, true);
+
+            //컷씬 후 페이즈 2는 chaseState부터 시작한다
+            renderMd.ChangeAnimBool(WalkParameter, true);
+            // Apply the phase-two sprite while the cutscene overlay is still opaque.
+            renderMd.ApplyAnimationPose(PhaseTwoWalkState);
+        }
+
+        private void ResumeSecondPhase()
+        {
+            if (isDead)
+                return;
+
+            _behaviourStateMachine.ChangeState(StateEnum.Chase);
+            renderMd.PlayAnimation();
+            isCutscenePlaying = false;
+        }
+
+        private void BeginCutscene()
+        {
+            isCutscenePlaying = true;
+            // 공격 이동 Tween 도중 페이즈가 바뀔 수 있기때문에 컷씬보다 먼저 취소한다
+            moveMd.CancelTween();
+            moveMd.StopMove();
+            renderMd.PauseAnimation();
+            renderMd.gameObject.SetActive(false);
         }
         public void EndTrigger()
         {
-            _behaviourStateMachine.EndTrigger();
+            if (!isCutscenePlaying && !isDead)
+                _behaviourStateMachine.EndTrigger();
         }
 
         public void CallBackTrigger()
         {
-            _behaviourStateMachine.CallbackTrigger();
+            if (!isCutscenePlaying && !isDead)
+                _behaviourStateMachine.CallbackTrigger();
         }
         private void Update()
         {
-            if (isInitialized)
+            if (isInitialized && !isCutscenePlaying && !isDead)
                 _behaviourStateMachine.UpdateState();
         }
 
@@ -126,8 +216,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public bool ChaseEnter()
         {
-            OnChaseEnter?.Invoke();
-            return OnChaseEnter != null;
+            Action recovery = OnChaseEnter;
+            recovery?.Invoke();
+            return recovery != null;
         }
         
         public void DropItem()

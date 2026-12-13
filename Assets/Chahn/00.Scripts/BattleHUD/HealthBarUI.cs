@@ -8,14 +8,17 @@ namespace Chahn._00.Scripts.BattleHUD
     public sealed class HealthBarUI : MonoBehaviour
     {
         [SerializeField] private Image fillImage;
+        [SerializeField, Range(0f, 0.05f)] private float minimumVisibleFill;
 
         private HealthModule targetHealth;
         private Image delayedFillImage;
         private Coroutine delayedFillRoutine;
+        private float lastPositiveFill;
 
         public void Bind(HealthModule healthModule)
         {
             Unbind();
+            lastPositiveFill = 0f;
 
             targetHealth = healthModule;
             gameObject.SetActive(targetHealth != null);
@@ -28,6 +31,27 @@ namespace Chahn._00.Scripts.BattleHUD
             UpdateHealthBar(targetHealth._currentHp);
         }
 
+        public void ClearFillForDeath()
+        {
+            Unbind();
+            SetDefeatFill(0f);
+        }
+
+        public float BeginDefeatDrain()
+        {
+            Unbind();
+            SetDefeatFill(lastPositiveFill);
+            return lastPositiveFill;
+        }
+
+        public void SetDefeatFill(float amount)
+        {
+            if (fillImage != null)
+                fillImage.fillAmount = amount;
+            if (delayedFillImage != null)
+                delayedFillImage.fillAmount = amount;
+        }
+
         private void UpdateHealthBar(float currentHp)
         {
             if (fillImage == null || targetHealth == null || targetHealth.MaxHp <= 0f)
@@ -38,8 +62,12 @@ namespace Chahn._00.Scripts.BattleHUD
                 return;
             }
 
-            float normalizedHp = Mathf.Clamp01(currentHp / targetHealth.MaxHp);
+            float normalizedHp = currentHp > 0f
+                ? Mathf.Clamp(currentHp / targetHealth.MaxHp, minimumVisibleFill, 1f)
+                : 0f;
             fillImage.fillAmount = normalizedHp;
+            if (normalizedHp > 0f)
+                lastPositiveFill = normalizedHp;
 
             if (delayedFillImage == null)
                 return;

@@ -3,22 +3,17 @@ using UnityEngine;
 
 public class ShellSkill : SkillBase
 {
-    [SerializeField] private float duration = 3f;
+    [SerializeField] private float duration = 5f;
 
     //A4스킬 설정하기
     public override Skill SkillType => Skill.A4;
 
     public override IEnumerator Excute(SkillContext context)
     {
-        context.Heatlh.SetGurard(true);//방어상태 활성화
+        context.Heatlh.ActivateShellParry(duration);
+        RuntimeSkillVfx.ShowShellAura(this, context.Heatlh.transform, duration);
 
-        try
-        {
-            yield return new WaitForSeconds(duration);
-        }
-        finally
-        {
-            context.Heatlh.SetGurard(false);//시간지나면 방어상태 비활성화
-        }
+        // 효과는 플레이어에 남지만 스킬 시전 자체는 즉시 끝나 이동/대시가 가능하다.
+        yield return null;
     }
 }

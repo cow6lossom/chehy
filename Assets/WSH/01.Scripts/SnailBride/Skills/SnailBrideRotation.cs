@@ -7,6 +7,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
 {
     public class SnailBrideRotation : MonoBehaviour
     {
+        [SerializeField] private BossAttackFeel attackFeel = new BossAttackFeel();
+
         [SerializeField] private SnailBrideMovement _movement;
         [SerializeField] private SnailBrideHealth _health;
         
@@ -20,6 +22,8 @@ namespace WSH._01.Scripts.SnailBride.Skills
         public float recoveryTime;
         [SerializeField] private float _rollSpeed;
         [SerializeField] private float _attackTime;
+        [SerializeField, Min(0f)] private float spinDuration = 4f;
+        public float SpinDuration => spinDuration;
 
         [SerializeField] private bool _attacking;
         [SerializeField] private bool _canAttack;
@@ -50,7 +54,7 @@ namespace WSH._01.Scripts.SnailBride.Skills
             {
                 if (target.TryGetComponent<HealthModule>(out HealthModule health))
                 {
-                    health.GetDamage(_damage);
+                    HealthModule.ApplyHit(health, _damage, transform);
                     StartCoroutine(WaitAttack());
                 }
             }
@@ -63,11 +67,14 @@ namespace WSH._01.Scripts.SnailBride.Skills
 
         IEnumerator RollLogic()
         {
+            Vector2 footprint = Vector2.one * (_range * 2f);
+            attackFeel.Warning(this, transform.position, footprint, BossAttackFeel.Shell, readyTime);
             yield return new WaitForSeconds(readyTime);
+            attackFeel.Impact(this, transform.position, footprint, BossAttackFeel.Shell);
             _health.ProtectChange();
             _canAttack = true;
             _attacking = true;
-            yield return new WaitForSeconds(recoveryTime);
+            yield return new WaitForSeconds(spinDuration);
             _health.ProtectChange();
             _attacking = false;
             _canAttack = false;

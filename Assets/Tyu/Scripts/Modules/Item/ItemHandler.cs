@@ -6,6 +6,8 @@ public class ItemHandler : MonoBehaviour
 {
     [SerializeField] private Player player;
     private AbstractItem _currentAbstractItem;
+
+    public AbstractItem CurrentItem => _currentAbstractItem;
     
     public event Action<AbstractItem> OnItemChanged;
     

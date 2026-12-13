@@ -16,6 +16,7 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
         private float _dealTime;
         private bool _isDealTime;
         private BossStateMachine stateMachine;
+        private int idleHash =  Animator.StringToHash("Idle");
         
         public DealTimeState(AbstractStateMachine _stateMachine, RenderModule renderMd, BossMoveModule moveMd, DealTimeAnimListSO data) : base(_stateMachine)
         {
@@ -36,15 +37,20 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
             _dealTime = dealTime;
             _moveMd.StopMove();
             _currentHash = _dealTimeAnimDict[key];
+            _renderMd.PlayAnimation();
             _renderMd.ChangeAnimBool(_currentHash, true);
         }
 
         public override void UpdateState()
         {
-            if (_startTime + _dealTime < Time.time)
+            if (_isDealTime && Time.time >= _startTime + _dealTime)
             {
                 _isDealTime = false;
+                if(_currentHash != idleHash)
+                    _renderMd.ChangeAnimBool(_currentHash, false);
             }
+            else if (!_isDealTime && Time.time >=  _startTime + _dealTime)
+                stateMachine.ChangeState(StateEnum.Idle);
         }
 
         public override void AnimationEndCallback()
@@ -58,8 +64,9 @@ namespace Tyu.Scripts.Boss.RedbeanMouse
 
         public override void Exit()
         {
-            _renderMd.ChangeAnimBool(_currentHash, false);
             base.Exit();
+            if(_currentHash != idleHash)
+                _renderMd.ChangeAnimBool(_currentHash, false);
         }
     }
 }

@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using Chahn._00.Scripts.BattleHUD;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,17 @@ namespace Chahn._00.Scripts.RewardSystem
         [SerializeField] private TextMeshProUGUI currentSkillText; //현재 복주머니가 가진 스킬 이름 
         [SerializeField] private TextMeshProUGUI bossSkillText; //보스 복주머니 스킬 표시
 
+        [Header("Skill Icons")]
+        [SerializeField] private Image currentSkillIcon;
+        [SerializeField] private Image bossSkillIcon;
+        [SerializeField] private Sprite iconFrameSprite;
+        private Image currentSkillFrame;
+        private Image bossSkillFrame;
+        [SerializeField] private Sprite defaultSkillIcon;
+        [SerializeField] private Sprite redbeanSkillIcon;
+        [SerializeField] private Sprite janghwaHongryeonSkillIcon;
+        [SerializeField] private Sprite snailBrideSkillIcon;
+
         private Skill currentSkill; //현재 보유하고 있는 복주머니의 스킬
         
         private Skill bossSkill; //보스 복주머니 안에 있는 스킬
@@ -33,6 +45,16 @@ namespace Chahn._00.Scripts.RewardSystem
 
         private void Awake()
         {
+            currentSkillIcon = ResolveSkillIcon(
+                currentSkillIcon,
+                currentPouchButton,
+                "CurrentSkillIcon");
+
+            bossSkillIcon = ResolveSkillIcon(
+                bossSkillIcon,
+                bossPouchButton,
+                "BossSkillIcon");
+
             currentPouchButton.onClick.AddListener(HandleCurrentPouchClicked);
             bossPouchButton.onClick.AddListener(HandleBossPouchClicked);
             confirmButton.onClick.AddListener(HandleConfirmClicked);
@@ -56,9 +78,63 @@ namespace Chahn._00.Scripts.RewardSystem
             
             bossSkillText.SetText(bossSkill.ToString());
 
+            gameObject.SetActive(true);
+            SetSkillIcon(currentSkillIcon, currentSkill, ref currentSkillFrame);
+            SetSkillIcon(bossSkillIcon, bossSkill, ref bossSkillFrame);
+
             ClearSelection(); //이전에 선택한게 있다면 일단 클리어 초기화
-            
-            gameObject.SetActive(true); //자기 자신을 킨다
+        }
+
+        private Image ResolveSkillIcon(
+            Image icon,
+            Button parentButton,
+            string iconObjectName)
+        {
+            if (icon != null)
+                return icon;
+
+            Transform existingIcon = parentButton.transform.Find(iconObjectName);
+            if (existingIcon != null &&
+                existingIcon.TryGetComponent(out Image existingImage))
+            {
+                return existingImage;
+            }
+
+            GameObject iconObject = new(iconObjectName, typeof(RectTransform), typeof(Image));
+            RectTransform rectTransform = iconObject.GetComponent<RectTransform>();
+            rectTransform.SetParent(parentButton.transform, false);
+            rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
+            rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            rectTransform.anchoredPosition = new Vector2(0f, 110f);
+            rectTransform.sizeDelta = new Vector2(200f, 200f);
+            rectTransform.SetAsFirstSibling();
+
+            Image image = iconObject.GetComponent<Image>();
+            image.preserveAspect = true;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private void SetSkillIcon(Image targetImage, Skill skill, ref Image frame)
+        {
+            if (targetImage == null)
+                return;
+
+            targetImage.sprite = GetSkillIcon(skill);
+            targetImage.enabled = targetImage.sprite != null;
+            IconFrame.Update(targetImage, iconFrameSprite, ref frame);
+        }
+
+        private Sprite GetSkillIcon(Skill skill)
+        {
+            return skill switch
+            {
+                Skill.A2 => redbeanSkillIcon,
+                Skill.A3 => janghwaHongryeonSkillIcon,
+                Skill.A4 => snailBrideSkillIcon,
+                _ => defaultSkillIcon
+            };
         }
 
         public void Close()

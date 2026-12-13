@@ -19,7 +19,7 @@ MonoBehaviour:
   <IsSymbol>k__BackingField: 0
   <HaveRandomPatterns>k__BackingField: 0
   <RandomPatterns>k__BackingField: []
-  <Damage>k__BackingField: 55
+  <Damage>k__BackingField: 32
   <CoolTime>k__BackingField: 5
   <DealTime>k__BackingField: 2
   <maxDetect>k__BackingField: 3.14

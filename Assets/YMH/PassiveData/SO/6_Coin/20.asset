@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: 20
   PassiveName: "\uCC9C\uAE08\uC9C0\uB825"
   Description: "\uD68D\uB4DD\uD55C \uC5FD\uC804 25\uB2F9 \uC2A4\uD0AC\uB85C \uAC00\uD558\uB294 \uD53C\uD574\uAC00 1% \uC99D\uAC00\uD55C\uB2E4. \uD574\uB2F9 \uD328\uC2DC\uBE0C\uB85C \uC2A4\uD0AC\uC758 \uD53C\uD574\uAC00 \uCD5C\uB300 48% \uAE4C\uC9C0 \uC99D\uAC00\uD55C\uB2E4."
-  Icon: {fileID: 0}
+  Icon: {fileID: -1073551701842660935, guid: bbeb18c471db6d943b57f34b179104bf, type: 3}
   Type: 0
   ActivationCondition: 8
   Effects:

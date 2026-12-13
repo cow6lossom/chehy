@@ -10,6 +10,15 @@ public class PassiveEquipController : MonoBehaviour
 
     private PassiveBase _pendingReplacementPassive;
 
+    public void Initialize(PassiveManager passiveManager)
+    {
+        _passiveManager = passiveManager;
+        _normalInventoryUI.SetPassiveManager(passiveManager);
+        _normalEquippedUI.SetPassiveManager(passiveManager);
+        _infoUI.SetPassiveManager(passiveManager);
+        RefreshAll();
+    }
+
     private void Awake()
     {
         _normalInventoryUI.OnSlotSelected += OnNormalPassiveSelected;
@@ -24,7 +33,8 @@ public class PassiveEquipController : MonoBehaviour
 
     private void Start()
     {
-        RefreshAll();
+        if (_passiveManager != null)
+            RefreshAll();
     }
 
     private void OnDestroy()
@@ -90,6 +100,9 @@ public class PassiveEquipController : MonoBehaviour
 
     public void RefreshAll()
     {
+        if (_passiveManager == null)
+            return;
+
         _normalInventoryUI.Refresh();
         _normalEquippedUI.Refresh();
     }

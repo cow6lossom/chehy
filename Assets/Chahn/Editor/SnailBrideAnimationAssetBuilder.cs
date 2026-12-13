@@ -22,6 +22,7 @@ namespace Chahn.Editor
         private const string PhaseOneSheet = SpriteRoot + "/realbossw-Sheet (1).png";
         private const string PhaseTwoSheet = SpriteRoot + "/realboss-Sheet.png";
         private const string CutsceneSheet = SpriteRoot + "/realbossw-Sheet.png";
+        private const float CombatCharacterScale = 1.6f;
 
         [MenuItem("Tools/Chahn/Build Snail Bride Animations")]
         public static void Build()
@@ -222,6 +223,7 @@ namespace Chahn.Editor
             GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath);
             try
             {
+                root.transform.localScale = Vector3.one * CombatCharacterScale;
                 ConfigureVisual(root, snailController, phaseOneSprites["realbossw-Sheet (1)_0"], 10);
 
                 SnailBrideAnimation animation = root.GetComponent<SnailBrideAnimation>();
@@ -243,6 +245,14 @@ namespace Chahn.Editor
                     ConfigureVisual(bachelor.gameObject, bachelorController, bachelorSprites["chongak-Sheet_0"], 9);
                     if (bachelor.GetComponent<BachelorAnimation>() == null)
                         bachelor.gameObject.AddComponent<BachelorAnimation>();
+
+                    bachelor.transform.localPosition = bachelor.name switch
+                    {
+                        "Bachelor" => new Vector3(-3.3f, 1f, 0f),
+                        "Bachelor (1)" => new Vector3(0f, 1.1f, 0f),
+                        "Bachelor (2)" => new Vector3(3.3f, 1f, 0f),
+                        _ => bachelor.transform.localPosition
+                    };
                 }
 
                 PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
