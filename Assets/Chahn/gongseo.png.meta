@@ -1,0 +1,537 @@
+fileFormatVersion: 2
+guid: fc9d5b7bf8b545d488b02651440079fd
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3744054710114670871
+    second: gongseo_0
+  - first:
+      213: -802383532834392978
+    second: gongseo_1
+  - first:
+      213: 4349749412033873687
+    second: gongseo_2
+  - first:
+      213: -8056800597790779352
+    second: gongseo_3
+  - first:
+      213: 9150760043261002348
+    second: gongseo_4
+  - first:
+      213: 512486816295578467
+    second: gongseo_5
+  - first:
+      213: 5340516995171678124
+    second: gongseo_6
+  - first:
+      213: -6362817819685862011
+    second: gongseo_7
+  - first:
+      213: 4092763339195059808
+    second: gongseo_8
+  - first:
+      213: 3119881476795495949
+    second: gongseo_9
+  - first:
+      213: 1723819312363574049
+    second: gongseo_10
+  - first:
+      213: 2379783881125285187
+    second: gongseo_11
+  - first:
+      213: -2619630658018234289
+    second: gongseo_12
+  - first:
+      213: 9221218729625934402
+    second: gongseo_13
+  - first:
+      213: 368477121056789885
+    second: gongseo_14
+  - first:
+      213: 1256210373687986503
+    second: gongseo_15
+  - first:
+      213: 1280108308533510341
+    second: gongseo_16
+  - first:
+      213: -7677003022521974103
+    second: gongseo_17
+  - first:
+      213: -172222604306063720
+    second: gongseo_18
+  - first:
+      213: -772296415457105826
+    second: gongseo_19
+  - first:
+      213: 5989849544659302623
+    second: gongseo_20
+  - first:
+      213: -2100213048503625981
+    second: gongseo_21
+  - first:
+      213: 2526888444115646361
+    second: gongseo_22
+  - first:
+      213: -8596974895724554383
+    second: gongseo_23
+  - first:
+      213: 3568770400914732035
+    second: gongseo_24
+  - first:
+      213: 5709215077793489226
+    second: gongseo_25
+  - first:
+      213: -2704986972403401401
+    second: gongseo_26
+  - first:
+      213: -3005401959510781978
+    second: gongseo_27
+  - first:
+      213: -8411918749954934266
+    second: gongseo_28
+  - first:
+      213: 5674493840303405561
+    second: gongseo_29
+  - first:
+      213: -5818134560295590835
+    second: gongseo_30
+  - first:
+      213: -2345442650758853101
+    second: gongseo_31
+  - first:
+      213: -5885530726484170441
+    second: gongseo_32
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: gongseo_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 13
+        width: 30
+        height: 44
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71953080ced85f330800000000000000
+      internalID: 3744054710114670871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_1
+      rect:
+        serializedVersion: 2
+        x: 35
+        y: 11
+        width: 7
+        height: 48
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6478c79d6c5dd4f0800000000000000
+      internalID: -802383532834392978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_2
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 36
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7174e365b0a6d5c30800000000000000
+      internalID: 4349749412033873687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_3
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 11
+        width: 40
+        height: 49
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82896860b8e703090800000000000000
+      internalID: -8056800597790779352
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_4
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 20
+        width: 26
+        height: 35
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c62096bc6c70efe70800000000000000
+      internalID: 9150760043261002348
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_5
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 12
+        width: 13
+        height: 47
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36b6e5d4b08bc1700800000000000000
+      internalID: 512486816295578467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_6
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 15
+        width: 27
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca7f42e69e35d1a40800000000000000
+      internalID: 5340516995171678124
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_7
+      rect:
+        serializedVersion: 2
+        x: 164
+        y: 12
+        width: 13
+        height: 47
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 585491797eab2b7a0800000000000000
+      internalID: -6362817819685862011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_8
+      rect:
+        serializedVersion: 2
+        x: 175
+        y: 15
+        width: 27
+        height: 38
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06e8676929a6cc830800000000000000
+      internalID: 4092763339195059808
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_9
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 12
+        width: 8
+        height: 47
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0677bd5cab0c4b20800000000000000
+      internalID: 3119881476795495949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_13
+      rect:
+        serializedVersion: 2
+        x: 241
+        y: 0
+        width: 79
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24a5887149958ff70800000000000000
+      internalID: 9221218729625934402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_15
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 0
+        width: 150
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74945dedda4fe6110800000000000000
+      internalID: 1256210373687986503
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: gongseo_20
+      rect:
+        serializedVersion: 2
+        x: 513
+        y: 0
+        width: 127
+        height: 72
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd8f37fdc68302350800000000000000
+      internalID: 5989849544659302623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 0238670176afb7e418c923f6e6859dc3
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      gongseo_0: 3744054710114670871
+      gongseo_1: -802383532834392978
+      gongseo_10: 1723819312363574049
+      gongseo_11: 2379783881125285187
+      gongseo_12: -2619630658018234289
+      gongseo_13: 9221218729625934402
+      gongseo_14: 368477121056789885
+      gongseo_15: 1256210373687986503
+      gongseo_16: 1280108308533510341
+      gongseo_17: -7677003022521974103
+      gongseo_18: -172222604306063720
+      gongseo_19: -772296415457105826
+      gongseo_2: 4349749412033873687
+      gongseo_20: 5989849544659302623
+      gongseo_21: -2100213048503625981
+      gongseo_22: 2526888444115646361
+      gongseo_23: -8596974895724554383
+      gongseo_24: 3568770400914732035
+      gongseo_25: 5709215077793489226
+      gongseo_26: -2704986972403401401
+      gongseo_27: -3005401959510781978
+      gongseo_28: -8411918749954934266
+      gongseo_29: 5674493840303405561
+      gongseo_3: -8056800597790779352
+      gongseo_30: -5818134560295590835
+      gongseo_31: -2345442650758853101
+      gongseo_32: -5885530726484170441
+      gongseo_4: 9150760043261002348
+      gongseo_5: 512486816295578467
+      gongseo_6: 5340516995171678124
+      gongseo_7: -6362817819685862011
+      gongseo_8: 4092763339195059808
+      gongseo_9: 3119881476795495949
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

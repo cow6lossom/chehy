@@ -1,0 +1,1991 @@
+fileFormatVersion: 2
+guid: 0c774061a06e4af4089f3f216c1d667d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 1180618128005831382
+    second: guide_move_0
+  - first:
+      213: -7426022686425029795
+    second: guide_move_1
+  - first:
+      213: -5974543302447656025
+    second: guide_move_2
+  - first:
+      213: -3230947952751504104
+    second: guide_move_3
+  - first:
+      213: 7887113883064980154
+    second: guide_move_4
+  - first:
+      213: -8576778279489212596
+    second: guide_move_5
+  - first:
+      213: 2686772914454895466
+    second: guide_move_6
+  - first:
+      213: 3428787071772262338
+    second: guide_move_7
+  - first:
+      213: 3623866936181610404
+    second: guide_move_8
+  - first:
+      213: -8362740468161050826
+    second: guide_move_9
+  - first:
+      213: 2924206370894860476
+    second: guide_move_10
+  - first:
+      213: -1306571181002139696
+    second: guide_move_11
+  - first:
+      213: 257748993882956394
+    second: guide_move_12
+  - first:
+      213: -5438675294567221914
+    second: guide_move_13
+  - first:
+      213: -2815740832594515613
+    second: guide_move_14
+  - first:
+      213: 1399624700979963730
+    second: guide_move_15
+  - first:
+      213: 1113397437299518270
+    second: guide_move_16
+  - first:
+      213: -8086421768251662193
+    second: guide_move_17
+  - first:
+      213: -8505313395386639463
+    second: guide_move_18
+  - first:
+      213: 5554674707750298948
+    second: guide_move_19
+  - first:
+      213: 7860112510999657229
+    second: guide_move_20
+  - first:
+      213: -1428435386580718238
+    second: guide_move_21
+  - first:
+      213: -8096449871666475012
+    second: guide_move_22
+  - first:
+      213: -2548043991195521239
+    second: guide_move_23
+  - first:
+      213: 1580481155504363384
+    second: guide_move_24
+  - first:
+      213: 1082597097967752694
+    second: guide_move_25
+  - first:
+      213: -7133395674599728633
+    second: guide_move_26
+  - first:
+      213: -380953383766393109
+    second: guide_move_27
+  - first:
+      213: 329251695616450932
+    second: guide_move_28
+  - first:
+      213: -8739273789152808946
+    second: guide_move_29
+  - first:
+      213: 9189310281037916863
+    second: guide_move_30
+  - first:
+      213: 6873685889541472550
+    second: guide_move_31
+  - first:
+      213: -8736889503607663540
+    second: guide_move_32
+  - first:
+      213: -1454516504678375350
+    second: guide_move_33
+  - first:
+      213: -8270774295826552419
+    second: guide_move_34
+  - first:
+      213: -3971283001113772996
+    second: guide_move_35
+  - first:
+      213: -245775384435804948
+    second: guide_move_36
+  - first:
+      213: 5227349013083748090
+    second: guide_move_37
+  - first:
+      213: 7718490599664251806
+    second: guide_move_38
+  - first:
+      213: -5410352764178337550
+    second: guide_move_39
+  - first:
+      213: -799636488282137768
+    second: guide_move_40
+  - first:
+      213: -5493084924731409197
+    second: guide_move_41
+  - first:
+      213: 2716482162286851005
+    second: guide_move_42
+  - first:
+      213: -537174656195175924
+    second: guide_move_43
+  - first:
+      213: -472214237806027146
+    second: guide_move_44
+  - first:
+      213: -9157582423634490909
+    second: guide_move_45
+  - first:
+      213: 5197040175366157782
+    second: guide_move_46
+  - first:
+      213: 5892282105065070560
+    second: guide_move_47
+  - first:
+      213: -3284182756292408357
+    second: guide_move_48
+  - first:
+      213: 1386813002065342520
+    second: guide_move_49
+  - first:
+      213: -4943974881436269663
+    second: guide_move_50
+  - first:
+      213: 8329588389838114258
+    second: guide_move_51
+  - first:
+      213: 1129537985744731160
+    second: guide_move_52
+  - first:
+      213: 3922744908306030327
+    second: guide_move_53
+  - first:
+      213: -2010154243024953538
+    second: guide_move_54
+  - first:
+      213: -5158609044857072441
+    second: guide_move_55
+  - first:
+      213: 1730510522401772497
+    second: guide_move_56
+  - first:
+      213: 7499593707851626508
+    second: guide_move_57
+  - first:
+      213: -8276039756760396343
+    second: guide_move_58
+  - first:
+      213: -150491074564748242
+    second: guide_move_59
+  - first:
+      213: -4291335389490070261
+    second: guide_move_60
+  - first:
+      213: -4424717589282524995
+    second: guide_move_61
+  - first:
+      213: -3665663452080631583
+    second: guide_move_62
+  - first:
+      213: -3702076557708691109
+    second: guide_move_63
+  - first:
+      213: 4901488072403838933
+    second: guide_move_64
+  - first:
+      213: -7619910322014285655
+    second: guide_move_65
+  - first:
+      213: -1284834854909150406
+    second: guide_move_66
+  - first:
+      213: -9201068324846302514
+    second: guide_move_67
+  - first:
+      213: -7099841802920647448
+    second: guide_move_68
+  - first:
+      213: 4062477058695230240
+    second: guide_move_69
+  - first:
+      213: -7237258511672145756
+    second: guide_move_70
+  - first:
+      213: -2745856911162596772
+    second: guide_move_71
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 8192
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: guide_move_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6da9c27aee5626010800000000000000
+      internalID: 1180618128005831382
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_1
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d53e4a126b771f890800000000000000
+      internalID: -7426022686425029795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_2
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a31b6a5588261da0800000000000000
+      internalID: -5974543302447656025
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_3
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 815987c84fd5923d0800000000000000
+      internalID: -3230947952751504104
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_4
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab2d327f948a47d60800000000000000
+      internalID: 7887113883064980154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_5
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4f62c5b89929f880800000000000000
+      internalID: -8576778279489212596
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_6
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 3360
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6b99360bb5594520800000000000000
+      internalID: 2686772914454895466
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_7
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cfff6fdcaf759f20800000000000000
+      internalID: 3428787071772262338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_8
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a7536447cf8a4230800000000000000
+      internalID: 3623866936181610404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_9
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6370a761ad391fb80800000000000000
+      internalID: -8362740468161050826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_10
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb05f13833ed49820800000000000000
+      internalID: 2924206370894860476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_11
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d7da92fe602edde0800000000000000
+      internalID: -1306571181002139696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_12
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a62ab952855b39300800000000000000
+      internalID: 257748993882956394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_13
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 3024
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 665b0aa82a1f584b0800000000000000
+      internalID: -5438675294567221914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_14
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36924a591aa7ce8d0800000000000000
+      internalID: -2815740832594515613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_15
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 257e5c000477c6310800000000000000
+      internalID: 1399624700979963730
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_16
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3b6118f115937f00800000000000000
+      internalID: 1113397437299518270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_17
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f80af57de3247cf80800000000000000
+      internalID: -8086421768251662193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_18
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99b9b9ca78e07f980800000000000000
+      internalID: -8505313395386639463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_19
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 445ad4e773b261d40800000000000000
+      internalID: 5554674707750298948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_20
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 2688
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0bfcb02faab41d60800000000000000
+      internalID: 7860112510999657229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26d2246859d2d2ce0800000000000000
+      internalID: -1428435386580718238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_22
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cff00911db1a3af80800000000000000
+      internalID: -8096449871666475012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_23
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92fe8b87d7783acd0800000000000000
+      internalID: -2548043991195521239
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_24
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8775908bc3ffee510800000000000000
+      internalID: 1580481155504363384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_25
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f59c332358260f00800000000000000
+      internalID: 1082597097967752694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_26
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70adc25ad66110d90800000000000000
+      internalID: -7133395674599728633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_27
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 2352
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: beefe947ae496baf0800000000000000
+      internalID: -380953383766393109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_28
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 471e9e63cacb19400800000000000000
+      internalID: 329251695616450932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_29
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e003aaa9accd7b680800000000000000
+      internalID: -8739273789152808946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_30
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fba2c18730df68f70800000000000000
+      internalID: 9189310281037916863
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_31
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6210cbfe5ec346f50800000000000000
+      internalID: 6873685889541472550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_32
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4450a7594550c680800000000000000
+      internalID: -8736889503607663540
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_33
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a40e3b202f480dbe0800000000000000
+      internalID: -1454516504678375350
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_34
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 2016
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99a3df299e483d80800000000000000
+      internalID: -8270774295826552419
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3cf018b62b23e8c0800000000000000
+      internalID: -3971283001113772996
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_36
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce43b2c0794d69cf0800000000000000
+      internalID: -245775384435804948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_37
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af678d15b364b8840800000000000000
+      internalID: 5227349013083748090
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_38
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e93fd2b5e469d1b60800000000000000
+      internalID: 7718490599664251806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_39
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f0f89583d09ae4b0800000000000000
+      internalID: -5410352764178337550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_40
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 85b908eb9de17e4f0800000000000000
+      internalID: -799636488282137768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_41
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 1680
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dcb4545d54a4c3b0800000000000000
+      internalID: -5493084924731409197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_42
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db3fac15222e2b520800000000000000
+      internalID: 2716482162286851005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_43
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0ad42b0f729b88f0800000000000000
+      internalID: -537174656195175924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_44
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 67e90b117ab5279f0800000000000000
+      internalID: -472214237806027146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_45
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e9c7edfd4bb9e080800000000000000
+      internalID: -9157582423634490909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_46
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d5322021889f1840800000000000000
+      internalID: 5197040175366157782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_47
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0ef5bcc1b5795c150800000000000000
+      internalID: 5892282105065070560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_48
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 1344
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdb4ab9fe2d3c62d0800000000000000
+      internalID: -3284182756292408357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_49
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8307ff5e313fe3310800000000000000
+      internalID: 1386813002065342520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_50
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a389852a09736bb0800000000000000
+      internalID: -4943974881436269663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_51
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ddc48d2284a89370800000000000000
+      internalID: 8329588389838114258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_52
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81cff9040dcecaf00800000000000000
+      internalID: 1129537985744731160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_53
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fe9d04e5b3607630800000000000000
+      internalID: 3922744908306030327
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_54
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3fd0c0cd5f7a14e0800000000000000
+      internalID: -2010154243024953538
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_55
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 1008
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c45d2ab760f868b0800000000000000
+      internalID: -5158609044857072441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_56
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d355d7c622040810800000000000000
+      internalID: 1730510522401772497
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_57
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0830442eb8e31860800000000000000
+      internalID: 7499593707851626508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_58
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cd494780b9952d80800000000000000
+      internalID: -8276039756760396343
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_59
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e2c83be3a2959edf0800000000000000
+      internalID: -150491074564748242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_60
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0db161233d1274c0800000000000000
+      internalID: -4291335389490070261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_61
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db07463bbce3892c0800000000000000
+      internalID: -4424717589282524995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_62
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 672
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e01a980382f02dc0800000000000000
+      internalID: -3665663452080631583
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_63
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b59f8763cf49f9cc0800000000000000
+      internalID: -3702076557708691109
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_64
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5d7e172ce65950440800000000000000
+      internalID: 4901488072403838933
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_65
+      rect:
+        serializedVersion: 2
+        x: 1312
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a091042fe3a04690800000000000000
+      internalID: -7619910322014285655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_66
+      rect:
+        serializedVersion: 2
+        x: 1968
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3b791eb1895b2ee0800000000000000
+      internalID: -1284834854909150406
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_67
+      rect:
+        serializedVersion: 2
+        x: 2624
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eca007f9b1d3f4080800000000000000
+      internalID: -9201068324846302514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_68
+      rect:
+        serializedVersion: 2
+        x: 3280
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e4227f2f7b487d90800000000000000
+      internalID: -7099841802920647448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_69
+      rect:
+        serializedVersion: 2
+        x: 3936
+        y: 336
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 023f3b76c51d06830800000000000000
+      internalID: 4062477058695230240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_70
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a80c107ab7109b90800000000000000
+      internalID: -7237258511672145756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: guide_move_71
+      rect:
+        serializedVersion: 2
+        x: 656
+        y: 0
+        width: 653
+        height: 336
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c522a1effa1c4e9d0800000000000000
+      internalID: -2745856911162596772
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      guide_move_0: 1180618128005831382
+      guide_move_1: -7426022686425029795
+      guide_move_10: 2924206370894860476
+      guide_move_11: -1306571181002139696
+      guide_move_12: 257748993882956394
+      guide_move_13: -5438675294567221914
+      guide_move_14: -2815740832594515613
+      guide_move_15: 1399624700979963730
+      guide_move_16: 1113397437299518270
+      guide_move_17: -8086421768251662193
+      guide_move_18: -8505313395386639463
+      guide_move_19: 5554674707750298948
+      guide_move_2: -5974543302447656025
+      guide_move_20: 7860112510999657229
+      guide_move_21: -1428435386580718238
+      guide_move_22: -8096449871666475012
+      guide_move_23: -2548043991195521239
+      guide_move_24: 1580481155504363384
+      guide_move_25: 1082597097967752694
+      guide_move_26: -7133395674599728633
+      guide_move_27: -380953383766393109
+      guide_move_28: 329251695616450932
+      guide_move_29: -8739273789152808946
+      guide_move_3: -3230947952751504104
+      guide_move_30: 9189310281037916863
+      guide_move_31: 6873685889541472550
+      guide_move_32: -8736889503607663540
+      guide_move_33: -1454516504678375350
+      guide_move_34: -8270774295826552419
+      guide_move_35: -3971283001113772996
+      guide_move_36: -245775384435804948
+      guide_move_37: 5227349013083748090
+      guide_move_38: 7718490599664251806
+      guide_move_39: -5410352764178337550
+      guide_move_4: 7887113883064980154
+      guide_move_40: -799636488282137768
+      guide_move_41: -5493084924731409197
+      guide_move_42: 2716482162286851005
+      guide_move_43: -537174656195175924
+      guide_move_44: -472214237806027146
+      guide_move_45: -9157582423634490909
+      guide_move_46: 5197040175366157782
+      guide_move_47: 5892282105065070560
+      guide_move_48: -3284182756292408357
+      guide_move_49: 1386813002065342520
+      guide_move_5: -8576778279489212596
+      guide_move_50: -4943974881436269663
+      guide_move_51: 8329588389838114258
+      guide_move_52: 1129537985744731160
+      guide_move_53: 3922744908306030327
+      guide_move_54: -2010154243024953538
+      guide_move_55: -5158609044857072441
+      guide_move_56: 1730510522401772497
+      guide_move_57: 7499593707851626508
+      guide_move_58: -8276039756760396343
+      guide_move_59: -150491074564748242
+      guide_move_6: 2686772914454895466
+      guide_move_60: -4291335389490070261
+      guide_move_61: -4424717589282524995
+      guide_move_62: -3665663452080631583
+      guide_move_63: -3702076557708691109
+      guide_move_64: 4901488072403838933
+      guide_move_65: -7619910322014285655
+      guide_move_66: -1284834854909150406
+      guide_move_67: -9201068324846302514
+      guide_move_68: -7099841802920647448
+      guide_move_69: 4062477058695230240
+      guide_move_7: 3428787071772262338
+      guide_move_70: -7237258511672145756
+      guide_move_71: -2745856911162596772
+      guide_move_8: 3623866936181610404
+      guide_move_9: -8362740468161050826
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -1,5 +1,8 @@
 using System.Collections;
+using MoreMountains.Feedbacks;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -9,44 +12,46 @@ public sealed class TitleMenuUI : MonoBehaviour
     [SerializeField] private Button startButton;
     [SerializeField] private Button quitButton;
 
-    [Header("Title Intro")]
-    [SerializeField] private Image backgroundImage;
-    [SerializeField] private Sprite introStillSprite;
-    [SerializeField] private Sprite introImpactSprite;
-    [SerializeField] private RectTransform presentationRoot;
-    [SerializeField, Min(0f)] private float introHoldDuration = 2f;
-    [SerializeField, Min(0f)] private float shakeDuration = 0.35f;
-    [SerializeField] private Vector2 shakeOffset = new(-22f, -14f);
-    [SerializeField, Min(0f)] private float shakeJitter = 4f;
+    [Header("Tutorial")]
+    [SerializeField] private Button tutorialButton;
+
+    [Header("Settings")]
+    [SerializeField] private Button settingsButton;
+    [SerializeField] private TitleSettingsUI settings;
+
+    [Tooltip("안내창·설정창이 열려 있는 동안 잠글 타이틀 화면 요소")]
+    [SerializeField] private CanvasGroup titleGroup;
 
     [Header("New Game")]
     [SerializeField] private BossProgressSO bossProgress;
     [SerializeField] private string tutorialSceneName;
+
+    [Header("Opening (튜토리얼을 끝내지 않은 첫 시작에만 재생)")]
     [SerializeField] private Sprite[] openingSlides;
+    [SerializeField, Min(0f)] private float openingFadeDuration = 0.35f;
+    [SerializeField] private int openingSortingOrder = 500;
 
-    private const float SlideHoldDuration = 1f;
-    private const float SlideFadeDuration = 0.35f;
-
-    private bool startingGame;
-    private Vector2 presentationStartPosition;
+    private bool isLeaving;
 
     private void Awake()
     {
-        if (presentationRoot != null)
-            presentationStartPosition = presentationRoot.anchoredPosition;
-
-        SetMenuVisible(false);
-
-        if (backgroundImage != null && introStillSprite != null)
-            backgroundImage.sprite = introStillSprite;
-
-        if (startButton != null)
+        // 붓글씨 피드백이 적용된 버튼은 피드백 마지막 이벤트에서 실행한다.
+        // 일반 버튼은 기존처럼 클릭 즉시 실행해 두 UI 구성을 모두 지원한다.
+        if (startButton != null && startButton.GetComponent<MMF_Player>() == null)
             startButton.onClick.AddListener(StartGame);
 
-        if (quitButton != null)
+        if (quitButton != null && quitButton.GetComponent<MMF_Player>() == null)
             quitButton.onClick.AddListener(QuitGame);
 
-        StartCoroutine(PlayTitleIntro());
+        if (tutorialButton != null)
+            tutorialButton.onClick.AddListener(StartTutorial);
+
+        TitleSettingsUI.ApplySavedSettings();
+        if (settingsButton != null && settings != null)
+        {
+            settingsButton.onClick.AddListener(OpenSettings);
+            settings.Closed += HandleSettingsClosed;
+        }
     }
 
     private void OnDestroy()
@@ -56,125 +61,155 @@ public sealed class TitleMenuUI : MonoBehaviour
 
         if (quitButton != null)
             quitButton.onClick.RemoveListener(QuitGame);
+
+        if (tutorialButton != null)
+            tutorialButton.onClick.RemoveListener(StartTutorial);
+
+        if (settingsButton != null)
+            settingsButton.onClick.RemoveListener(OpenSettings);
+
+        if (settings != null)
+            settings.Closed -= HandleSettingsClosed;
     }
 
-    private void StartGame()
+    public void OpenSettings()
     {
-        if (startingGame || string.IsNullOrWhiteSpace(tutorialSceneName))
+        SetTitleInteractable(false);
+        settings.Open();
+    }
+
+    private void HandleSettingsClosed()
+    {
+        SetTitleInteractable(true);
+        EventSystem.current?.SetSelectedGameObject(settingsButton.gameObject);
+    }
+
+    private void SetTitleInteractable(bool value)
+    {
+        if (titleGroup != null)
+            titleGroup.interactable = value;
+    }
+
+    // 기존 chehy 플레이 진입 흐름을 유지해 오프닝 뒤 튜토리얼 씬으로 들어간다.
+    public void StartGame()
+    {
+        if (isLeaving || string.IsNullOrWhiteSpace(tutorialSceneName))
             return;
 
-        startingGame = true;
-        startButton.interactable = false;
-        if (quitButton != null)
-            quitButton.interactable = false;
-
+        isLeaving = true;
+        GameAudio.Play("BookPullIn");
         bossProgress?.ResetProgress();
-        StartCoroutine(PlayOpening());
+
+        StartCoroutine(PlayOpeningThenTutorial());
     }
 
-    private IEnumerator PlayTitleIntro()
+    // 타이틀의 튜토리얼 버튼은 완료 기록과 관계없이 오프닝 없이 튜토리얼을 연다.
+    public void StartTutorial()
     {
-        yield return new WaitForSecondsRealtime(introHoldDuration);
-
-        if (backgroundImage != null && introImpactSprite != null)
-            backgroundImage.sprite = introImpactSprite;
-
-        yield return ShakePresentation();
-        SetMenuVisible(true);
-    }
-
-    private IEnumerator ShakePresentation()
-    {
-        if (presentationRoot == null || shakeDuration <= 0f)
-            yield break;
-
-        for (float elapsed = 0f; elapsed < shakeDuration; elapsed += Time.unscaledDeltaTime)
-        {
-            float progress = Mathf.Clamp01(elapsed / shakeDuration);
-            float remaining = 1f - progress;
-            float recovery = Mathf.SmoothStep(0f, 1f, progress);
-            Vector2 impact = Vector2.Lerp(shakeOffset, Vector2.zero, recovery);
-            Vector2 jitter = new Vector2(
-                Mathf.Sin(elapsed * 62f),
-                Mathf.Cos(elapsed * 47f)) * (shakeJitter * remaining);
-
-            presentationRoot.anchoredPosition = presentationStartPosition + impact + jitter;
-            yield return null;
-        }
-
-        presentationRoot.anchoredPosition = presentationStartPosition;
-    }
-
-    private void SetMenuVisible(bool visible)
-    {
-        SetButtonVisible(startButton, visible);
-        SetButtonVisible(quitButton, visible);
-    }
-
-    private static void SetButtonVisible(Button button, bool visible)
-    {
-        if (button == null)
+        if (isLeaving || string.IsNullOrWhiteSpace(tutorialSceneName))
             return;
 
-        button.interactable = visible;
-        button.gameObject.SetActive(visible);
+        isLeaving = true;
+        GameAudio.Play("butten");
+        bossProgress?.ResetProgress();
+        LoadTutorialScene();
     }
 
-    private IEnumerator PlayOpening()
+    private void LoadTutorialScene()
     {
-        if (openingSlides != null && openingSlides.Length > 0)
-        {
-            Image backdrop = CreateFullscreenImage("Opening Backdrop", transform);
-            backdrop.color = Color.black;
-
-            Image slide = CreateFullscreenImage("Opening Slide", backdrop.transform);
-            slide.preserveAspect = true;
-            slide.raycastTarget = false;
-            slide.color = new Color(1f, 1f, 1f, 0f);
-
-            foreach (Sprite sprite in openingSlides)
-            {
-                if (sprite == null)
-                    continue;
-
-                slide.sprite = sprite;
-                yield return FadeSlide(slide, 1f);
-                yield return new WaitForSecondsRealtime(SlideHoldDuration);
-                yield return FadeSlide(slide, 0f);
-            }
-        }
-
         SceneManager.LoadScene(tutorialSceneName);
     }
 
-    private static Image CreateFullscreenImage(string objectName, Transform parent)
+    private IEnumerator PlayOpeningThenTutorial()
     {
-        GameObject imageObject = new(objectName, typeof(RectTransform), typeof(Image));
-        RectTransform rect = (RectTransform)imageObject.transform;
+        if (openingSlides != null && openingSlides.Length > 0)
+        {
+            // 오프닝 동안 타이틀 버튼이 보이거나 눌리지 않게 한다.
+            if (titleGroup != null)
+            {
+                titleGroup.interactable = false;
+                titleGroup.blocksRaycasts = false;
+                titleGroup.alpha = 0f;
+            }
+
+            EventSystem.current?.SetSelectedGameObject(null);
+            yield return PlayOpening();
+        }
+
+        LoadTutorialScene();
+    }
+
+    // 검은 화면 위에 오프닝을 원본 비율로 한 장씩 띄우고, 클릭·Space 한 번에 한 장만 넘긴다.
+    private IEnumerator PlayOpening()
+    {
+        GameObject root = new("Opening", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        // 타이틀 캔버스 안에 넣으면 크기 조정이 적용되지 않으므로 씬 최상위 캔버스로 둔다.
+        Canvas canvas = root.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.overrideSorting = true;
+        canvas.sortingOrder = openingSortingOrder;
+        CanvasScaler scaler = root.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920f, 1080f);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        // 바탕은 클릭을 받아 아래 타이틀로 입력이 새지 않게 한다.
+        Image backdrop = CreateFullScreenImage(root.transform, "Backdrop");
+        backdrop.color = Color.black;
+        Image slide = CreateFullScreenImage(root.transform, "Slide");
+        slide.preserveAspect = true;
+        slide.raycastTarget = false;
+
+        for (int i = 0; i < openingSlides.Length; i++)
+        {
+            if (i > 0)
+                GameAudio.Play("TurnThePage");
+            slide.sprite = openingSlides[i];
+            slide.enabled = slide.sprite != null;
+            yield return FadeImage(slide, 0f, 1f);
+
+            // 화면에 다 뜬 다음 프레임부터 새로 눌린 입력만 받는다.
+            yield return null;
+            while (!WasAdvancePressed())
+                yield return null;
+
+            yield return FadeImage(slide, 1f, 0f);
+        }
+    }
+
+    private static Image CreateFullScreenImage(Transform parent, string objectName)
+    {
+        GameObject child = new(objectName, typeof(RectTransform), typeof(Image));
+        RectTransform rect = (RectTransform)child.transform;
         rect.SetParent(parent, false);
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        return imageObject.GetComponent<Image>();
+        return child.GetComponent<Image>();
     }
 
-    private static IEnumerator FadeSlide(Image slide, float targetAlpha)
+    private IEnumerator FadeImage(Image image, float from, float to)
     {
-        Color color = slide.color;
-        float startAlpha = color.a;
-        for (float elapsed = 0f; elapsed < SlideFadeDuration; elapsed += Time.unscaledDeltaTime)
+        Color color = image.color;
+        for (float t = 0f; t < openingFadeDuration; t += Time.unscaledDeltaTime)
         {
-            color.a = Mathf.Lerp(startAlpha, targetAlpha, elapsed / SlideFadeDuration);
-            slide.color = color;
+            color.a = Mathf.Lerp(from, to, t / openingFadeDuration);
+            image.color = color;
             yield return null;
         }
 
-        color.a = targetAlpha;
-        slide.color = color;
+        color.a = to;
+        image.color = color;
     }
 
-    private void QuitGame()
+    private static bool WasAdvancePressed()
+    {
+        return (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+               (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame);
+    }
+
+    public void QuitGame()
     {
         Application.Quit();
 
