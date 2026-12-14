@@ -21,6 +21,7 @@ public class ShopOfferSlotUI : MonoBehaviour
 
     private void Awake()
     {
+        ClearOfferText();
         MenuButtonFeedback.Attach(buyButton);
         buyButton.onClick.AddListener(HandleBuyButtonClicked); //버튼 누루면
     }
@@ -42,9 +43,9 @@ public class ShopOfferSlotUI : MonoBehaviour
     public void Bind(ShopOffer offer) 
     {
         CurrentOffer = offer;
-        offerNameText.text = CurrentOffer.Name;
-        offerDescriptionText.text = CurrentOffer.PassiveDesc;
-        offerLevelText.text = $"Lv. {CurrentOffer.Level}";
+        offerNameText.text = string.IsNullOrWhiteSpace(CurrentOffer.Name) ? "이름 없는 패시브" : CurrentOffer.Name;
+        offerDescriptionText.text = CurrentOffer.PassiveDesc ?? string.Empty;
+        offerLevelText.text = $"{CurrentOffer.Level}레벨";
         offerPriceText.text = CurrentOffer.Price.ToString();
         offerIcon.sprite = CurrentOffer.PassiveIcon;
         SetPurchaseAvailable(true);
@@ -59,5 +60,13 @@ public class ShopOfferSlotUI : MonoBehaviour
 
         if (buyButtonText != null)
             buyButtonText.text = CurrentOffer != null && CurrentOffer.IsPurchased ? "매진" : "구매";
+    }
+
+    private void ClearOfferText()
+    {
+        offerNameText.text = string.Empty;
+        offerDescriptionText.text = string.Empty;
+        offerLevelText.text = string.Empty;
+        offerPriceText.text = string.Empty;
     }
 }

@@ -18,9 +18,9 @@ MonoBehaviour:
   <BossDescription>k__BackingField: "\uC7A5\uD654\uD64D\uB828\uC774\uB2E4"
   <BossPortrait>k__BackingField: {fileID: -2044817755, guid: a564129c4748e8b4d97fae247f00320b, type: 3}
   <SceneId>k__BackingField: 4
-  <SelectionMap>k__BackingField: {fileID: 2800000, guid: 5afcb951fca8f4f49a9606f64b1dd947, type: 3}
+  <SelectionMap>k__BackingField: {fileID: 2800000, guid: 2a7e0949167652445a27b1f2d9840bbf, type: 3}
   <SelectionMapArea>k__BackingField:
     x: 0
     y: 0
-    width: 0
-    height: 0
+    width: 960
+    height: 700

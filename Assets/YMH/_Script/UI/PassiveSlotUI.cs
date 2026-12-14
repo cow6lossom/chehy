@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -8,6 +9,7 @@ public class PassiveSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     [SerializeField] private Button _button;
     [SerializeField] private Image _iconImage;
     [SerializeField] private GameObject _equippedBorder;
+    [SerializeField] private TMP_Text _nameText;
 
     private PassiveBase _passive;
     private Action<PassiveBase, RectTransform> _onClick;
@@ -26,6 +28,12 @@ public class PassiveSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         _iconImage.enabled = hasPassive;
         _iconImage.sprite = hasPassive ? passive.Data.Icon : null;
         _button.interactable = hasPassive;
+
+        if (_nameText != null)
+        {
+            _nameText.text = hasPassive ? passive.Data.PassiveName : string.Empty;
+            _nameText.gameObject.SetActive(hasPassive);
+        }
 
         if (_equippedBorder != null)
             _equippedBorder.SetActive(hasPassive && isEquipped);

@@ -32,6 +32,14 @@ public class PassiveInfoUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
     private void Awake()
     {
         _infoRect = _infoPanel.GetComponent<RectTransform>();
+        _nameText.text = string.Empty;
+        _descriptionText.text = string.Empty;
+        _levelText.text = string.Empty;
+        _nameText.enableAutoSizing = true;
+        _nameText.fontSizeMin = 18f;
+        _nameText.fontSizeMax = 36f;
+        _nameText.overflowMode = TextOverflowModes.Ellipsis;
+        _nameText.textWrappingMode = TextWrappingModes.NoWrap;
         _infoPanel.SetActive(false);
 
         _unequipButton.onClick.AddListener(OnUnequipClicked);
@@ -57,9 +65,11 @@ public class PassiveInfoUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
 
         _infoPanel.SetActive(true);
 
-        _nameText.text = passive.Data.PassiveName;
-        _descriptionText.text = passive.Data.Description;
-        _levelText.text = "Lv." + passive.Level;
+        _nameText.text = string.IsNullOrWhiteSpace(passive.Data.PassiveName)
+            ? "이름 없는 패시브"
+            : passive.Data.PassiveName;
+        _descriptionText.text = passive.Data.Description ?? string.Empty;
+        _levelText.text = passive.Level + "레벨";
 
         bool isEquipped = _passiveManager.EquippedPassives.Contains(passive);
         int equippedCount = _passiveManager.EquippedPassives.Count;

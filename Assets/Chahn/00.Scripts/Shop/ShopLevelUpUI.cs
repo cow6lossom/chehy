@@ -199,8 +199,10 @@ public class ShopLevelUpUI : MonoBehaviour
         int nextLevel = currentLevel + 1;
         int levelUpPrice = shopController.GetLevelUpPrice(selectedPassive);
         
-        passiveNameText.SetText(selectedPassive.Data.PassiveName);
-        levelText.SetText($"Lvl.{currentLevel} -> Lvl.{nextLevel}");
+        passiveNameText.SetText(string.IsNullOrWhiteSpace(selectedPassive.Data.PassiveName)
+            ? "이름 없는 패시브"
+            : selectedPassive.Data.PassiveName);
+        levelText.SetText($"{currentLevel}레벨 → {nextLevel}레벨");
         currentDescText.SetText(selectedPassive.Data.GetLevelUpDescription(currentLevel));
         nextDescText.SetText(selectedPassive.Data.GetLevelUpDescription(nextLevel));
         levelUpPriceText.SetText(levelUpPrice.ToString());

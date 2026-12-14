@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4988579814310271771}
   - component: {fileID: 2696408143904148519}
   m_Layer: 5
-  m_Name: LevelText
+  m_Name: PassiveName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: New Text
+  m_text: ''
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
   m_sharedMaterial: {fileID: -6073231411989132750, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
@@ -274,3 +274,4 @@ MonoBehaviour:
   _button: {fileID: 3283828646302217386}
   _iconImage: {fileID: 7766281847764806801}
   _equippedBorder: {fileID: 0}
+  _nameText: {fileID: 2696408143904148519}
