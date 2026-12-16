@@ -1,4 +1,3 @@
-using Unity.Tutorials.Editor;
 using UnityEngine;
 
 namespace WSH._01.Scripts.Tutorial
@@ -25,7 +24,7 @@ namespace WSH._01.Scripts.Tutorial
                 _tutorial[i].gameObject.SetActive(false);
             }
 
-            if (!_tutorial[0].Message.IsNullOrEmpty())
+            if (!string.IsNullOrEmpty(_tutorial[0].Message))
             {
                 _popup.OnPopup(_tutorial[0].Message);
             }
@@ -48,7 +47,7 @@ namespace WSH._01.Scripts.Tutorial
                     _end = true;
                     return;
                 }
-                else if (!_tutorial[_currentQuest].Message.IsNullOrEmpty())
+                else if (!string.IsNullOrEmpty(_tutorial[_currentQuest].Message))
                 {
                     _popup.OnPopup(_tutorial[_currentQuest].Message);
                 }

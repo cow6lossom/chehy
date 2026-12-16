@@ -9,14 +9,16 @@ namespace Chahn._00.Scripts.BattleFeedback
         private static readonly Color Core = new(1f, 0.91f, 0.77f);
 
         private readonly GameObject root;
-        private readonly LineRenderer halo;
-        private readonly LineRenderer frame;
-        private readonly LineRenderer core;
+        private readonly SpriteRenderer halo;
+        private readonly SpriteRenderer frame;
+        private readonly SpriteRenderer core;
         private readonly LineRenderer ring;
         private readonly LineRenderer streak;
         private readonly LineRenderer[] shards = new LineRenderer[ShardCount];
         private readonly Vector2[] shardVelocities = new Vector2[ShardCount];
         private readonly Color accent;
+        private readonly Texture2D markerTexture;
+        private readonly Sprite markerSprite;
         private bool consumed;
         private float markerAge;
         private float burstAge = BurstDuration;
@@ -28,9 +30,12 @@ namespace Chahn._00.Scripts.BattleFeedback
             this.accent = accent;
             root = new GameObject("Boss Recovery FX");
             root.transform.SetParent(owner, false);
-            halo = CreateLine("Seal glow", 4, true, 0);
-            frame = CreateLine("Seal petals", 8, true, 1);
-            core = CreateLine("Seal core", 4, true, 2);
+            markerTexture = CreatePixelDiamondTexture();
+            markerSprite = Sprite.Create(markerTexture, new Rect(0f, 0f, markerTexture.width, markerTexture.height),
+                new Vector2(0.5f, 0.5f), markerTexture.width, 0, SpriteMeshType.FullRect);
+            halo = CreateMarker("Pixel seal glow", 0);
+            frame = CreateMarker("Pixel seal frame", 1);
+            core = CreateMarker("Pixel seal core", 2);
             ring = CreateLine("Shock ring", 24, true, 0);
             streak = CreateLine("Impact streak", 3, false, 3);
             streak.widthCurve = new AnimationCurve(new Keyframe(0f, 0f),
@@ -38,6 +43,18 @@ namespace Chahn._00.Scripts.BattleFeedback
             for (int i = 0; i < shards.Length; i++)
                 shards[i] = CreateLine("Flying fragment", 2, false, 2);
             Clear();
+
+            SpriteRenderer CreateMarker(string name, int depth)
+            {
+                GameObject item = new(name);
+                item.transform.SetParent(root.transform, false);
+                SpriteRenderer marker = item.AddComponent<SpriteRenderer>();
+                marker.sprite = markerSprite;
+                marker.sharedMaterial = material;
+                marker.sortingLayerID = sortingLayer;
+                marker.sortingOrder = 12000 + depth;
+                return marker;
+            }
 
             LineRenderer CreateLine(string name, int points, bool loop, int depth)
             {
@@ -71,12 +88,9 @@ namespace Chahn._00.Scripts.BattleFeedback
                 float reveal = 1f - Mathf.Pow(1f - Mathf.Clamp01(markerAge / 0.13f), 3f);
                 float settle = Mathf.Exp(-markerAge * 12f);
                 float radius = 0.31f + 0.13f * settle + 0.018f * Mathf.Sin(markerAge * 9f);
-                DrawLoop(halo, point, radius * 1.04f, radius * 1.04f, 0f);
-                DrawLoop(frame, point, radius, radius, 0f, 0.48f);
-                DrawLoop(core, point, radius * 0.27f, radius * 0.38f, 0f);
-                Style(halo, accent, 0.085f, reveal * 0.22f);
-                Style(frame, accent, 0.028f, reveal * 0.9f);
-                Style(core, Core, 0.035f, reveal);
+                DrawMarker(halo, point, radius * 2.2f, radius * 2.2f, accent, reveal * 0.22f);
+                DrawMarker(frame, point, radius * 2f, radius * 2f, accent, reveal * 0.9f);
+                DrawMarker(core, point, radius * 0.54f, radius * 0.76f, Core, reveal);
             }
 
             if (burstAge < BurstDuration)
@@ -158,6 +172,47 @@ namespace Chahn._00.Scripts.BattleFeedback
             line.widthMultiplier = width;
         }
 
+        private static void DrawMarker(SpriteRenderer marker, Vector3 point, float width, float height,
+            Color color, float opacity)
+        {
+            marker.transform.position = SnapToPixel(point);
+            marker.transform.localScale = new Vector3(width, height, 1f);
+            color.a *= opacity;
+            marker.color = color;
+        }
+
+        private static Vector3 SnapToPixel(Vector3 point)
+        {
+            const float pixelsPerUnit = 32f;
+            point.x = Mathf.Round(point.x * pixelsPerUnit) / pixelsPerUnit;
+            point.y = Mathf.Round(point.y * pixelsPerUnit) / pixelsPerUnit;
+            return point;
+        }
+
+        private static Texture2D CreatePixelDiamondTexture()
+        {
+            const int size = 16;
+            Texture2D texture = new(size, size, TextureFormat.RGBA32, false)
+            {
+                name = "Pixel Diamond Marker",
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            Color[] pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    int distance = Mathf.Abs(x * 2 - (size - 1)) + Mathf.Abs(y * 2 - (size - 1));
+                    bool outline = distance >= 12 && distance <= 16;
+                    pixels[y * size + x] = outline ? Color.white : Color.clear;
+                }
+            }
+            texture.SetPixels(pixels);
+            texture.Apply(false, true);
+            return texture;
+        }
+
         public void Clear()
         {
             consumed = false;
@@ -168,6 +223,11 @@ namespace Chahn._00.Scripts.BattleFeedback
                 shard.enabled = false;
         }
 
-        public void Dispose() => Object.Destroy(root);
+        public void Dispose()
+        {
+            Object.Destroy(root);
+            Object.Destroy(markerSprite);
+            Object.Destroy(markerTexture);
+        }
     }
 }

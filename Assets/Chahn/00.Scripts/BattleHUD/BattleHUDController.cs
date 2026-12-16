@@ -26,7 +26,6 @@ namespace Chahn._00.Scripts.BattleHUD
         [Header("Current Skill Icon")]
         [SerializeField] private Image currentSkillIcon;
         [SerializeField] private Sprite iconFrameSprite;
-        private Image currentSkillFrame;
         private Image heldBossItemFrame;
         [SerializeField] private Sprite defaultSkillIcon;
         [SerializeField] private Sprite ginsengSkillIcon;
@@ -315,7 +314,6 @@ namespace Chahn._00.Scripts.BattleHUD
 
             currentSkillIcon.preserveAspect = true;
             currentSkillIcon.enabled = currentSkillIcon.sprite != null;
-            IconFrame.Update(currentSkillIcon, iconFrameSprite, ref currentSkillFrame);
         }
 
         private void UpdateHeldBossItemIcon(AbstractItem item)

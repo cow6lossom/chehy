@@ -1,11 +1,11 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public sealed class EndingSceneController : MonoBehaviour
 {
     [SerializeField] private Sprite[] endingFrames;
-    [SerializeField, Min(0f)] private float frameHoldDuration = 1f;
     [SerializeField, Min(0f)] private float fadeDuration = 0.35f;
     [SerializeField] private string titleSceneName = "TitleScene(0)";
 
@@ -24,14 +24,27 @@ public sealed class EndingSceneController : MonoBehaviour
             yield break;
         }
 
-        endingImage.sprite = endingFrames[0];
-        yield return new WaitForSecondsRealtime(frameHoldDuration);
+        for (int i = 0; i < endingFrames.Length; i++)
+        {
+            Sprite frame = endingFrames[i];
+            if (frame == null)
+                continue;
 
-        if (endingFrames.Length > 1 && endingFrames[1] != null)
-            endingImage.sprite = endingFrames[1];
+            if (i > 0)
+                GameAudio.Play("TurnThePage");
 
-        // 교체된 마지막 프레임이 최소 한 번 렌더링된 뒤 검게 페이드합니다.
-        yield return null;
+            endingImage.sprite = frame;
+            endingImage.enabled = true;
+            yield return FadeImage(0f, 1f);
+
+            // 이미지가 완전히 나타난 다음 프레임부터 새 클릭만 받아 한 장씩 넘긴다.
+            yield return null;
+            while (!WasAdvancePressed())
+                yield return null;
+
+            yield return FadeImage(1f, 0f);
+        }
+
         LoadTitle();
     }
 
@@ -51,6 +64,10 @@ public sealed class EndingSceneController : MonoBehaviour
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
 
+        GameObject backdropObject = CreateFullScreenImage(canvasObject.transform, "Backdrop");
+        Image backdrop = backdropObject.GetComponent<Image>();
+        backdrop.color = Color.black;
+
         GameObject imageObject = new(
             "Ending Image",
             typeof(RectTransform),
@@ -65,9 +82,41 @@ public sealed class EndingSceneController : MonoBehaviour
         rect.offsetMax = Vector2.zero;
 
         endingImage = imageObject.GetComponent<Image>();
-        endingImage.color = Color.white;
+        endingImage.color = new Color(1f, 1f, 1f, 0f);
         endingImage.raycastTarget = false;
-        endingImage.preserveAspect = false;
+        endingImage.preserveAspect = true;
+    }
+
+    private IEnumerator FadeImage(float from, float to)
+    {
+        Color color = endingImage.color;
+        for (float elapsed = 0f; elapsed < fadeDuration; elapsed += Time.unscaledDeltaTime)
+        {
+            color.a = Mathf.Lerp(from, to, elapsed / fadeDuration);
+            endingImage.color = color;
+            yield return null;
+        }
+
+        color.a = to;
+        endingImage.color = color;
+    }
+
+    private static bool WasAdvancePressed()
+    {
+        return (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
+               (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame);
+    }
+
+    private static GameObject CreateFullScreenImage(Transform parent, string objectName)
+    {
+        GameObject imageObject = new(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        imageObject.transform.SetParent(parent, false);
+        RectTransform rect = imageObject.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return imageObject;
     }
 
     private void LoadTitle()

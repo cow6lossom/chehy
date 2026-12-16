@@ -14,6 +14,7 @@ public class BootsLotusMovement : MonoBehaviour
     private LotusBoss lotusBoss;
     private Tween bootsMovementTween;
     private Tween lotusMovementTween;
+    private readonly HashSet<Transform> submergedActors = new();
     [SerializeField, Min(0f)] private float appearanceCameraLeadTime = 0.35f;
     private readonly Dictionary<Transform, (Vector3 Position, float StartsAt)> pendingAppearances = new();
     public float AppearanceCameraLeadTime => appearanceCameraLeadTime;
@@ -29,6 +30,7 @@ public class BootsLotusMovement : MonoBehaviour
 
     public void BossEnter(Transform bossTrm)
     {
+        submergedActors.Add(bossTrm);
         if (bossTrm == _lotusBossTrm)
             lotusBoss.PlaySubmerge();
         else
@@ -53,19 +55,30 @@ public class BootsLotusMovement : MonoBehaviour
         if (bossTrm == _lotusBossTrm)
         {
             lotusBoss.PlaySwim();
-            lotusMovementTween = Tween.Position(bossTrm, destination, 1f).OnComplete(lotusBoss.PlayEmerge);
+            lotusMovementTween = Tween.Position(bossTrm, destination, 1f).OnComplete(() =>
+            {
+                lotusBoss.PlayEmerge();
+                submergedActors.Remove(bossTrm);
+            });
         }
         else
         {
             _animation.Out();
-            bootsMovementTween = Tween.Position(bossTrm, destination, 1f);
+            bootsMovementTween = Tween.Position(bossTrm, destination, 1f)
+                .OnComplete(() => submergedActors.Remove(bossTrm));
         }
+    }
+
+    public bool IsAboveWater(Transform actor)
+    {
+        return actor != null && !submergedActors.Contains(actor) && actor.position.y >= -0.05f;
     }
 
     public void StopForDefeat()
     {
         StopAllCoroutines();
         pendingAppearances.Clear();
+        submergedActors.Clear();
         if (bootsMovementTween.isAlive)
             bootsMovementTween.Stop();
         if (lotusMovementTween.isAlive)

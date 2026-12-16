@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using Tyu.Scripts.Boss.FSM;
-using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Tyu.Scripts.SO

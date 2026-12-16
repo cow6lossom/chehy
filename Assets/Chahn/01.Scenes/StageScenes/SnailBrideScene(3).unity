@@ -754,6 +754,7 @@ GameObject:
   - component: {fileID: 1508476070}
   - component: {fileID: 1508476074}
   - component: {fileID: 1508476073}
+  - component: {fileID: 1508476075}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1337,6 +1338,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1508476075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1508476069}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33cf06a4cd30f5840ab35b192ce0329c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleFeedback.BossIntroCutIn
+  boss: {fileID: 11400000, guid: a85ffd0b09bc36e4086aac1f3e1c4835, type: 2}
+  portraitPanel: {fileID: 21300000, guid: 3d735b0364b27d04bbd7c7d563def399, type: 3}
+  inkSlash: {fileID: 21300000, guid: 72e9faf298963d74c9f59f9e5cead2f6, type: 3}
+  edgeGlow: {fileID: 21300000, guid: 4f61802b72c789447aa123b537de8352, type: 3}
+  artScale: 3
+  font: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
+  nameColor: {r: 0.725, g: 0.306, b: 0.18, a: 1}
+  nameOutlineColor: {r: 0.075, g: 0.075, b: 0.075, a: 1}
+  nameSize: 132
+  glowColor: {r: 0.639, g: 0.141, b: 0.141, a: 0.85}
+  glowPeriod: 1.2
+  glowPulse: 0.3
+  duration: 3.39
+  letterboxColor: {r: 0.075, g: 0.075, b: 0.075, a: 1}
+  letterboxHeight: 0.07
+  sortingOrder: 900
+  bossScreenOffset: 0.22
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

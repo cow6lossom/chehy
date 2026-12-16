@@ -2897,7 +2897,7 @@ MonoBehaviour:
   practiceHairpinSprite: {fileID: 21300000, guid: 3c4771b968274634ab5afcd8f0056f4c, type: 3}
   restAreaBoundary: -2.7
   restAreaLeft: 2.5
-  lecternSpawnOffset: {x: 2, y: -0.25}
+  lecternSpawnOffset: {x: 1.5, y: -0.25}
   tutorialCamera: {fileID: 95868913}
   battlefield: {fileID: 794351619}
   cameraEaseTime: 0.42

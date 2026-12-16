@@ -161,7 +161,6 @@ namespace Chahn._00.Scripts.Tutorial
 
             inventory.Initialize(passives);
             inventory.SetCombatState(true);
-            inventory.ReserveTutorialGuideSpace();
 
             restArea = Rect.MinMaxRect(restAreaLeft, -10f, 10f, restAreaBoundary);
             bossLectern.transform.position = spawnPoint.position + (Vector3)lecternSpawnOffset;

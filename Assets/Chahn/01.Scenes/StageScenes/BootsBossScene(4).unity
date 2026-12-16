@@ -554,6 +554,7 @@ GameObject:
   - component: {fileID: 823525727}
   - component: {fileID: 823525730}
   - component: {fileID: 2100000004}
+  - component: {fileID: 2100000005}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -725,6 +726,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 994267757502679023, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1066145419551078562, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1380832436524774485, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
@@ -923,6 +928,10 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7511652303286884439, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7585586619607894612, guid: 95119db7906ca0c4199eeeddf4effe05, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1085,6 +1094,10 @@ MonoBehaviour:
   bossDamageSource: {fileID: 2100000104}
   playerFramingRenderer: {fileID: 0}
   playBattleIntro: 1
+  bossIntroCutIn: {fileID: 0}
+  cutInCameraShiftDuration: 0.24
+  cutInCameraReturnDuration: 0.38
+  snailBrideCutInZoomMultiplier: 0.78
   battleStartTitleSprite: {fileID: -8056800597790779352, guid: c49ca2c30c343d6478ae46494cad24a4, type: 3}
   battleStartTitleFallDuration: 0.38
   battleStartTitleHoldDuration: 1
@@ -1213,6 +1226,35 @@ MonoBehaviour:
   openingBachelorShakeWindow: 3
   openingBachelorShakeStrength: 0.26
   openingBachelorPulseInterval: 0.42
+--- !u!114 &2100000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 823525726}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33cf06a4cd30f5840ab35b192ce0329c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleFeedback.BossIntroCutIn
+  boss: {fileID: 11400000, guid: 75fa4f4ff2ea3394b983451214515596, type: 2}
+  portraitPanel: {fileID: 21300000, guid: 3d735b0364b27d04bbd7c7d563def399, type: 3}
+  inkSlash: {fileID: 21300000, guid: 72e9faf298963d74c9f59f9e5cead2f6, type: 3}
+  edgeGlow: {fileID: 21300000, guid: 4f61802b72c789447aa123b537de8352, type: 3}
+  artScale: 3
+  font: {fileID: 11400000, guid: a00a500eb208c9a4586edafb771ab159, type: 2}
+  nameColor: {r: 0.725, g: 0.306, b: 0.18, a: 1}
+  nameOutlineColor: {r: 0.075, g: 0.075, b: 0.075, a: 1}
+  nameSize: 132
+  glowColor: {r: 0.639, g: 0.141, b: 0.141, a: 0.85}
+  glowPeriod: 1.2
+  glowPulse: 0.3
+  duration: 3.39
+  letterboxColor: {r: 0.075, g: 0.075, b: 0.075, a: 1}
+  letterboxHeight: 0.07
+  sortingOrder: 900
+  bossScreenOffset: 0.22
 --- !u!4 &2100000103 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5865448363213683695, guid: 328d267640847944a937fa53a76fb0f5, type: 3}

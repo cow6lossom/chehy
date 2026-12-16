@@ -723,7 +723,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleHUD.BachelorWorldHealthBar
   targetHealth: {fileID: 8450441794015114708}
   worldOffset: {x: 0, y: 1.15, z: 0}
-  pixelSize: {x: 90, y: 9}
+  pixelSize: {x: 128, y: 128}
   backgroundColor: {r: 0.08, g: 0.06, b: 0.08, a: 0.9}
   fillColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
 --- !u!114 &8733931734787284339
@@ -1783,7 +1783,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleHUD.BachelorWorldHealthBar
   targetHealth: {fileID: 6570348925236621258}
   worldOffset: {x: 0, y: 1.15, z: 0}
-  pixelSize: {x: 90, y: 9}
+  pixelSize: {x: 128, y: 128}
   backgroundColor: {r: 0.08, g: 0.06, b: 0.08, a: 0.9}
   fillColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
 --- !u!114 &5994971576016001564
@@ -2119,7 +2119,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Chahn._00.Scripts.BattleHUD.BachelorWorldHealthBar
   targetHealth: {fileID: 2214746377526422094}
   worldOffset: {x: 0, y: 1.15, z: 0}
-  pixelSize: {x: 90, y: 9}
+  pixelSize: {x: 128, y: 128}
   backgroundColor: {r: 0.08, g: 0.06, b: 0.08, a: 0.9}
   fillColor: {r: 0.82, g: 0.16, b: 0.18, a: 1}
 --- !u!114 &7089290111461989278

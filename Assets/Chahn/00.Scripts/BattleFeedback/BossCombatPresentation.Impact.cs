@@ -22,7 +22,8 @@ namespace Chahn._00.Scripts.BattleFeedback
             CombatActorHitStop.Pause(actor, animator, duration, input);
         }
 
-        private void ShowEnemyImpact(Transform actor, SpriteRenderer sprite, float strength, bool lethal = false)
+        private void ShowEnemyImpact(Transform actor, SpriteRenderer sprite, float strength, bool lethal = false,
+            bool showBlood = true)
         {
             if (sprite == null)
                 return;
@@ -39,15 +40,17 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (lethal)
             {
                 PlayImpactSound(false);
-                StartCoroutine(Scatter(contact, new Color(0.94f, 0.035f, 0.075f), 18, false, true, incoming));
+                if (showBlood)
+                    StartCoroutine(Scatter(contact, new Color(0.94f, 0.035f, 0.075f), 18, false, true, incoming));
                 return;
             }
 
             PauseActor(actor, sprite, 0.1f);
-            StartCoroutine(PlayEnemyImpact(sprite, strength, contact, incoming));
+            StartCoroutine(PlayEnemyImpact(sprite, strength, contact, incoming, showBlood));
         }
 
-        private IEnumerator PlayEnemyImpact(SpriteRenderer sprite, float strength, Vector3 contact, Vector2 incoming)
+        private IEnumerator PlayEnemyImpact(SpriteRenderer sprite, float strength, Vector3 contact, Vector2 incoming,
+            bool showBlood)
         {
             yield return new WaitForSecondsRealtime(0.1f);
             if (sprite == null || !sprite.gameObject.activeInHierarchy || defeatFreeze != null)
@@ -56,7 +59,8 @@ namespace Chahn._00.Scripts.BattleFeedback
             StartCoroutine(FlashSprite(sprite, Color.white, duration: 0.12f));
             AddShake(strength, 0.15f);
             PlayImpactSound(false);
-            StartCoroutine(Scatter(contact, new Color(0.94f, 0.035f, 0.075f), 18, false, true, incoming));
+            if (showBlood)
+                StartCoroutine(Scatter(contact, new Color(0.94f, 0.035f, 0.075f), 18, false, true, incoming));
         }
 
         private IEnumerator PlayPlayerImpact(Player hurtPlayer, Vector2 source)
@@ -211,9 +215,17 @@ namespace Chahn._00.Scripts.BattleFeedback
                 Vector2 offset = rising ? new Vector2(radial.x * Random.Range(0.04f, 0.48f), radial.y * 0.10f)
                     : radial * 0.06f;
                 float size = Random.Range(0.034f, 0.075f);
-                dot.transform.localScale = streaks
-                    ? new Vector3(size * Random.Range(1.5f, 3f), size * 1.25f, 1f)
-                    : new Vector3(size, size, 1f);
+                if (streaks)
+                {
+                    // 피 조각이 부드러운 선처럼 보이지 않도록 크기와 회전을 일정 단위로 제한한다.
+                    float pixelScale = Random.Range(3, 6) * 0.1f;
+                    dot.transform.localScale = new Vector3(pixelScale, pixelScale, 1f);
+                    dot.transform.rotation = Quaternion.Euler(0f, 0f, Random.Range(0, 4) * 90f);
+                }
+                else
+                {
+                    dot.transform.localScale = new Vector3(size, size, 1f);
+                }
                 particles[i] = (dot, offset, travel);
             }
 
@@ -223,7 +235,14 @@ namespace Chahn._00.Scripts.BattleFeedback
                 float travelProgress = 1f - (1f - progress) * (1f - progress);
                 foreach (var particle in particles)
                 {
-                    particle.Renderer.transform.position = origin + (Vector3)(particle.Start + particle.Travel * travelProgress);
+                    Vector3 position = origin + (Vector3)(particle.Start + particle.Travel * travelProgress);
+                    if (streaks)
+                    {
+                        const float pixelsPerUnit = 32f;
+                        position.x = Mathf.Round(position.x * pixelsPerUnit) / pixelsPerUnit;
+                        position.y = Mathf.Round(position.y * pixelsPerUnit) / pixelsPerUnit;
+                    }
+                    particle.Renderer.transform.position = position;
                     Color tint = color;
                     tint.a = streaks ? (1f - progress) * (1f - progress) : 1f - progress;
                     particle.Renderer.color = tint;
@@ -284,22 +303,34 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (bloodPixelSprite != null)
                 return bloodPixelSprite;
 
-            bloodPixelTexture = new Texture2D(4, 4, TextureFormat.RGBA32, false)
+            const int textureSize = 7;
+            bloodPixelTexture = new Texture2D(textureSize, textureSize, TextureFormat.RGBA32, false)
             {
                 filterMode = FilterMode.Point,
                 wrapMode = TextureWrapMode.Clamp
             };
-            Color[] pixels = new Color[16];
-            for (int y = 0; y < 4; y++)
+
+            // 회전해도 선처럼 보이지 않는 비대칭 픽셀 피 조각 모양이다.
+            // 0 = 투명, 1 = 피 색상이 적용될 픽셀
+            int[] pixelShape =
             {
-                for (int x = 0; x < 4; x++)
-                    pixels[y * 4 + x] = (y == 0 && x == 0) || (y == 3 && x >= 2)
-                        ? Color.clear : Color.white;
-            }
+                0, 0, 0, 1, 0, 0, 0,
+                0, 1, 0, 1, 1, 0, 0,
+                0, 0, 1, 1, 1, 0, 1,
+                1, 1, 1, 1, 1, 1, 0,
+                0, 1, 1, 1, 1, 0, 0,
+                0, 0, 1, 1, 0, 0, 0,
+                0, 0, 0, 1, 0, 0, 0
+            };
+
+            Color[] pixels = new Color[pixelShape.Length];
+            for (int i = 0; i < pixelShape.Length; i++)
+                pixels[i] = pixelShape[i] == 1 ? Color.white : Color.clear;
+
             bloodPixelTexture.SetPixels(pixels);
             bloodPixelTexture.Apply(false, true);
-            bloodPixelSprite = Sprite.Create(bloodPixelTexture, new Rect(0, 0, 4, 4),
-                new Vector2(0.5f, 0.5f), 4f, 0, SpriteMeshType.FullRect);
+            bloodPixelSprite = Sprite.Create(bloodPixelTexture, new Rect(0, 0, textureSize, textureSize),
+                new Vector2(0.5f, 0.5f), 16f, 0, SpriteMeshType.FullRect);
             return bloodPixelSprite;
         }
     }

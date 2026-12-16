@@ -5,10 +5,13 @@ using UnityEngine.UI;
 
 namespace Chahn._00.Scripts.RewardSystem
 {
+    [RequireComponent(typeof(PassiveRewardTooltipUI))]
     public class PassiveRewardSelectionUI : MonoBehaviour
     {
         [Header("Slots")] [SerializeField] private PassiveSlotUI slotPrefab;
         [SerializeField] private Transform slotContainer;
+
+        private PassiveRewardTooltipUI passiveTooltip;
         
         [Header("Buttons")]
         [SerializeField] private Button confirmButton;
@@ -22,14 +25,17 @@ namespace Chahn._00.Scripts.RewardSystem
 
         private void Awake()
         {
+            passiveTooltip = GetComponent<PassiveRewardTooltipUI>();
+
             confirmButton.onClick.AddListener(HandleConfirmClicked);
             
             confirmButton.interactable = false;
+            passiveTooltip?.Hide();
         }
 
         private void OnDestroy()
         {
-            confirmButton.onClick.AddListener(HandleConfirmClicked);
+            confirmButton.onClick.RemoveListener(HandleConfirmClicked);
         }
         
         
@@ -57,6 +63,7 @@ namespace Chahn._00.Scripts.RewardSystem
                 PassiveSlotUI slot = Instantiate(slotPrefab, slotContainer);
                 
                 slot.SetPassive(passive, HandlePassiveClicked, false);
+                slot.SetHover(HandlePassiveHovered, HandlePassiveHoverExited);
                 
                 slotInstances.Add(slot);
             }
@@ -68,8 +75,19 @@ namespace Chahn._00.Scripts.RewardSystem
             selectedPassive = null;
             confirmButton.interactable = false;
 
+            passiveTooltip?.Hide();
             ClearSlots();
             gameObject.SetActive(false);
+        }
+
+        private void HandlePassiveHovered(PassiveBase passive, RectTransform slotRect)
+        {
+            passiveTooltip?.Show(passive, slotRect);
+        }
+
+        private void HandlePassiveHoverExited()
+        {
+            passiveTooltip?.Hide();
         }
 
         private void HandlePassiveClicked(PassiveBase passive, RectTransform slotRect)
@@ -101,6 +119,8 @@ namespace Chahn._00.Scripts.RewardSystem
         
         private void ClearSlots()
         {
+            passiveTooltip?.Hide();
+
             foreach (PassiveSlotUI slot in slotInstances)
             {
                 if (slot != null)

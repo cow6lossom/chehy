@@ -38,6 +38,13 @@ namespace Chahn._00.Scripts.BattleFeedback
 
         [Header("Battle Intro")]
         [SerializeField] private bool playBattleIntro = true;
+        [SerializeField] private BossIntroCutIn bossIntroCutIn;
+        [Tooltip("컷인 시작 시 보스가 오른쪽에 보이도록 카메라를 옮기는 시간입니다.")]
+        [SerializeField, Min(0f)] private float cutInCameraShiftDuration = 0.24f;
+        [Tooltip("컷인 종료 후 카메라가 원래 확대 위치로 부드럽게 돌아오는 시간입니다.")]
+        [SerializeField, Min(0f)] private float cutInCameraReturnDuration = 0.38f;
+        [Tooltip("우렁각시 컷인에서만 적용할 추가 확대 배율입니다. 작을수록 더 확대됩니다.")]
+        [SerializeField, Range(0.5f, 1f)] private float snailBrideCutInZoomMultiplier = 0.78f;
         [Tooltip("전투 카메라 구도가 완성된 뒤 화면 중앙에 떨어지는 보스명 스프라이트입니다.")]
         [SerializeField] private Sprite battleStartTitleSprite;
         [SerializeField, Min(0.01f)] private float battleStartTitleFallDuration = 0.38f;
@@ -304,6 +311,8 @@ namespace Chahn._00.Scripts.BattleFeedback
         private void Awake()
         {
             combatCamera = GetComponent<Camera>();
+            if (bossIntroCutIn == null)
+                bossIntroCutIn = GetComponent<BossIntroCutIn>();
             stageEntryCameraZoom = combatCamera.orthographicSize;
             cameraZ = transform.position.z;
             originalFixedDeltaTime = Time.fixedDeltaTime;
@@ -460,6 +469,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             approachCameraOffset.z = cameraZ;
 
             player.OnBasicAttackStarted += HandleBasicAttack;
+            player.OnParrySucceeded += HandleParrySucceeded;
             player.AnimationCompo.OnFirstAttackImpact += HandleFirstAttackImpact;
             if (snailBride != null)
                 player.SetDashBufferDuration(dashInputBuffer);
@@ -1390,7 +1400,6 @@ namespace Chahn._00.Scripts.BattleFeedback
         private IEnumerator BattleIntroRoutine()
         {
             FreezePlayerForIntro();
-            PlayAdditionalIntroIdleAnimations();
 
             Vector3 cameraPositionBeforeFocus = transform.position;
             Transform bossTarget = GetCameraBossTarget();
@@ -1407,6 +1416,14 @@ namespace Chahn._00.Scripts.BattleFeedback
             float safeBossFocusZoom = Mathf.Max(bossFocusZoom, focusRequiredZoom);
             yield return MoveCameraUnscaled(focusPosition, safeBossFocusZoom, bossFocusDuration);
 
+            // 장화홍련 이외의 보스는 카메라 확대 직후 컷인을 먼저 보여준다.
+            if (dualBossAttacks == null)
+                yield return PlayBossIntroCutInCamera();
+
+            PlayAdditionalIntroIdleAnimations();
+            bool hasPreCombatAnimation = !string.IsNullOrWhiteSpace(bossPreCombatAnimationState);
+            bool playedDualBossSubmergeAfterPreview = false;
+
             if (beforeBossAnimationDelay > 0f)
                 yield return new WaitForSecondsRealtime(beforeBossAnimationDelay);
 
@@ -1418,6 +1435,19 @@ namespace Chahn._00.Scripts.BattleFeedback
                     yield return new WaitForSecondsRealtime(0.18f);
                     yield return PlayIntroAnimationAndWait(bossAnimator, bossFollowUpPreviewState);
                 }
+            }
+
+            // 장화홍련전은 장화 등장 애니메이션을 먼저 보여준 뒤 컷인을 재생한다.
+            if (dualBossAttacks != null)
+                yield return PlayBossIntroCutInCamera();
+
+            // 장화홍련전에서는 장화 등장과 컷인이 끝난 직후 장화의 입수 애니메이션을 재생한다.
+            if (dualBossAttacks != null && hasPreCombatAnimation)
+            {
+                yield return PlayIntroAnimationAndWait(bossAnimator, bossPreCombatAnimationState);
+                RestoreBossPreviewAnimatorBools();
+                TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
+                playedDualBossSubmergeAfterPreview = true;
             }
 
             if (secondaryIntroAnimator != null && !string.IsNullOrEmpty(secondaryIntroPreviewState))
@@ -1437,7 +1467,6 @@ namespace Chahn._00.Scripts.BattleFeedback
 
             // 공격 Bool을 유지하면 비루프 공격 State가 마지막 프레임에서 멈춘다.
             // 플레이어 화면으로 복귀하고 잠시 대기하는 동안까지 이 자세를 그대로 보여준다.
-            bool hasPreCombatAnimation = !string.IsNullOrWhiteSpace(bossPreCombatAnimationState);
             if (!hasPreCombatAnimation)
             {
                 yield return MoveCameraUnscaled(
@@ -1463,14 +1492,13 @@ namespace Chahn._00.Scripts.BattleFeedback
                 yield return MoveCameraUnscaled(combatPosition, combatZoom, combatFramingDuration);
             }
 
-            if (hasPreCombatAnimation)
+            // 모든 보스는 전투 카메라 확대와 컷인 UI가 끝난 다음 인트로 애니메이션을 재생한다.
+            if (hasPreCombatAnimation && !playedDualBossSubmergeAfterPreview)
             {
                 yield return PlayIntroAnimationAndWait(bossAnimator, bossPreCombatAnimationState);
                 RestoreBossPreviewAnimatorBools();
                 TryPlayBossAnimation(bossIdleAnimationState, out _, out _);
             }
-
-            yield return PlayBattleStartTitle();
 
             previousTargetPositions.Clear();
             EnablePlayerControl();
@@ -1486,6 +1514,34 @@ namespace Chahn._00.Scripts.BattleFeedback
             cameraMode = CameraMode.Combat;
             battleIntroCompleted = true;
             battleIntroRoutine = null;
+        }
+
+        private IEnumerator PlayBossIntroCutInCamera()
+        {
+            if (bossIntroCutIn == null || !bossIntroCutIn.Play())
+                yield break;
+
+            Vector3 cameraPositionBeforeCutIn = transform.position;
+            float cameraZoomBeforeCutIn = combatCamera.orthographicSize;
+            float visibleWorldWidth = cameraZoomBeforeCutIn * 2f * combatCamera.aspect;
+            Vector3 cutInCameraPosition = cameraPositionBeforeCutIn +
+                                          Vector3.left * (visibleWorldWidth * bossIntroCutIn.BossScreenOffset);
+            float cutInCameraZoom = snailBride != null
+                ? cameraZoomBeforeCutIn * snailBrideCutInZoomMultiplier
+                : cameraZoomBeforeCutIn;
+
+            yield return MoveCameraUnscaled(
+                cutInCameraPosition,
+                cutInCameraZoom,
+                cutInCameraShiftDuration);
+
+            while (bossIntroCutIn.IsPlaying)
+                yield return null;
+
+            yield return MoveCameraUnscaled(
+                cameraPositionBeforeCutIn,
+                cameraZoomBeforeCutIn,
+                cutInCameraReturnDuration);
         }
 
         private IEnumerator PlayBattleStartTitle()
@@ -2304,8 +2360,22 @@ namespace Chahn._00.Scripts.BattleFeedback
                 return;
 
             Transform target = HealthModule.HitTarget;
-            SpriteRenderer sprite = target != null && (target.GetComponent<BootsBoss>() != null ||
-                target.GetComponent<LotusBoss>() != null)
+            BootsBoss hitBoots = target != null ? target.GetComponent<BootsBoss>() : null;
+            LotusBoss hitLotus = target != null ? target.GetComponent<LotusBoss>() : null;
+            bool showBlood = true;
+
+            // 장화홍련전 혈흔은 실제 장화/홍련을 물 위에서 타격했을 때만 표시한다.
+            if (dualBossAttacks != null)
+            {
+                Transform hitDualBoss = hitBoots != null ? hitBoots.transform :
+                    hitLotus != null ? hitLotus.transform : null;
+                if (hitDualBoss == null)
+                    return;
+
+                showBlood = dualBossMovement != null && dualBossMovement.IsAboveWater(hitDualBoss);
+            }
+
+            SpriteRenderer sprite = hitBoots != null || hitLotus != null
                 ? target.GetComponentInChildren<SpriteRenderer>() : bossRevealRenderer as SpriteRenderer;
             Transform actor = sprite != null && (sprite == secondaryIntroRenderer ||
                 sprite.GetComponentInParent<BootsBoss>() != null)
@@ -2317,7 +2387,7 @@ namespace Chahn._00.Scripts.BattleFeedback
                 recoveryFeedback.TryShatter(IsBossInRecovery, GetRecoveryPoint(),
                     actor.position - player.transform.position);
             ShowEnemyImpact(actor, sprite, attackShakeStrength * (recoveryHit ? recoveryHitShakeMultiplier : 1f),
-                false);
+                false, showBlood);
         }
 
         private void PlayFinishingSlash(Transform actor, SpriteRenderer sprite)
@@ -2532,6 +2602,7 @@ namespace Chahn._00.Scripts.BattleFeedback
             if (player != null)
             {
                 player.OnBasicAttackStarted -= HandleBasicAttack;
+                player.OnParrySucceeded -= HandleParrySucceeded;
                 if (player.AnimationCompo != null)
                     player.AnimationCompo.OnFirstAttackImpact -= HandleFirstAttackImpact;
                 player.OnDamaged -= HandlePlayerDamaged;

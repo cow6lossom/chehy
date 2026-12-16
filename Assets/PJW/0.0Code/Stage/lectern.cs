@@ -35,7 +35,7 @@ public class lectern : MonoBehaviour
         if (animator == null)
             TryGetComponent(out animator);
         if (text != null)
-            text.fontSize = 0;
+            text.gameObject.SetActive(false);
         if (uiparent != null)
             uiparent.SetActive(false);
     }
@@ -69,10 +69,6 @@ public class lectern : MonoBehaviour
         {
             ShowTheSelectStage();
         }
-        else if (text != null)
-        {
-            text.fontSize = 0;
-        }
     }
 
     public bool RangePlayer()
@@ -83,9 +79,6 @@ public class lectern : MonoBehaviour
 
     public void ShowTheSelectStage()
     {
-        if (text != null)
-            text.fontSize = 4;
-
         if (Keyboard.current == null)
             return;
 

@@ -9,13 +9,15 @@ namespace Chahn._00.Scripts.BattleHUD
     {
         [SerializeField] private HealthModule targetHealth;
         [SerializeField] private Vector3 worldOffset = new(0f, 1.15f, 0f);
-        [SerializeField] private Vector2 pixelSize = new(90f, 9f);
+        [SerializeField] private Vector2 pixelSize = new(128f, 128f);
         [SerializeField] private Color backgroundColor = new(0.08f, 0.06f, 0.08f, 0.9f);
         [SerializeField] private Color fillColor = new(0.82f, 0.16f, 0.18f, 1f);
 
         private RectTransform canvasRect;
         private RectTransform fillRect;
         private Image fillImage;
+        private float fillMinX = 0.04f;
+        private float fillMaxX = 0.96f;
 
         private void Awake()
         {
@@ -32,7 +34,7 @@ namespace Chahn._00.Scripts.BattleHUD
             canvasRect.SetParent(transform, false);
             canvasRect.localPosition = worldOffset;
             canvasRect.localRotation = Quaternion.identity;
-            canvasRect.localScale = Vector3.one * 0.01f;
+            canvasRect.localScale = new Vector3(0.0045f, 0.0067f, 1f);
             canvasRect.sizeDelta = pixelSize;
 
             Canvas canvas = canvasObject.GetComponent<Canvas>();
@@ -40,7 +42,17 @@ namespace Chahn._00.Scripts.BattleHUD
             canvas.overrideSorting = true;
             canvas.sortingOrder = 50;
 
-            Image background = CreateImage("Background", canvasRect, backgroundColor);
+            Sprite pixelFrame = Resources.Load<Sprite>("UI/BachelorHpBar128");
+            Image background = CreateImage(
+                "Background",
+                canvasRect,
+                pixelFrame != null ? Color.white : backgroundColor);
+            if (pixelFrame != null)
+            {
+                background.sprite = pixelFrame;
+                background.preserveAspect = true;
+            }
+
             RectTransform backgroundRect = background.rectTransform;
             backgroundRect.anchorMin = Vector2.zero;
             backgroundRect.anchorMax = Vector2.one;
@@ -49,8 +61,18 @@ namespace Chahn._00.Scripts.BattleHUD
 
             fillImage = CreateImage("Fill", backgroundRect, fillColor);
             fillRect = fillImage.rectTransform;
-            fillRect.anchorMin = new Vector2(0.04f, 0.18f);
-            fillRect.anchorMax = new Vector2(0.96f, 0.82f);
+            if (pixelFrame != null)
+            {
+                fillMinX = 0.055f;
+                fillMaxX = 0.945f;
+                fillRect.anchorMin = new Vector2(fillMinX, 0.47f);
+                fillRect.anchorMax = new Vector2(fillMaxX, 0.53f);
+            }
+            else
+            {
+                fillRect.anchorMin = new Vector2(fillMinX, 0.18f);
+                fillRect.anchorMax = new Vector2(fillMaxX, 0.82f);
+            }
             fillRect.offsetMin = Vector2.zero;
             fillRect.offsetMax = Vector2.zero;
         }
@@ -86,8 +108,8 @@ namespace Chahn._00.Scripts.BattleHUD
 
             float normalizedHealth = Mathf.Clamp01(currentHealth / targetHealth.MaxHp);
             fillRect.anchorMax = new Vector2(
-                Mathf.Lerp(0.04f, 0.96f, normalizedHealth),
-                0.82f);
+                Mathf.Lerp(fillMinX, fillMaxX, normalizedHealth),
+                fillRect.anchorMax.y);
 
             if (canvasRect != null)
                 canvasRect.gameObject.SetActive(currentHealth > 0f);
